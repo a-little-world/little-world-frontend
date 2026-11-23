@@ -393,7 +393,7 @@
   "help.feedback.bug.message_placeholder": "Tell us what you did and what happened instead.",
   "help.feedback.bug.screenshots": "Screenshots (optional)",
   "help.feedback.bug.too_many_screenshots": "Please add at most {{max}} images.",
-  "help.feedback.bug.device_note": "Your device and app version are sent with the report.",
+  "help.feedback.device_note": "Information about your device and app version is sent with your feedback.",
   "help.feedback.bug.submit": "Send report",
   "help.support_description": "Every message here is read and answered by someone on our volunteer support team. We'll get back to you as soon as we can, though it may take a bit longer when lots of messages come in at once.\n\nThank you for your patience and understanding! 💛",
   "help.support_call_btn": "Call now",
