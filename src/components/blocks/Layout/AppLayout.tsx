@@ -17,6 +17,7 @@ import {
   USER_ENDPOINT,
 } from '../../../api/endpoints';
 import {
+  afterSubmitScreen,
   dismissSurvey,
   markSurveyShown,
   PendingSurvey,
@@ -40,6 +41,7 @@ import MatchModal from '../Matching/MatchModal';
 import MobileNavBar from '../MobileNavBar';
 import Sidebar from '../Sidebar';
 import Survey, { shouldSubmitOnClose } from '../Survey/Survey';
+import SurveyAfterSubmit from '../Survey/SurveyAfterSubmit';
 
 const Wrapper = styled.div<{ $isVH: boolean }>`
   overflow-x: hidden;
@@ -138,6 +140,10 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
   const surveyAnswersRef = useRef<SurveyAnswers>({});
   const acknowledgedSurveyId = useRef<number | null>(null);
   const [surveyError, setSurveyError] = useState<string | null>(null);
+  const [afterSubmit, setAfterSubmit] = useState<{
+    title: string;
+    text: string;
+  } | null>(null);
 
   const unconfirmedMatch = matches?.unconfirmed?.results?.[0] ?? null;
   const proposals = matches?.proposed?.results ?? [];
@@ -238,9 +244,11 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
   /** Resolves to whether the submit went through, so closing can fall back to a dismissal. */
   const handleSurveySubmit = async (answers: SurveyAnswers) => {
     if (!pendingSurvey) return false;
+    const followUp = afterSubmitScreen(pendingSurvey);
     try {
       await submitSurvey({ surveyId: pendingSurvey.id, answers });
       closeModal();
+      setAfterSubmit(followUp);
       await refetchPendingSurvey();
       return true;
     } catch (error: any) {
@@ -331,6 +339,19 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
             onAnswersChange={handleSurveyAnswersChange}
             onSubmit={handleSurveySubmit}
             submitError={surveyError}
+          />
+        )}
+      </Modal>
+      <Modal
+        open={!!afterSubmit}
+        onClose={() => setAfterSubmit(null)}
+        closeOnBackdropClick
+      >
+        {!!afterSubmit && (
+          <SurveyAfterSubmit
+            title={afterSubmit.title}
+            text={afterSubmit.text}
+            onClose={() => setAfterSubmit(null)}
           />
         )}
       </Modal>

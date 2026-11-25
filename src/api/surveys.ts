@@ -29,8 +29,23 @@ export interface PendingSurvey {
   title: string;
   description: string;
   submit_button: string;
+  /** When true, show `after_submit_title` and `after_submit_text` after a successful answer. */
+  show_after_submit: boolean;
+  after_submit_title: string;
+  after_submit_text: string;
   questions: SurveyQuestion[];
 }
+
+/** The closable screen after a successful answer, or null when the campaign has it switched off. */
+export const afterSubmitScreen = (
+  survey: PendingSurvey,
+): { title: string; text: string } | null => {
+  if (!survey.show_after_submit) return null;
+  const title = survey.after_submit_title?.trim() ?? '';
+  const text = survey.after_submit_text?.trim() ?? '';
+  if (!title && !text) return null;
+  return { title, text };
+};
 
 export type SurveyAnswerValue = number | string | string[];
 export type SurveyAnswers = Record<string, SurveyAnswerValue>;

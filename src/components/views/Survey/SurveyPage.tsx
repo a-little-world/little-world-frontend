@@ -11,6 +11,7 @@ import {
   Link,
   Loading,
   LoadingSizes,
+  Modal,
   Text,
 } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +21,7 @@ import useSWR, { mutate as mutateGlobal } from 'swr';
 
 import { PENDING_SURVEY_ENDPOINT } from '../../../api/endpoints';
 import {
+  afterSubmitScreen,
   fetchSurveyBySlug,
   getSurveyBySlugEndpoint,
   getSurveyStatusEndpoint,
@@ -29,6 +31,7 @@ import {
 import { getAppRoute } from '../../../router/routes';
 import { ErrorView } from '../../blocks/ErrorView/ErrorView';
 import Survey from '../../blocks/Survey/Survey';
+import SurveyAfterSubmit from '../../blocks/Survey/SurveyAfterSubmit';
 import { CardWrap, LoadingWrap, Page } from './SurveyPage.styles';
 
 const SurveyPage: FC = () => {
@@ -38,6 +41,10 @@ const SurveyPage: FC = () => {
   const [searchParams] = useSearchParams();
   const liveSession = searchParams.get('live_session');
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [afterSubmit, setAfterSubmit] = useState<{
+    title: string;
+    text: string;
+  } | null>(null);
 
   const endpoint = slug ? getSurveyBySlugEndpoint(slug, liveSession) : null;
   const { data, isLoading, mutate } = useSWR(
@@ -49,6 +56,7 @@ const SurveyPage: FC = () => {
   const handleSubmit = async (answers: SurveyAnswers) => {
     if (!data?.survey) return;
     setSubmitError(null);
+    const followUp = afterSubmitScreen(data.survey);
     const surveyId = data.survey.id;
     try {
       await submitSurvey({ surveyId, answers });
@@ -72,6 +80,7 @@ const SurveyPage: FC = () => {
         { state: 'already_submitted', survey: null },
         { revalidate: true },
       );
+      setAfterSubmit(followUp);
     } catch (err: any) {
       setSubmitError(err?.message ?? t('survey.state.error.body'));
     }
@@ -121,6 +130,19 @@ const SurveyPage: FC = () => {
           </Card>
         )}
       </CardWrap>
+      <Modal
+        open={!!afterSubmit}
+        onClose={() => setAfterSubmit(null)}
+        closeOnBackdropClick
+      >
+        {!!afterSubmit && (
+          <SurveyAfterSubmit
+            title={afterSubmit.title}
+            text={afterSubmit.text}
+            onClose={() => setAfterSubmit(null)}
+          />
+        )}
+      </Modal>
     </Page>
   );
 };
