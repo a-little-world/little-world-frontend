@@ -1443,10 +1443,9 @@
   "onboarding_reminder.title": "Wie sollen wir dich erinnern?",
   "onboarding_reminder.description": "Dein Onboarding-Gespräch ist am {{date}}. Wähle, wie wir dir vorher Bescheid geben.",
   "onboarding_reminder.push_permission": "Dein Browser fragt nach der Erlaubnis",
+  "onboarding_reminder.phone_invalid": "Gib eine gültige deutsche Handynummer ein.",
   "onboarding_reminder.phone_label": "Deutsche Handynummer",
   "onboarding_reminder.save": "Speichern",
-  "onboarding_reminder.not_now": "Jetzt nicht",
-  "onboarding_reminder.change_later": "Du kannst das jederzeit unter Einstellungen › Benachrichtigungen ändern.",
   "notification_settings.group.email_lists_description": "Neuigkeiten von uns. Jederzeit abbestellbar.",
   "nbt_account": "Konto",
   "nbt_notifications": "Benachrichtigungen"

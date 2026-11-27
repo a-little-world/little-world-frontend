@@ -1451,10 +1451,9 @@
   "onboarding_reminder.title": "How should we remind you?",
   "onboarding_reminder.description": "Your onboarding call is on {{date}}. Pick how we let you know before it starts.",
   "onboarding_reminder.push_permission": "Your browser will ask for permission",
+  "onboarding_reminder.phone_invalid": "Enter a valid German mobile number.",
   "onboarding_reminder.phone_label": "German mobile number",
   "onboarding_reminder.save": "Save",
-  "onboarding_reminder.not_now": "Not now",
-  "onboarding_reminder.change_later": "You can change this anytime in Settings › Notifications.",
   "notification_settings.group.email_lists_description": "News from us. Leave any time.",
   "nbt_account": "Account",
   "nbt_notifications": "Notifications"

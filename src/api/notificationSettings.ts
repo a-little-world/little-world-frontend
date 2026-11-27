@@ -29,6 +29,7 @@ export interface CategorySettings {
 export interface NotificationSettings {
   email: string;
   categories: CategorySettings[];
+  onboarding_reminder_set?: boolean;
 }
 
 export const updateNotificationSetting = (
@@ -40,6 +41,14 @@ export const updateNotificationSetting = (
     method: 'POST',
     body: { category, channel, enabled },
   });
+
+export const saveOnboardingReminder = (
+  channels: Partial<Record<NotificationChannel, boolean>>,
+) =>
+  apiFetch<NotificationSettings>(
+    `${NOTIFICATION_SETTINGS_ENDPOINT}onboarding_reminder/`,
+    { method: 'POST', body: { channels } },
+  );
 
 export const updateEmailPreference = (
   emailSettingsHash: string,
