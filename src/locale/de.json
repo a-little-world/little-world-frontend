@@ -1438,7 +1438,7 @@
   "email_preferences.intro": "Wähle, welche E-Mails wir an {{email}} senden. Änderungen werden sofort gespeichert.",
   "email_preferences.not_found": "Wir konnten diese E-Mail-Einstellungen nicht finden. Bitte nutze den Link aus deiner neuesten E-Mail.",
   "email_preferences.unsubscribe_all": "Alle optionalen E-Mails abbestellen",
-  "email_preferences.login_hint": "Melde dich an, um auch Push, In-App und SMS zu verwalten.",
+  "email_preferences.login_hint": "Melde dich an, um alle anderen Benachrichtigungen zu verwalten.",
   "email_preferences.login": "Anmelden",
   "onboarding_reminder.title": "Wie sollen wir dich erinnern?",
   "onboarding_reminder.description": "Dein Onboarding-Gespräch ist am {{date}}. Wähle, wie wir dir vorher Bescheid geben.",
