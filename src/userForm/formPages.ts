@@ -7,14 +7,14 @@ import {
 } from '@a-little-world/little-world-design-system';
 import { isBoolean } from 'lodash';
 
-import { COUNTRIES, LANGUAGES, TARGET_GROUPS, USER_TYPES } from '../constants';
+import { COUNTRIES, TARGET_GROUPS, USER_TYPES } from '../constants';
 import { ONBOARDING_ROUTE, USER_FORM_ROUTES } from '../router/routes';
 import { ComponentTypes, formatDataField } from './formContent';
 
 const columnKeys = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'];
 export const restrictedLangLevels = ['level-3', 'level-4'];
 
-const NUM_STEPS_VOL = 8;
+const NUM_STEPS_VOL = 7;
 const NUM_STEPS_LEARNER = 8;
 
 const getSteps = userType =>
@@ -262,7 +262,10 @@ const formPages = {
     step: 6,
     totalSteps: getSteps(userData?.user_type),
     prevPage: USER_FORM_ROUTES.PARTNER_1,
-    nextPage: USER_FORM_ROUTES.NOTIFICATIONS,
+    nextPage:
+      userData?.user_type === USER_TYPES.volunteer
+        ? USER_FORM_ROUTES.CONDITIONS
+        : USER_FORM_ROUTES.NOTIFICATIONS,
     components: [
       {
         type: ComponentTypes.text,
@@ -297,7 +300,7 @@ const formPages = {
       },
     ],
   }),
-  notifications: ({ options, userData, forceMatchEligible }) => ({
+  notifications: ({ userData }) => ({
     title: 'user_form_notifications.title',
     step: 7,
     totalSteps: getSteps(userData?.user_type),
@@ -305,81 +308,43 @@ const formPages = {
     nextPage: USER_FORM_ROUTES.CONDITIONS,
     components: [
       {
-        type: ComponentTypes.text,
-        getProps: t => ({
-          children: t('user_form_notifications.description'),
-          bold: true,
-        }),
-      },
-      {
         type: ComponentTypes.radioWithInput,
-        id: 'notify_channel',
+        id: 'job_search',
         radioGroup: {
-          currentValue: forceMatchEligible ? 'sms' : userData?.notify_channel,
-          dataField: 'notify_channel',
-          formData: forceMatchEligible
-            ? [options?.notify_channel?.find(item => item.value === 'sms')]
-            : options?.notify_channel,
-          textInputVal: forceMatchEligible
-            ? options?.notify_channel?.find(item => item.value === 'sms')?.value
-            : options?.notify_channel?.[1]?.value,
+          currentValue: isBoolean(userData?.job_search) // radioGroup doesn't work with boolean values
+            ? userData?.job_search.toString()
+            : userData?.job_search,
+          dataField: 'job_search',
+          formData: jobSearchOptions,
+          textInputVal: jobSearchOptions[0].value,
           getProps: t => ({
+            label: t('job_search.label'),
+            labelTooltip: t('job_search.label_tooltip'),
             errorRules: { required: t('validation.required') },
           }),
         },
         textInput: {
-          currentValue: userData?.phone_mobile,
-          dataField: 'phone_mobile',
+          Component: TextArea,
+          currentValue: userData?.job_skill_description,
+          dataField: 'job_skill_description',
           getProps: t => ({
-            label: t('user_form_notifications.phone_number_label'),
-            labelTooltip: t('user_form_notifications.phone_number_tooltip'),
-            type: 'tel',
-            onlyCountries: forceMatchEligible ? undefined : [LANGUAGES.de],
-            width: InputWidth.Medium,
-            errorRules: { required: t('validation.required') },
+            label: t('job_search.skills_label'),
+            placeholder: t('job_search.skills_placeholder'),
+            size: TextAreaSize.Medium,
           }),
-          infoText: 'user_form_notifications.info',
         },
       },
-      ...(userData?.user_type === USER_TYPES.volunteer
-        ? []
-        : [
-            {
-              type: ComponentTypes.radioWithInput,
-              id: 'job_search',
-              radioGroup: {
-                currentValue: isBoolean(userData?.job_search) // radioGroup doesn't work with boolean values
-                  ? userData?.job_search.toString()
-                  : userData?.job_search,
-                dataField: 'job_search',
-                formData: jobSearchOptions,
-                textInputVal: jobSearchOptions[0].value,
-                getProps: t => ({
-                  label: t('job_search.label'),
-                  labelTooltip: t('job_search.label_tooltip'),
-                  errorRules: { required: t('validation.required') },
-                }),
-              },
-              textInput: {
-                Component: TextArea,
-                currentValue: userData?.job_skill_description,
-                dataField: 'job_skill_description',
-                getProps: t => ({
-                  label: t('job_search.skills_label'),
-                  placeholder: t('job_search.skills_placeholder'),
-                  size: TextAreaSize.Medium,
-                }),
-              },
-            },
-          ]),
     ],
   }),
   conditions: ({ userData }) => ({
     title: 'conditions.title',
     note: 'conditions.info_text',
-    step: 8,
+    step: getSteps(userData?.user_type),
     totalSteps: getSteps(userData?.user_type),
-    prevPage: USER_FORM_ROUTES.NOTIFICATIONS,
+    prevPage:
+      userData?.user_type === USER_TYPES.volunteer
+        ? USER_FORM_ROUTES.AVAILABILITY
+        : USER_FORM_ROUTES.NOTIFICATIONS,
     nextPage:
       userData?.user_type === USER_TYPES.volunteer ? ONBOARDING_ROUTE : '',
     components: [
