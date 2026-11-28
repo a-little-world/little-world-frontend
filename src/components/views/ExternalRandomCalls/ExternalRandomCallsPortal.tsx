@@ -204,6 +204,7 @@ const ExternalRandomCallsPage = ({ session }: PortalProps) => {
           lobbyUuid={session.lobbyUuid}
           onCancel={onCloseLobby}
           activeUsersCount={session.activeUsersCount}
+          liveSupportUrl={session.liveSupportUrl}
           exitPath={lobbyId ? getAdventGuestAfterCallRoute(lobbyId) : undefined}
         />
       </Modal>
@@ -237,6 +238,7 @@ const ExternalRandomCallsPage = ({ session }: PortalProps) => {
             endsAt={session.endsAt}
             timeZone={session.timeZone}
             savedName={displayedName}
+            liveSupportUrl={session.liveSupportUrl}
             onStart={handleStart}
           />
 

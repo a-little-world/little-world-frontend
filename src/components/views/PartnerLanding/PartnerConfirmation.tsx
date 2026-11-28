@@ -144,7 +144,11 @@ const PartnerConfirmation = ({
   const calendarEvent = useMemo<CalendarEvent>(
     () => ({
       frequency: COMMUNITY_EVENT_FREQUENCIES.once,
-      title: t('partner_landing.calendar.title'),
+      title: event.companyName
+        ? t('partner_landing.calendar.title', {
+            companyName: event.companyName,
+          })
+        : t('partner_landing.calendar.title_generic'),
       description: t('partner_landing.calendar.description', {
         supportEmail: SUPPORT_EMAIL,
         link: accessUrl,
@@ -154,7 +158,7 @@ const PartnerConfirmation = ({
       durationInMinutes: 30,
       link: accessUrl,
     }),
-    [accessUrl, event.endsAt, event.startsAt, t],
+    [accessUrl, event.companyName, event.endsAt, event.startsAt, t],
   );
 
   useEffect(() => {

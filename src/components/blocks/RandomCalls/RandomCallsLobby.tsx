@@ -58,6 +58,7 @@ import ProfileImage from '../../atoms/ProfileImage';
 import { Schedule } from '../../atoms/Schedule';
 import { CallSetupCard } from '../Calls/CallSetup';
 import { TextField } from '../Profile/styles';
+import LiveSupportLink from './LiveSupportLink';
 
 type LobbyState = 'idle' | 'partner_found' | 'timeout' | 'rejected';
 type RejectionReason =
@@ -72,6 +73,8 @@ interface PartnerInfoInterface {
   image: string;
   image_type: string;
   description: string;
+  /** Guest accounts (`User.is_temporary`) have no profile text. */
+  is_temporary?: boolean;
   interests: string[];
 }
 
@@ -169,6 +172,7 @@ const RandomCallSetup = ({
   onJoinComplete,
   hasJoinedLobby,
   activeUsersCount = 0,
+  liveSupportUrl,
   onDeviceChoicesChange,
   onPermissionErrorsChange,
   error,
@@ -177,6 +181,7 @@ const RandomCallSetup = ({
   onJoinComplete: () => void;
   hasJoinedLobby: boolean;
   activeUsersCount?: number;
+  liveSupportUrl?: string | null;
   onDeviceChoicesChange: (choices: LocalUserChoices | null) => void;
   onPermissionErrorsChange: (errors: {
     audio: boolean;
@@ -315,6 +320,7 @@ const RandomCallSetup = ({
               : 'random_calls.lobby_description_waiting',
           )}
         </Text>
+        <LiveSupportLink url={liveSupportUrl} center />
         <PreJoin
           camLabel={t('pcs_camera_label')}
           micLabel={t('pcs_mic_label')}
@@ -373,6 +379,7 @@ const PartnerProposal = ({
   isAccepting = false,
   error,
   timeoutSeconds,
+  liveSupportUrl,
 }: {
   matchData: MatchData;
   onAccept: () => void;
@@ -380,6 +387,7 @@ const PartnerProposal = ({
   isAccepting?: boolean;
   error?: string | null;
   timeoutSeconds: number;
+  liveSupportUrl?: string | null;
 }) => {
   const { t } = useTranslation();
   const [timeLeft, setTimeLeft] = useState(timeoutSeconds);
@@ -439,7 +447,9 @@ const PartnerProposal = ({
             <Text type={TextTypes.Body4} bold>
               {partner.name}
             </Text>
-            <TextField>{partner.description}</TextField>
+            {!partner.is_temporary && partner.description?.trim() ? (
+              <TextField>{partner.description}</TextField>
+            ) : null}
             {partner.interests.length > 0 && (
               <Tags content={partner.interests} />
             )}
@@ -448,6 +458,7 @@ const PartnerProposal = ({
         <Text type={TextTypes.Body5} center>
           {t('random_calls.accept_prompt')}
         </Text>
+        <LiveSupportLink url={liveSupportUrl} center />
         {error && (
           <StatusMessage type={StatusTypes.Error} visible>
             {error}
@@ -591,11 +602,14 @@ const RandomCallsLobby = ({
   lobbyUuid,
   onCancel,
   activeUsersCount = 0,
+  liveSupportUrl,
   exitPath,
 }: {
   lobbyUuid: string;
   onCancel: () => void;
   activeUsersCount?: number;
+  /** Confirmed partners only. The in-app lobby leaves this empty. */
+  liveSupportUrl?: string | null;
   // Where a finished call sends the person. Omitted for the usual app lobby.
   exitPath?: string;
 }) => {
@@ -918,6 +932,7 @@ const RandomCallsLobby = ({
             onJoinComplete={handleJoinComplete}
             hasJoinedLobby={hasJoinedLobby}
             activeUsersCount={activeUsersCount}
+            liveSupportUrl={liveSupportUrl}
             onDeviceChoicesChange={setDeviceChoices}
             onPermissionErrorsChange={handlePermissionErrorsChange}
             error={error}
@@ -932,6 +947,7 @@ const RandomCallsLobby = ({
           isAccepting={isAccepting}
           error={error}
           timeoutSeconds={statusData?.match_proposal_timeout ?? 10}
+          liveSupportUrl={liveSupportUrl}
         />
       );
     case 'timeout':
@@ -951,6 +967,7 @@ const RandomCallsLobby = ({
           onJoinComplete={handleJoinComplete}
           hasJoinedLobby={hasJoinedLobby}
           activeUsersCount={activeUsersCount}
+          liveSupportUrl={liveSupportUrl}
           onDeviceChoicesChange={setDeviceChoices}
           onPermissionErrorsChange={handlePermissionErrorsChange}
           error={error}
