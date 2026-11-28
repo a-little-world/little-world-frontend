@@ -151,7 +151,7 @@ const utf8 = new TextEncoder();
 /**
  * Fold a content line at 75 octets (RFC 5545 §3.1) so a long magic link is not cut off.
  * The limit is in UTF-8 bytes, not characters, and a fold never splits a character
- * (iterating the string walks code points, so surrogate pairs stay together).
+ * (splitting the string walks code points, so surrogate pairs stay together).
  * Continuation lines start with a space, which counts toward their 75.
  */
 function foldIcsLine(line: string): string {
@@ -159,7 +159,7 @@ function foldIcsLine(line: string): string {
   let current = '';
   let size = 0;
   let limit = 75;
-  for (const char of line) {
+  Array.from(line).forEach(char => {
     const charSize = utf8.encode(char).length;
     if (size + charSize > limit) {
       chunks.push(current);
@@ -169,7 +169,7 @@ function foldIcsLine(line: string): string {
     }
     current += char;
     size += charSize;
-  }
+  });
   chunks.push(current);
   return chunks.join('\n ');
 }
@@ -218,7 +218,8 @@ export function generateOutlookCalendarUrl(
   return `https://outlook.live.com/calendar/0/deeplink/compose?${params.toString()}`;
 }
 
-function generateIcsCalendarFile(calendarEvent: CalendarEvent): string {
+/** Exported for the folding test: a long link must survive, folded at 75 octets. */
+export function generateIcsCalendarFile(calendarEvent: CalendarEvent): string {
   const { startDate, endDate } = getEventDates(calendarEvent);
   const recurrenceRule = generateRecurrenceRule(calendarEvent);
   const { recurrence } = calendarEvent;
