@@ -137,6 +137,43 @@ const BERLIN_VTIMEZONE = [
 const berlinIcsDates = (dates: Date[]) =>
   dates.map(formatBerlinIcsDateTime).join(',');
 
+/** ICS TEXT. A raw newline ends the property, which drops everything after it — including a link. */
+function escapeIcsText(value: string): string {
+  return value
+    .replace(/\\/g, '\\\\')
+    .replace(/\r\n|\n|\r/g, '\\n')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,');
+}
+
+const utf8 = new TextEncoder();
+
+/**
+ * Fold a content line at 75 octets (RFC 5545 §3.1) so a long magic link is not cut off.
+ * The limit is in UTF-8 bytes, not characters, and a fold never splits a character
+ * (splitting the string walks code points, so surrogate pairs stay together).
+ * Continuation lines start with a space, which counts toward their 75.
+ */
+function foldIcsLine(line: string): string {
+  const chunks: string[] = [];
+  let current = '';
+  let size = 0;
+  let limit = 75;
+  Array.from(line).forEach(char => {
+    const charSize = utf8.encode(char).length;
+    if (size + charSize > limit) {
+      chunks.push(current);
+      current = '';
+      size = 0;
+      limit = 74;
+    }
+    current += char;
+    size += charSize;
+  });
+  chunks.push(current);
+  return chunks.join('\n ');
+}
+
 export function generateGoogleCalendarUrl(
   calendarEvent: CalendarEvent,
 ): string {
@@ -146,22 +183,23 @@ export function generateGoogleCalendarUrl(
   const recurrenceParam = recurrenceRule
     ? `&recur=RRULE:${recurrenceRule}`
     : '';
+  const details = calendarEvent.description
+    ? `${calendarEvent.description}\nhttps://little-world.com`
+    : 'https://little-world.com';
 
+  // Encode each value. `encodeURI` leaves `#` alone, so a magic link's `#token=`
+  // becomes the calendar URL's own fragment and the token never reaches the event.
   const baseUrl = 'https://www.google.com/calendar/render?action=TEMPLATE';
   const params = [
-    `text=${calendarEvent.title || ''}`,
+    `text=${encodeURIComponent(calendarEvent.title || '')}`,
     `dates=${formattedStartDate || ''}/${formattedEndDate || ''}`,
-    `details=${
-      calendarEvent.description
-        ? `${calendarEvent.description}\nhttps://little-world.com`
-        : 'https://little-world.com'
-    }`,
-    `location=${calendarEvent.link || ''}`,
+    `details=${encodeURIComponent(details)}`,
+    `location=${encodeURIComponent(calendarEvent.link || '')}`,
     'ctz=Europe%2FBerlin',
     'sprop=&sprop=name:',
   ].join('&');
 
-  return encodeURI(`${baseUrl}&${params}${recurrenceParam}`);
+  return `${baseUrl}&${params}${recurrenceParam}`;
 }
 
 export function generateOutlookCalendarUrl(
@@ -180,13 +218,16 @@ export function generateOutlookCalendarUrl(
   return `https://outlook.live.com/calendar/0/deeplink/compose?${params.toString()}`;
 }
 
-function generateIcsCalendarFile(calendarEvent: CalendarEvent): string {
+/** Exported for the folding test: a long link must survive, folded at 75 octets. */
+export function generateIcsCalendarFile(calendarEvent: CalendarEvent): string {
   const { startDate, endDate } = getEventDates(calendarEvent);
   const recurrenceRule = generateRecurrenceRule(calendarEvent);
   const { recurrence } = calendarEvent;
   const exdates = recurrenceRule ? (recurrence?.exdates ?? []) : [];
   const rdates = recurrenceRule ? (recurrence?.rdates ?? []) : [];
 
+  const eventLink =
+    calendarEvent.link || (typeof document !== 'undefined' ? document.URL : '');
   const icsLines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -194,12 +235,13 @@ function generateIcsCalendarFile(calendarEvent: CalendarEvent): string {
     ...BERLIN_VTIMEZONE,
     'BEGIN:VEVENT',
     `UID:${Date.now()}`,
-    `URL:${document.URL}`,
+    // URL is a URI value, not TEXT, so it is not escaped.
+    `URL:${eventLink}`,
     `DTSTART;TZID=${CALENDAR_TIME_ZONE}:${formatBerlinIcsDateTime(startDate)}`,
     `DTEND;TZID=${CALENDAR_TIME_ZONE}:${formatBerlinIcsDateTime(endDate)}`,
-    `SUMMARY:${calendarEvent.title || ''}`,
-    `DESCRIPTION:${calendarEvent.description || ''}`,
-    `LOCATION:${calendarEvent.link || ''}`,
+    `SUMMARY:${escapeIcsText(calendarEvent.title || '')}`,
+    `DESCRIPTION:${escapeIcsText(calendarEvent.description || '')}`,
+    `LOCATION:${escapeIcsText(eventLink)}`,
     ...(recurrenceRule ? [`RRULE:${recurrenceRule}`] : []),
     // Removed and moved sessions of a series. Google's add-event link can't carry these.
     ...(exdates.length
@@ -212,7 +254,7 @@ function generateIcsCalendarFile(calendarEvent: CalendarEvent): string {
     'END:VCALENDAR',
   ];
 
-  return icsLines.join('\n');
+  return icsLines.map(foldIcsLine).join('\n');
 }
 
 export function downloadIcsFile(calendarEvent: CalendarEvent): void {

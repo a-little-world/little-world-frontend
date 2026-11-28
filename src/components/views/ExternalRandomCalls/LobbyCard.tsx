@@ -15,6 +15,7 @@ import {
   DoorKnob,
   DoorNumber,
 } from '../../blocks/PartnerSignUpCard/PartnerSignUpCard.styles';
+import LiveSupportLink from '../../blocks/RandomCalls/LiveSupportLink';
 import {
   LobbyBody,
   LobbyCardShell,
@@ -39,6 +40,7 @@ type LobbyCardProps = {
   endsAt: Date;
   timeZone: string;
   savedName?: string;
+  liveSupportUrl?: string | null;
   onStart: (name: string) => void;
 };
 
@@ -48,6 +50,7 @@ const LobbyCard = ({
   endsAt: endsAtRaw,
   timeZone,
   savedName = '',
+  liveSupportUrl,
   onStart,
 }: LobbyCardProps) => {
   const { t, i18n } = useTranslation();
@@ -135,6 +138,7 @@ const LobbyCard = ({
           <StatusDot $open={lobbyActive} />
           <StatusLabel $open={lobbyActive}>{t(statusKey)}</StatusLabel>
         </StatusRow>
+        <LiveSupportLink url={liveSupportUrl} />
         {isGuest ? (
           <NameForm onSubmit={handleStart}>
             {lobbyActive && !displayedName ? (

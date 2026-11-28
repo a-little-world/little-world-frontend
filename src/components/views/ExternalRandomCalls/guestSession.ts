@@ -11,6 +11,8 @@ export type RandomCallLobbyDetails = {
   active_users_count: number;
   /** Where this viewer belongs: the partner page, the app, or neither. */
   join_surface?: 'landing' | 'app' | null;
+  /** Set only for a confirmed partner. Learners receive null. */
+  live_support_url?: string | null;
 };
 
 export const DESIGN_PREVIEW_LOBBY = 'preview';
@@ -82,6 +84,7 @@ export type ExternalGuestSession = {
   timeZone: string;
   lobbyUuid: string;
   activeUsersCount: number;
+  liveSupportUrl: string | null;
 };
 
 export const sessionFromLobby = (
@@ -98,6 +101,7 @@ export const sessionFromLobby = (
   timeZone: PARTNER_EVENT_TIME_ZONE,
   lobbyUuid: String(lobby.uuid),
   activeUsersCount: lobby.active_users_count ?? 0,
+  liveSupportUrl: lobby.live_support_url || null,
 });
 
 const nameKey = (lobbyId?: string) =>

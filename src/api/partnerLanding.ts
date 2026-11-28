@@ -49,6 +49,7 @@ interface PartnerSessionDetails {
 /** Confirming a signup signs nobody in. It mails the access link and returns it to show. */
 export interface PartnerVerifyResult extends PartnerSessionDetails {
   access_url: string;
+  company_name: string;
 }
 
 /** The access link (magic link) signs the person in and names the page to join on. */
