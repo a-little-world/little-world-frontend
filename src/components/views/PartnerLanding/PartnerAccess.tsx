@@ -13,95 +13,21 @@ import { useNavigate } from 'react-router-dom';
 import { mutate } from 'swr';
 
 import { USER_ENDPOINT } from '../../../api/endpoints';
-import {
-  PartnerNotStartedResult,
-  openPartnerAccess,
-} from '../../../api/partnerLanding';
+import { openPartnerAccess } from '../../../api/partnerLanding';
 import { LANGUAGES } from '../../../constants/index';
-import { formatTimeRange } from '../../../helpers/date';
-import { WP_HOME_ROUTE } from '../../../router/routes';
-import Garland from '../../blocks/Garland/Garland';
 import AdventStatusPage from './AdventStatusPage';
-import { eventFromLanding } from './constants';
-import PartnerConfirmation, {
-  PartnerConfirmationIntro,
-} from './PartnerConfirmation';
-import {
-  ConfirmHero,
-  HomeLink,
-  NavBar,
-  Page,
-  StatusWrap,
-  WhiteLogo,
-} from './PartnerLanding.styles';
+import { StatusWrap } from './PartnerLanding.styles';
 
 type AccessError = 'missing' | 'invalid' | 'session_ended' | 'already_active';
 
-type AccessFailureData = {
-  code?: string;
-  starts_at?: string;
-  ends_at?: string;
-  door_number?: number;
-  company_name?: string;
-  access_url?: string;
-};
-
-type AccessFailure = { data?: AccessFailureData };
-
-const isNotStarted = (
-  data: AccessFailureData | undefined,
-): data is PartnerNotStartedResult =>
-  data?.code === 'session_not_started' &&
-  Boolean(data.starts_at) &&
-  Boolean(data.ends_at) &&
-  data.door_number !== undefined;
-
 const tokenFromHash = () =>
   new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token');
-
-/**
- * Before the sign-in window opens the link is not an error: the page shows the appointment the
- * mail is for - the same card as the email confirmation, with the date, the personal link and the
- * calendar entry - so someone opening an early mail knows they are expected and keeps the link.
- */
-const PartnerNotStarted = ({ result }: { result: PartnerNotStartedResult }) => {
-  const { t } = useTranslation();
-  const event = eventFromLanding(result);
-  const startsAt = new Date(result.starts_at);
-  const endsAt = new Date(result.ends_at);
-
-  return (
-    <Page>
-      <ConfirmHero>
-        <Garland />
-        <NavBar>
-          <HomeLink href={WP_HOME_ROUTE} target="_blank" rel="noreferrer">
-            <WhiteLogo stacked={false} asLink={false} />
-          </HomeLink>
-        </NavBar>
-        <PartnerConfirmationIntro
-          event={event}
-          lead={t('partner_landing.access.not_started_lead', {
-            time: formatTimeRange(startsAt, endsAt),
-          })}
-        />
-      </ConfirmHero>
-      <PartnerConfirmation
-        event={event}
-        accessUrl={result.access_url ?? window.location.href}
-      />
-    </Page>
-  );
-};
 
 /** The access mail's magic link: signs the person in, then opens the session's partner page. */
 const PartnerAccessPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [error, setError] = useState<AccessError | null>(null);
-  const [notStarted, setNotStarted] = useState<PartnerNotStartedResult | null>(
-    null,
-  );
 
   useEffect(() => {
     const token = tokenFromHash();
@@ -117,16 +43,12 @@ const PartnerAccessPage = () => {
         await mutate(USER_ENDPOINT);
         navigate(response.personal_path, { replace: true });
       })
-      .catch((accessError: AccessFailure) => {
+      .catch((accessError: { data?: { code?: string } }) => {
         if (cancelled) return;
-        const data = accessError?.data;
-        if (isNotStarted(data)) {
-          setNotStarted(data);
-          return;
-        }
+        const code = accessError?.data?.code;
         setError(
-          data?.code === 'session_ended' || data?.code === 'already_active'
-            ? data.code
+          code === 'session_ended' || code === 'already_active'
+            ? code
             : 'invalid',
         );
       });
@@ -134,10 +56,6 @@ const PartnerAccessPage = () => {
       cancelled = true;
     };
   }, [navigate]);
-
-  if (notStarted) {
-    return <PartnerNotStarted result={notStarted} />;
-  }
 
   if (error) {
     return (
