@@ -76,8 +76,6 @@ type PartnerConfirmationProps = {
 
 type PartnerConfirmationIntroProps = {
   event: PartnerEvent;
-  /** Replaces the default "you're in" lead, e.g. when the session has not started yet. */
-  lead?: string;
 };
 
 const COPY_RESET_MS = 2500;
@@ -104,7 +102,6 @@ const CALENDAR_OPTIONS = [
 
 export const PartnerConfirmationIntro = ({
   event,
-  lead,
 }: PartnerConfirmationIntroProps) => {
   const { t, i18n } = useTranslation();
   const startsAt = toTimeZone(event.startsAt, event.timeZone);
@@ -121,7 +118,7 @@ export const PartnerConfirmationIntro = ({
           eventDate: formatDate(startsAt, 'd. MMMM', i18n.language),
         })}
       </ConfirmTitle>
-      <ConfirmLead>{lead ?? t('partner_landing.confirm.lead')}</ConfirmLead>
+      <ConfirmLead>{t('partner_landing.confirm.lead')}</ConfirmLead>
     </ConfirmIntro>
   );
 };

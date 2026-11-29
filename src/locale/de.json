@@ -617,7 +617,6 @@
   "partner_landing.access.missing": "Dieser Zugangslink ist unvollständig.",
   "partner_landing.access.invalid": "Dieser Zugangslink ist ungültig. Hast du dich mehrmals angemeldet, nutze den Link aus der neuesten E-Mail.",
   "partner_landing.access.session_ended": "Dieses Gespräch ist schon vorbei.",
-  "partner_landing.access.not_started_lead": "Dein Zugang öffnet sich zu deinem Termin um {{time}} Uhr. Dieser Link bleibt gültig: Du kannst ihn jetzt schon speichern oder in deinen Kalender legen.",
   "partner_landing.access.already_active": "Du bist mit diesem Link schon auf einem anderen Gerät angemeldet.",
   "partner_landing.not_found": "Diese Partnerseite gibt es nicht.",
   "partner_landing.back_home": "Zur Startseite",

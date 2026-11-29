@@ -627,7 +627,6 @@
   "partner_landing.access.missing": "This access link is incomplete.",
   "partner_landing.access.invalid": "This access link is not valid. If you signed up more than once, use the link in the most recent email.",
   "partner_landing.access.session_ended": "This conversation is already over.",
-  "partner_landing.access.not_started_lead": "Your access opens at {{time}} on your appointment. This link stays valid: you can save it or add the appointment to your calendar now.",
   "partner_landing.access.already_active": "You are already signed in with this link on another device.",
   "partner_landing.not_found": "This partner page does not exist.",
   "partner_landing.back_home": "Back to home",
