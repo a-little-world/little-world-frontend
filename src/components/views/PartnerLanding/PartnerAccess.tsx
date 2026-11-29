@@ -12,7 +12,7 @@ import { I18nextProvider, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { mutate } from 'swr';
 
-import { USER_ENDPOINT } from '../../../api/endpoints';
+import { IS_AUTHENTICATED_ENDPOINT, USER_ENDPOINT } from '../../../api/endpoints';
 import {
   PartnerNotStartedResult,
   openPartnerAccess,
@@ -113,8 +113,14 @@ const PartnerAccessPage = () => {
     openPartnerAccess(token)
       .then(async response => {
         if (cancelled) return;
-        // The session changed: drop any cached signed-out answer before the page loads.
-        await mutate(USER_ENDPOINT);
+        // The session changed: drop every cached signed-out answer before the page loads. The
+        // route guard reads `/api/user/authenticated`, so revalidating only `/api/user` left a
+        // learner - whose destination is the guarded `/app/random-calls/<uuid>` - on the sign-in
+        // page even though the link had just signed them in.
+        await Promise.all([
+          mutate(USER_ENDPOINT),
+          mutate(IS_AUTHENTICATED_ENDPOINT),
+        ]);
         navigate(response.personal_path, { replace: true });
       })
       .catch((accessError: AccessFailure) => {
