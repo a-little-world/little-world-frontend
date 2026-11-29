@@ -57,6 +57,17 @@ export interface PartnerAccessResult extends PartnerSessionDetails {
   personal_path: string;
 }
 
+/**
+ * The link is valid but the session's sign-in window has not opened yet: the answer still carries
+ * the appointment, so the page shows the confirmation card instead of "invalid link".
+ */
+export interface PartnerNotStartedResult extends PartnerSessionDetails {
+  code: 'session_not_started';
+  detail: string;
+  company_name?: string;
+  access_url?: string;
+}
+
 export const registerPartner = (
   slug: string | undefined,
   body: { email: string; newsletter_subscribed: boolean },
