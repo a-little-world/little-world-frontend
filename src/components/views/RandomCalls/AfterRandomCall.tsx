@@ -34,6 +34,7 @@ import { formatTime, toTimeZone } from '../../../helpers/date';
 import {
   getAdventGuestLobbyRoute,
   getAdventGuestStayRoute,
+  getAppExternalSessionRoute,
   getAppRoute,
   RANDOM_CALLS_ROUTE,
 } from '../../../router/routes';
@@ -189,9 +190,14 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
   ]);
 
   const returnToLobby = () => {
-    const path = advent
-      ? getAdventGuestLobbyRoute(lobbyId)
-      : getAppRoute(RANDOM_CALLS_ROUTE);
+    // Guests reopen the partner page. An in-app external session reopens that
+    // session. A normal random call reopens the shared lobby.
+    let path = getAppRoute(RANDOM_CALLS_ROUTE);
+    if (advent) {
+      path = getAdventGuestLobbyRoute(lobbyId);
+    } else if (lobby?.is_external_session) {
+      path = getAppExternalSessionRoute(lobbyId);
+    }
     navigate(path, { state: { openLobby: true } });
   };
 

@@ -5,13 +5,8 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import styled, { css } from 'styled-components';
 import useSWR, { mutate } from 'swr';
 
-import {
-  getMatchEndpoint,
-  RANDOM_CALL_LOBBY_ENDPOINT,
-  USER_ENDPOINT,
-} from '../../api/endpoints';
+import { getMatchEndpoint } from '../../api/endpoints';
 import { updateMatchData } from '../../api/matches';
-import { USER_TYPES } from '../../constants/index';
 import CustomPagination from '../../CustomPagination';
 import { useCallSetupStore } from '../../features/stores/index';
 import useSystemModalBlocker from '../../hooks/useSystemModalBlocker';
@@ -25,28 +20,13 @@ import AdventDoorPanel from '../blocks/AdventDoors/AdventDoorPanel';
 import UpdateSearchStateCard from '../blocks/Cards/UpdateSearchStateCard';
 import CommsBanner from '../blocks/CommsBanner';
 import CommunityEvents from '../blocks/CommunityEvents/CommunityEvent';
-import ContentSelector from '../blocks/ContentSelector';
+import MainContentSelector, {
+  useHomeTabs,
+  type MainSubpage,
+} from '../blocks/MainContentSelector';
 import NotificationPanel from '../blocks/NotificationPanel';
 import PartnerProfiles from '../blocks/PartnerProfiles';
 import RandomCalls from './RandomCalls/RandomCalls';
-
-interface RandomCallLobby {
-  uuid: string;
-  name: string;
-  status: boolean;
-  start_time: string;
-  end_time: string;
-  active_users_count: number;
-}
-
-interface EmptyRandomCallLobbyResponse {
-  data: null;
-  message: string;
-}
-
-const isRandomCallLobby = (
-  payload: RandomCallLobby | EmptyRandomCallLobbyResponse | undefined,
-): payload is RandomCallLobby => Boolean(payload && 'uuid' in payload);
 
 const Home = styled.div`
   display: flex;
@@ -63,13 +43,6 @@ const Home = styled.div`
     }
   `};
 `;
-
-type subpages =
-  | 'advent'
-  | 'events'
-  | 'conversation_partners'
-  | 'random_calls'
-  | 'onboarding';
 
 const PAGE_ITEMS = 10;
 
@@ -99,18 +72,7 @@ function Main() {
   };
 
   const { data: matches } = useSWR(getMatchEndpoint(currentPage));
-  const { data: user } = useSWR(USER_ENDPOINT);
-  const hasRandomCallsAccess = user?.hasRandomCallsAccess ?? false;
-  // Initial testing: only learners see the Advent tab.
-  const isLearner = user?.profile?.user_type === USER_TYPES.learner;
-  const { data: lobbyDataResponse } = useSWR<
-    RandomCallLobby | EmptyRandomCallLobbyResponse
-  >(hasRandomCallsAccess ? RANDOM_CALL_LOBBY_ENDPOINT : null, {
-    refreshInterval: 2000,
-  });
-  const lobbyData = isRandomCallLobby(lobbyDataResponse)
-    ? lobbyDataResponse
-    : undefined;
+  const { user, hasRandomCallsAccess, isLearner, lobbyData } = useHomeTabs();
   useEffect(() => {
     const totalItems =
       (matches?.confirmed?.results_total ?? 1) +
@@ -126,7 +88,7 @@ function Main() {
     }
   }, [userId]);
 
-  const getSubpage = (): subpages => {
+  const getSubpage = (): MainSubpage => {
     if (location.pathname === getAppRoute(COMMUNITY_EVENTS_ROUTE)) {
       return 'events';
     }
@@ -155,36 +117,13 @@ function Main() {
     }
   }, [subpage, user, isLearner, navigate]);
 
-  const subpageRoute = (page: subpages) =>
-    getAppRoute(page !== 'conversation_partners' ? page.replace('_', '-') : '');
-
-  const handleSubpageSelect = (page: subpages) => {
-    navigate(subpageRoute(page));
-  };
-
   const onPageChange = (page: number) => {
     handlePageChange(page);
   };
 
-  const excludedTopics = !hasRandomCallsAccess ? ['random_calls'] : [];
-  if (!isLearner) excludedTopics.push('advent');
-  excludedTopics.push(
-    !user?.isOnboarded ? 'conversation_partners' : 'onboarding',
-  );
-
   return (
     <>
-      <ContentSelector
-        selection={subpage}
-        setSelection={(selection: string) =>
-          handleSubpageSelect(selection as subpages)
-        }
-        use="main"
-        getTopicRoute={topic => subpageRoute(topic as subpages)}
-        excludeTopics={excludedTopics}
-        newTopics={['advent']}
-        onlineTopics={lobbyData?.status ? ['random_calls'] : []}
-      />
+      <MainContentSelector selection={subpage} />
       {subpage !== 'random_calls' && subpage !== 'advent' && <CommsBanner />}
       {subpage === 'events' && <CommunityEvents />}
       {subpage === 'advent' && isLearner && <AdventDoorPanel />}

@@ -11,6 +11,7 @@ import {
   Navigate,
   Outlet,
   ScrollRestoration,
+  useParams,
 } from 'react-router-dom';
 import useSWR from 'swr';
 
@@ -91,6 +92,7 @@ import {
   EDIT_FORM_ROUTE,
   EMAIL_PREFERENCES_ROUTE,
   FORGOT_PASSWORD_ROUTE,
+  getAppExternalSessionRoute,
   getAppRoute,
   HELP_CONTACT_ROUTE,
   HELP_FAQS_ROUTE,
@@ -121,6 +123,21 @@ import {
   USER_PROFILE_ROUTE,
   VERIFY_EMAIL_ROUTE,
 } from './routes';
+
+/** Bookmarks of /app/random-calls/<uuid> now open under the Advent tab. */
+const LegacyExternalSessionRedirect = () => {
+  const { lobbyId } = useParams();
+  return (
+    <Navigate
+      to={
+        lobbyId
+          ? getAppExternalSessionRoute(lobbyId)
+          : getAppRoute(ADVENT_DOORS_ROUTE)
+      }
+      replace
+    />
+  );
+};
 
 const getInitialTheme = () => {
   const storedTheme = getLocalStorageItem(STORAGE_KEYS.themePreference);
@@ -317,11 +334,15 @@ export function getWebRouter() {
         { path: getAppRoute(CALL_SETUP_ROUTE), element: <Main /> },
         { path: getAppRoute(COMMUNITY_EVENTS_ROUTE), element: <Main /> },
         { path: getAppRoute(ADVENT_DOORS_ROUTE), element: <Main /> },
+        {
+          path: getAppRoute(`${ADVENT_DOORS_ROUTE}/:lobbyId`),
+          element: <ExternalSession />,
+        },
         { path: getAppRoute(COURSE_PREVIEW_ROUTE), element: <CoursePreview /> },
         { path: getAppRoute(RANDOM_CALLS_ROUTE), element: <Main /> },
         {
           path: getAppRoute(`${RANDOM_CALLS_ROUTE}/:lobbyId`),
-          element: <ExternalSession />,
+          element: <LegacyExternalSessionRedirect />,
         },
         { path: getAppRoute(CHAT_ROUTE), element: <Messages /> },
         { path: getAppRoute(OUR_WORLD_ROUTE), element: <AboutUs /> },
@@ -452,11 +473,15 @@ export function getNativeRouter() {
         { path: getAppRoute(CALL_SETUP_ROUTE), element: <Main /> },
         { path: getAppRoute(COMMUNITY_EVENTS_ROUTE), element: <Main /> },
         { path: getAppRoute(ADVENT_DOORS_ROUTE), element: <Main /> },
+        {
+          path: getAppRoute(`${ADVENT_DOORS_ROUTE}/:lobbyId`),
+          element: <ExternalSession />,
+        },
         { path: getAppRoute(COURSE_PREVIEW_ROUTE), element: <CoursePreview /> },
         { path: getAppRoute(RANDOM_CALLS_ROUTE), element: <Main /> },
         {
           path: getAppRoute(`${RANDOM_CALLS_ROUTE}/:lobbyId`),
-          element: <ExternalSession />,
+          element: <LegacyExternalSessionRedirect />,
         },
         { path: getAppRoute(CHAT_ROUTE), element: <Messages /> },
         { path: getAppRoute(OUR_WORLD_ROUTE), element: <AboutUs /> },

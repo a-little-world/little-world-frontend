@@ -63,9 +63,9 @@ export const getAppRandomCallAfterRoute = (lobbyId: string) =>
   getAppRoute(
     `${RANDOM_CALLS_ROUTE}/${lobbyId}/${APP_RANDOM_CALL_AFTER_ROUTE}`,
   );
-/** A learner joins an external session here. Landing signups use `getAdventGuestLobbyRoute`. */
+/** A learner joins an external session here, under the Advent tab. Landing signups use `getAdventGuestLobbyRoute`. */
 export const getAppExternalSessionRoute = (lobbyId: string) =>
-  getAppRoute(`${RANDOM_CALLS_ROUTE}/${lobbyId}`);
+  getAppRoute(`${ADVENT_DOORS_ROUTE}/${lobbyId}`);
 
 export const CHANGE_EMAIL_ROUTE = 'change-email';
 export const VERIFY_EMAIL_ROUTE = 'verify-email';

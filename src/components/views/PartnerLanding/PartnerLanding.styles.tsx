@@ -176,6 +176,11 @@ export const Hero = styled.section`
 /** Same photograph as the landing hero, sized to the success message rather than the viewport. */
 export const ConfirmHero = styled(Hero)`
   min-height: auto;
+
+  &::after {
+    background: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.color.text.info} 75%, transparent)`};
+  }
 `;
 
 export const NavBar = styled.nav`

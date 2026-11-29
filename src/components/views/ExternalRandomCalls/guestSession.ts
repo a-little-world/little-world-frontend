@@ -11,6 +11,8 @@ export type RandomCallLobbyDetails = {
   active_users_count: number;
   /** Where this viewer belongs: the partner page, the app, or neither. */
   join_surface?: 'landing' | 'app' | null;
+  /** A partner session, as opposed to the shared random-calls lobby. */
+  is_external_session?: boolean;
   /** Set only for a confirmed partner. Learners receive null. */
   live_support_url?: string | null;
 };
