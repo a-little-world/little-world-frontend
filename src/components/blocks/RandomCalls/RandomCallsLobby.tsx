@@ -27,9 +27,10 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import styled, { css, useTheme } from 'styled-components';
-import useSWR from 'swr';
+import useSWR, { mutate } from 'swr';
 
 import {
+  IS_AUTHENTICATED_ENDPOINT,
   UPCOMING_LOBBIES_ENDPOINT,
   USER_ENDPOINT,
 } from '../../../api/endpoints';
@@ -663,8 +664,12 @@ const RandomCallsLobby = ({
           // This tab's magic-link session was replaced by a newer one (another tab or device).
           // Polling a 401 forever leaves the person in a lobby the server no longer serves them.
           // `navigateToLogin` is native-only, so route here directly and keep the return path.
+          // Drop the cached signed-in answers first: the login route is `authRequired={false}`
+          // and would otherwise bounce straight back to the app because it still sees a user.
           setLobbyState('timeout');
           leaveLobbySilently();
+          mutate(USER_ENDPOINT, null, false);
+          mutate(IS_AUTHENTICATED_ENDPOINT, false, false);
           const next = `${window.location.pathname}${window.location.search}`;
           navigate(
             `/login?sessionExpired=true&next=${encodeURIComponent(next)}`,
