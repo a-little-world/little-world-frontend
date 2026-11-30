@@ -38,8 +38,10 @@ export const mainSubpageRoute = (page: MainSubpage) =>
 export function useHomeTabs() {
   const { data: user } = useSWR(USER_ENDPOINT);
   const hasRandomCallsAccess = user?.hasRandomCallsAccess ?? false;
-  // Initial testing: only learners see the Advent tab.
   const isLearner = user?.profile?.user_type === USER_TYPES.learner;
+  // Only onboarded learners see the Advent tab and doors and book them. A booked session's own
+  // page (/app/advent/<uuid>) stays open to whoever booked it.
+  const canUseAdvent = isLearner && Boolean(user?.isOnboarded);
   const { data: lobbyDataResponse } = useSWR<
     RandomCallLobby | EmptyRandomCallLobbyResponse
   >(hasRandomCallsAccess ? RANDOM_CALL_LOBBY_ENDPOINT : null, {
@@ -50,6 +52,7 @@ export function useHomeTabs() {
     user,
     hasRandomCallsAccess,
     isLearner,
+    canUseAdvent,
     lobbyData: isRandomCallLobby(lobbyDataResponse)
       ? lobbyDataResponse
       : undefined,
@@ -70,10 +73,11 @@ function MainContentSelector({
   disableIfSelected = true,
 }: MainContentSelectorProps) {
   const navigate = useNavigate();
-  const { user, hasRandomCallsAccess, isLearner, lobbyData } = useHomeTabs();
+  const { user, hasRandomCallsAccess, canUseAdvent, lobbyData } =
+    useHomeTabs();
 
   const excludedTopics = !hasRandomCallsAccess ? ['random_calls'] : [];
-  if (!isLearner) excludedTopics.push('advent');
+  if (!canUseAdvent) excludedTopics.push('advent');
   excludedTopics.push(
     !user?.isOnboarded ? 'conversation_partners' : 'onboarding',
   );

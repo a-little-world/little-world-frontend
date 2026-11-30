@@ -72,7 +72,8 @@ function Main() {
   };
 
   const { data: matches } = useSWR(getMatchEndpoint(currentPage));
-  const { user, hasRandomCallsAccess, isLearner, lobbyData } = useHomeTabs();
+  const { user, hasRandomCallsAccess, canUseAdvent, lobbyData } =
+    useHomeTabs();
   useEffect(() => {
     const totalItems =
       (matches?.confirmed?.results_total ?? 1) +
@@ -112,10 +113,10 @@ function Main() {
 
   useEffect(() => {
     // Wait for the user so a learner is not redirected while it loads.
-    if (subpage === 'advent' && user && !isLearner) {
+    if (subpage === 'advent' && user && !canUseAdvent) {
       navigate(getAppRoute(''));
     }
-  }, [subpage, user, isLearner, navigate]);
+  }, [subpage, user, canUseAdvent, navigate]);
 
   const onPageChange = (page: number) => {
     handlePageChange(page);
@@ -126,7 +127,7 @@ function Main() {
       <MainContentSelector selection={subpage} />
       {subpage !== 'random_calls' && subpage !== 'advent' && <CommsBanner />}
       {subpage === 'events' && <CommunityEvents />}
-      {subpage === 'advent' && isLearner && <AdventDoorPanel />}
+      {subpage === 'advent' && canUseAdvent && <AdventDoorPanel />}
       {subpage === 'random_calls' && hasRandomCallsAccess && (
         <RandomCalls lobbyData={lobbyData} />
       )}

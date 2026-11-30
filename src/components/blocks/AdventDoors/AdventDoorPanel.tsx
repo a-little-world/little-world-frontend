@@ -89,7 +89,10 @@ const AdventDoorPanel = () => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { data: user, isLoading: userLoading } = useSWR(USER_ENDPOINT);
-  const isLearner = user?.profile?.user_type === USER_TYPES.learner;
+  // The doors API refuses anyone but an onboarded learner.
+  const isLearner =
+    user?.profile?.user_type === USER_TYPES.learner &&
+    Boolean(user?.isOnboarded);
   const { data, isLoading: doorsLoading } = useSWR<DoorPayload[]>(
     isLearner ? ADVENT_DOORS_KEY : null,
   );
