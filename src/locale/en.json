@@ -1441,7 +1441,7 @@
   "notification_settings.random_call_reminder_link": "Go to Random calls",
   "notification_settings.sms_needs_number": "Needs a German mobile number",
   "email_preferences.title": "Email preferences",
-  "email_preferences.intro": "Choose which emails we send to {{email}}. Changes save right away.",
+  "email_preferences.intro": "Choose which emails we send you. Changes save right away.",
   "email_preferences.not_found": "We couldn't find these email preferences. Please use the link from your latest email.",
   "email_preferences.unsubscribe_all": "Unsubscribe from all optional emails",
   "email_preferences.login_hint": "Log in to manage all your other notifications.",

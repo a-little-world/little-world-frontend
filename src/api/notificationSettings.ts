@@ -27,7 +27,6 @@ export interface CategorySettings {
 }
 
 export interface NotificationSettings {
-  email: string;
   categories: CategorySettings[];
   onboarding_reminder_set?: boolean;
 }

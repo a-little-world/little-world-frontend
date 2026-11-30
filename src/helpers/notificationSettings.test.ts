@@ -8,7 +8,6 @@ import {
 } from './notificationSettings.ts';
 
 const settings: NotificationSettings = {
-  email: 'mila@example.com',
   categories: [
     {
       category: 'messages',

@@ -129,7 +129,6 @@ function OnboardingReminderCard({
   const subLabel = (channel: NotificationChannel) => {
     if (channel === 'push' && !devicePermissionSet)
       return t('onboarding_reminder.push_permission');
-    if (channel === 'email') return settings?.email;
     return undefined;
   };
 

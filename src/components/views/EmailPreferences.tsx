@@ -125,7 +125,7 @@ const EmailPreferences = () => {
       {!settings && !error && <Loading size={LoadingSizes.Medium} />}
       {settings && (
         <>
-          <Text>{t('email_preferences.intro', { email: settings.email })}</Text>
+          <Text>{t('email_preferences.intro')}</Text>
           {GROUPS.map(({ heading, categories }) => {
             const shown = categories.filter(category => emailStates[category]);
             if (!shown.length) return null;
