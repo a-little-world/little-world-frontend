@@ -73,8 +73,7 @@ function MainContentSelector({
   disableIfSelected = true,
 }: MainContentSelectorProps) {
   const navigate = useNavigate();
-  const { user, hasRandomCallsAccess, canUseAdvent, lobbyData } =
-    useHomeTabs();
+  const { user, hasRandomCallsAccess, canUseAdvent, lobbyData } = useHomeTabs();
 
   const excludedTopics = !hasRandomCallsAccess ? ['random_calls'] : [];
   if (!canUseAdvent) excludedTopics.push('advent');

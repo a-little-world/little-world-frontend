@@ -72,8 +72,7 @@ function Main() {
   };
 
   const { data: matches } = useSWR(getMatchEndpoint(currentPage));
-  const { user, hasRandomCallsAccess, canUseAdvent, lobbyData } =
-    useHomeTabs();
+  const { user, hasRandomCallsAccess, canUseAdvent, lobbyData } = useHomeTabs();
   useEffect(() => {
     const totalItems =
       (matches?.confirmed?.results_total ?? 1) +

@@ -84,10 +84,7 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
   const theme = useTheme();
   const navigate = useNavigate();
   const { lobbyId = '' } = useParams<{ lobbyId: string }>();
-  const summary = useMemo(
-    () => readGuestCallSummary(lobbyId),
-    [lobbyId],
-  );
+  const summary = useMemo(() => readGuestCallSummary(lobbyId), [lobbyId]);
   const disconnectedFromUser = useConnectedCallStore(
     state => state.disconnectedFromUser,
   );

@@ -313,7 +313,6 @@ const ExternalRandomCallsPage = ({ session }: PortalProps) => {
                 ))}
               </StepList>
             </StackCard>
-
           </SideStack>
         </MainRow>
 

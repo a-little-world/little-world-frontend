@@ -270,7 +270,8 @@ const GuestCompleteAccountPage = () => {
     </StyledCard>
   );
   if (isLoading) content = <Loading size={LoadingSizes.Medium} />;
-  else if (user) content = <CompleteAccountForm user={user} lobbyId={lobbyId} />;
+  else if (user)
+    content = <CompleteAccountForm user={user} lobbyId={lobbyId} />;
 
   return (
     <Page>
