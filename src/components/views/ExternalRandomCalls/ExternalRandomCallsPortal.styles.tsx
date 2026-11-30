@@ -182,6 +182,7 @@ export const SecondRow = styled.section`
 
 export const LobbyCardShell = styled(Card)`
   box-shadow: ${({ theme }) => softCardShadowValue({ theme })};
+  height: 100%;
 `;
 
 export const LobbyDoorSlot = styled.div`
