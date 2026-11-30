@@ -1315,6 +1315,8 @@
   "update_search_modal.searching.confirm_btn": "Stop searching",
   "update_search_modal.searching.description": "By clicking confirm, we will stop searching for a new match for you and therefore won't receive any new match proposals from us. This will not affect any existing matches that you currently have",
   "update_search_modal.searching.title": "Cancel search",
+  "user_form_notifications.sms_description": "We'll text you a reminder before your onboarding call and let you know as soon as we have a match for you.",
+  "user_form_notifications.phone_number_label": "Your mobile number",
   "user_form_notifications.title": "Last step...",
   "user_type.info_text": "These details are only accessible to you and the Little World team.",
   "user_type.learner_description": "I want to practice speaking German.",

@@ -14,11 +14,11 @@ import { ComponentTypes, formatDataField } from './formContent';
 const columnKeys = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'];
 export const restrictedLangLevels = ['level-3', 'level-4'];
 
-const NUM_STEPS_VOL = 7;
-const NUM_STEPS_LEARNER = 8;
+const hasNotificationsStep = (userData, forceMatchEligible) =>
+  userData?.user_type !== USER_TYPES.volunteer || forceMatchEligible;
 
-const getSteps = userType =>
-  userType === USER_TYPES.volunteer ? NUM_STEPS_VOL : NUM_STEPS_LEARNER;
+const getSteps = (userData, forceMatchEligible) =>
+  hasNotificationsStep(userData, forceMatchEligible) ? 8 : 7;
 
 export const constructCheckboxes = (options, t) =>
   columnKeys.map(key =>
@@ -34,11 +34,11 @@ const jobSearchOptions = [
 ];
 // Object containing valid form pages, where key = route
 const formPages = {
-  'user-type': ({ options, userData }) => ({
+  'user-type': ({ options, userData, forceMatchEligible }) => ({
     title: 'user_type.title',
     note: 'user_type.info_text',
     step: 1,
-    totalSteps: getSteps(userData?.user_type),
+    totalSteps: getSteps(userData, forceMatchEligible),
     nextPage: USER_FORM_ROUTES.SELF_INFO_1,
     components: [
       {
@@ -52,7 +52,7 @@ const formPages = {
   'self-info-1': ({ options, userData, forceMatchEligible, isOnboarded }) => ({
     title: 'self_info.title',
     step: 2,
-    totalSteps: getSteps(userData?.user_type),
+    totalSteps: getSteps(userData, forceMatchEligible),
     prevPage: USER_FORM_ROUTES.USER_TYPE,
     nextPage: USER_FORM_ROUTES.INTERESTS,
     components: [
@@ -172,11 +172,11 @@ const formPages = {
       },
     ],
   }),
-  interests: ({ options, userData }) => ({
+  interests: ({ options, userData, forceMatchEligible }) => ({
     title: 'interests.title',
     note: 'interests.info_text',
     step: 3,
-    totalSteps: getSteps(userData?.user_type),
+    totalSteps: getSteps(userData, forceMatchEligible),
     prevPage: USER_FORM_ROUTES.SELF_INFO_1,
     nextPage: USER_FORM_ROUTES.PICTURE,
     components: [
@@ -207,19 +207,19 @@ const formPages = {
       },
     ],
   }),
-  picture: ({ userData }) => ({
+  picture: ({ userData, forceMatchEligible }) => ({
     title: 'profile_pic.title',
     step: 4,
-    totalSteps: getSteps(userData?.user_type),
+    totalSteps: getSteps(userData, forceMatchEligible),
     prevPage: USER_FORM_ROUTES.INTERESTS,
     nextPage: USER_FORM_ROUTES.PARTNER_1,
     components: [{ type: ComponentTypes.picture }],
   }),
-  'partner-1': ({ options, userData }) => ({
+  'partner-1': ({ options, userData, forceMatchEligible }) => ({
     title: 'partner1.title',
     note: 'partner1.info_text',
     step: 5,
-    totalSteps: getSteps(userData?.user_type),
+    totalSteps: getSteps(userData, forceMatchEligible),
     prevPage: USER_FORM_ROUTES.PICTURE,
     nextPage: USER_FORM_ROUTES.AVAILABILITY,
     components: [
@@ -257,15 +257,14 @@ const formPages = {
       },
     ],
   }),
-  availability: ({ options, userData }) => ({
+  availability: ({ options, userData, forceMatchEligible }) => ({
     title: 'availability.title',
     step: 6,
-    totalSteps: getSteps(userData?.user_type),
+    totalSteps: getSteps(userData, forceMatchEligible),
     prevPage: USER_FORM_ROUTES.PARTNER_1,
-    nextPage:
-      userData?.user_type === USER_TYPES.volunteer
-        ? USER_FORM_ROUTES.CONDITIONS
-        : USER_FORM_ROUTES.NOTIFICATIONS,
+    nextPage: hasNotificationsStep(userData, forceMatchEligible)
+      ? USER_FORM_ROUTES.NOTIFICATIONS
+      : USER_FORM_ROUTES.CONDITIONS,
     components: [
       {
         type: ComponentTypes.text,
@@ -300,51 +299,75 @@ const formPages = {
       },
     ],
   }),
-  notifications: ({ userData }) => ({
+  notifications: ({ userData, forceMatchEligible }) => ({
     title: 'user_form_notifications.title',
     step: 7,
-    totalSteps: getSteps(userData?.user_type),
+    totalSteps: getSteps(userData, forceMatchEligible),
     prevPage: USER_FORM_ROUTES.AVAILABILITY,
     nextPage: USER_FORM_ROUTES.CONDITIONS,
     components: [
-      {
-        type: ComponentTypes.radioWithInput,
-        id: 'job_search',
-        radioGroup: {
-          currentValue: isBoolean(userData?.job_search) // radioGroup doesn't work with boolean values
-            ? userData?.job_search.toString()
-            : userData?.job_search,
-          dataField: 'job_search',
-          formData: jobSearchOptions,
-          textInputVal: jobSearchOptions[0].value,
-          getProps: t => ({
-            label: t('job_search.label'),
-            labelTooltip: t('job_search.label_tooltip'),
-            errorRules: { required: t('validation.required') },
-          }),
-        },
-        textInput: {
-          Component: TextArea,
-          currentValue: userData?.job_skill_description,
-          dataField: 'job_skill_description',
-          getProps: t => ({
-            label: t('job_search.skills_label'),
-            placeholder: t('job_search.skills_placeholder'),
-            size: TextAreaSize.Medium,
-          }),
-        },
-      },
+      ...(forceMatchEligible
+        ? [
+            {
+              type: ComponentTypes.text,
+              getProps: t => ({
+                children: t('user_form_notifications.sms_description'),
+              }),
+            },
+            {
+              type: ComponentTypes.textInput,
+              currentValue: userData?.phone_mobile,
+              dataField: 'phone_mobile',
+              getProps: t => ({
+                label: t('user_form_notifications.phone_number_label'),
+                type: 'tel',
+                width: InputWidth.Medium,
+                errorRules: { required: t('validation.required') },
+              }),
+            },
+          ]
+        : []),
+      ...(userData?.user_type === USER_TYPES.volunteer
+        ? []
+        : [
+            {
+              type: ComponentTypes.radioWithInput,
+              id: 'job_search',
+              radioGroup: {
+                currentValue: isBoolean(userData?.job_search) // radioGroup doesn't work with boolean values
+                  ? userData?.job_search.toString()
+                  : userData?.job_search,
+                dataField: 'job_search',
+                formData: jobSearchOptions,
+                textInputVal: jobSearchOptions[0].value,
+                getProps: t => ({
+                  label: t('job_search.label'),
+                  labelTooltip: t('job_search.label_tooltip'),
+                  errorRules: { required: t('validation.required') },
+                }),
+              },
+              textInput: {
+                Component: TextArea,
+                currentValue: userData?.job_skill_description,
+                dataField: 'job_skill_description',
+                getProps: t => ({
+                  label: t('job_search.skills_label'),
+                  placeholder: t('job_search.skills_placeholder'),
+                  size: TextAreaSize.Medium,
+                }),
+              },
+            },
+          ]),
     ],
   }),
-  conditions: ({ userData }) => ({
+  conditions: ({ userData, forceMatchEligible }) => ({
     title: 'conditions.title',
     note: 'conditions.info_text',
-    step: getSteps(userData?.user_type),
-    totalSteps: getSteps(userData?.user_type),
-    prevPage:
-      userData?.user_type === USER_TYPES.volunteer
-        ? USER_FORM_ROUTES.AVAILABILITY
-        : USER_FORM_ROUTES.NOTIFICATIONS,
+    step: getSteps(userData, forceMatchEligible),
+    totalSteps: getSteps(userData, forceMatchEligible),
+    prevPage: hasNotificationsStep(userData, forceMatchEligible)
+      ? USER_FORM_ROUTES.NOTIFICATIONS
+      : USER_FORM_ROUTES.AVAILABILITY,
     nextPage:
       userData?.user_type === USER_TYPES.volunteer ? ONBOARDING_ROUTE : '',
     components: [

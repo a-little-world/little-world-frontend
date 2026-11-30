@@ -1309,6 +1309,8 @@
   "update_search_modal.searching.confirm_btn": "Suche beenden",
   "update_search_modal.searching.description": "Wenn du auf „Bestätigen“ klickst, hören wir auf, nach einem neuen Match für dich zu suchen und erhalten daher keine neuen Match-Vorschläge von uns. Dies hat keine Auswirkungen auf bestehende Übereinstimmungen, die du derzeit hast.",
   "update_search_modal.searching.title": "Suche abbrechen",
+  "user_form_notifications.sms_description": "Wir schicken dir vor deinem Onboarding-Gespräch eine Erinnerung per SMS und sagen dir Bescheid, sobald wir ein Match für dich haben.",
+  "user_form_notifications.phone_number_label": "Deine Handynummer",
   "user_form_notifications.title": "Und als letzten Schritt...",
   "user_type.info_text": "Diese Angaben sind nur für dich und das Team von Little World sichtbar.",
   "user_type.learner_description": "Ich möchte selbst Deutsch sprechen üben.",
