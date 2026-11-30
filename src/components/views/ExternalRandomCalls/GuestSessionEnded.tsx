@@ -14,7 +14,7 @@ import {
   TickIcon,
 } from '@a-little-world/little-world-design-system';
 import { I18nextProvider, useTranslation } from 'react-i18next';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTheme } from 'styled-components';
 import useSWR from 'swr';
 
@@ -29,7 +29,11 @@ import {
   formatTime,
   toTimeZone,
 } from '../../../helpers/date';
-import { ADVENT_LANDING_ROUTE, SIGN_UP_ROUTE } from '../../../router/routes';
+import {
+  ADVENT_LANDING_ROUTE,
+  getAdventGuestAccountRoute,
+  getAppRoute,
+} from '../../../router/routes';
 import { Pill } from '../../atoms/Pills';
 import Header from '../../blocks/Header';
 import PageFooter from '../../blocks/PageFooter/PageFooter';
@@ -61,12 +65,7 @@ import {
 } from './GuestAccountOffer.styles';
 import {
   GuestCallSummary,
-  isDesignPreview,
   isGuestUser,
-  PREVIEW_FIRST_NAME,
-  previewCallCount,
-  previewCalls,
-  previewLobby,
   RandomCallLobbyDetails,
   readGuestCalls,
   readGuestFirstName,
@@ -74,7 +73,11 @@ import {
 } from './guestSession';
 import SessionUserChip from './SessionUserChip';
 
-const TICK_COLOR = '#1f7a45';
+/**
+ * "Maybe later" and its reminder-mail footnote. Off until the reminder mail exists: the footnote
+ * promises it. While off, neither is rendered and the goodbye screen is unreachable.
+ */
+const SHOW_LATER_OPTION = false;
 
 const partnerSlugForLobby = (name?: string | null) =>
   name && name !== 'default' && name !== 'advents-gespraeche'
@@ -111,24 +114,17 @@ const GuestAccountOfferPage = () => {
   const theme = useTheme();
   const navigate = useNavigate();
   const { lobbyId = '' } = useParams<{ lobbyId: string }>();
-  const [searchParams] = useSearchParams();
-  const preview = isDesignPreview(lobbyId);
-  const previewSearch = searchParams.toString();
-  const calls = useMemo(() => {
-    if (preview) return previewCalls(previewCallCount(previewSearch));
-    return readGuestCalls(lobbyId);
-  }, [lobbyId, preview, previewSearch]);
+  const calls = useMemo(() => readGuestCalls(lobbyId), [lobbyId]);
   const { data: user, isLoading: userLoading } =
     useSWR<SignedInGuest>(USER_ENDPOINT);
   const { data: fetchedLobby } = useSWR<RandomCallLobbyDetails>(
-    !preview && lobbyId ? getRandomCallLobbyEndpoint(lobbyId) : null,
+    lobbyId ? getRandomCallLobbyEndpoint(lobbyId) : null,
   );
-  const lobby = preview ? previewLobby(false) : fetchedLobby;
+  const lobby = fetchedLobby;
   const [later, setLater] = useState(false);
 
-  const firstName = preview
-    ? PREVIEW_FIRST_NAME
-    : readGuestFirstName(lobbyId) || user?.profile?.first_name?.trim() || '';
+  const firstName =
+    readGuestFirstName(lobbyId) || user?.profile?.first_name?.trim() || '';
   const nameSuffix = firstName ? `, ${firstName}` : '';
   const several = calls.length >= 2;
   const startsAt = lobby?.start_time ? new Date(lobby.start_time) : null;
@@ -180,16 +176,21 @@ const GuestAccountOfferPage = () => {
         )
       : '';
 
+  // The offer is for guests. A full account (e.g. back button after the call) goes to the app.
+  if (user && !isGuestUser(user)) {
+    return <Navigate to={getAppRoute()} replace />;
+  }
+
   return (
     <Page>
       <Header
         logoLinksOut={false}
         endSlot={
           // Wait for the account so a signed-in user never flashes as a guest.
-          preview || !userLoading ? (
+          !userLoading ? (
             <SessionUserChip
               firstName={firstName}
-              isGuest={preview || isGuestUser(user)}
+              isGuest={isGuestUser(user)}
             />
           ) : null
         }
@@ -327,7 +328,7 @@ const GuestAccountOfferPage = () => {
                         label=""
                         width={14}
                         height={14}
-                        color={TICK_COLOR}
+                        color={theme.color.surface.confirm}
                       />
                     </TickCircle>
                     <BenefitText>
@@ -347,7 +348,7 @@ const GuestAccountOfferPage = () => {
                       label=""
                       width={14}
                       height={14}
-                      color={TICK_COLOR}
+                      color={theme.color.surface.confirm}
                     />
                   </TickCircle>
                   <BenefitText>
@@ -360,7 +361,7 @@ const GuestAccountOfferPage = () => {
                       label=""
                       width={14}
                       height={14}
-                      color={TICK_COLOR}
+                      color={theme.color.surface.confirm}
                     />
                   </TickCircle>
                   <BenefitText>
@@ -370,20 +371,26 @@ const GuestAccountOfferPage = () => {
                 <Button
                   appearance={ButtonAppearance.Primary}
                   size={ButtonSizes.Stretch}
-                  onClick={() => navigate(`/${SIGN_UP_ROUTE}`)}
+                  onClick={() => navigate(getAdventGuestAccountRoute(lobbyId))}
                 >
                   {t('external_random_calls.offer.create')}
                 </Button>
-                <LaterLink>
-                  <Button
-                    variation={ButtonVariations.Inline}
-                    onClick={() => setLater(true)}
-                    color={theme.color.text.link}
-                  >
-                    {t('external_random_calls.offer.later')}
-                  </Button>
-                </LaterLink>
-                <Footnote>{t('external_random_calls.offer.footnote')}</Footnote>
+                {SHOW_LATER_OPTION ? (
+                  <>
+                    <LaterLink>
+                      <Button
+                        variation={ButtonVariations.Inline}
+                        onClick={() => setLater(true)}
+                        color={theme.color.text.link}
+                      >
+                        {t('external_random_calls.offer.later')}
+                      </Button>
+                    </LaterLink>
+                    <Footnote>
+                      {t('external_random_calls.offer.footnote')}
+                    </Footnote>
+                  </>
+                ) : null}
               </AccountCard>
             </OfferLayout>
           </>

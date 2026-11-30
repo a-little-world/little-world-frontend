@@ -59,6 +59,10 @@ export const getAdventGuestAfterCallRoute = (lobbyId: string) =>
   `${getAdventGuestLobbyRoute(lobbyId)}/${ADVENT_GUEST_AFTER_CALL_ROUTE}`;
 export const getAdventGuestStayRoute = (lobbyId: string) =>
   `${getAdventGuestLobbyRoute(lobbyId)}/${ADVENT_GUEST_STAY_ROUTE}`;
+/** A guest turns their guest account into a full one here, after the session. */
+export const ADVENT_GUEST_ACCOUNT_ROUTE = 'konto';
+export const getAdventGuestAccountRoute = (lobbyId: string) =>
+  `${getAdventGuestLobbyRoute(lobbyId)}/${ADVENT_GUEST_ACCOUNT_ROUTE}`;
 export const getAppRandomCallAfterRoute = (lobbyId: string) =>
   getAppRoute(
     `${RANDOM_CALLS_ROUTE}/${lobbyId}/${APP_RANDOM_CALL_AFTER_ROUTE}`,

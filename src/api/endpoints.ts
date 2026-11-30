@@ -45,3 +45,6 @@ export const getPartnerRegisterEndpoint = (slug?: string) =>
   slug ? `/api/partner/${slug}/register/` : PARTNER_REGISTER_ENDPOINT;
 export const PARTNER_VERIFY_ENDPOINT = '/api/partner/verify/';
 export const PARTNER_ACCESS_ENDPOINT = '/api/partner/access/';
+export const PARTNER_GUEST_NAME_ENDPOINT = '/api/partner/guest-name/';
+export const PARTNER_COMPLETE_ACCOUNT_ENDPOINT =
+  '/api/partner/complete-account/';

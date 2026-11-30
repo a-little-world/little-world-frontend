@@ -76,6 +76,27 @@ export const UserChip = styled.div<{ $avatarOnly?: boolean }>`
   background: ${({ theme }) => theme.color.surface.secondary};
 `;
 
+/** The chip as the trigger of the session details popover. */
+export const UserChipButton = styled(UserChip).attrs({
+  as: 'button' as const,
+  type: 'button' as const,
+})`
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.color.text.link};
+    outline-offset: 2px;
+  }
+`;
+
+export const ChipDetails = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing.small};
+`;
+
 export const UserAvatar = styled.span`
   display: inline-flex;
   align-items: center;

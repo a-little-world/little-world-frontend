@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import styled from 'styled-components';
 
 const SupportNote = styled(Text).attrs({
-  type: TextTypes.Body6,
+  type: TextTypes.Body5,
 })<{ $center?: boolean }>`
   color: ${({ theme }) => theme.color.text.primary};
   text-align: ${({ $center }) => ($center ? 'center' : 'left')};

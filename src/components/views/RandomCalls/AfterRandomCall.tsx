@@ -18,7 +18,7 @@ import {
   Text,
 } from '@a-little-world/little-world-design-system';
 import { I18nextProvider, useTranslation } from 'react-i18next';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useTheme } from 'styled-components';
 import useSWR from 'swr';
 
@@ -45,13 +45,7 @@ import Header from '../../blocks/Header';
 import { REPORT_TYPE_USER } from '../../blocks/ReportForm/constants';
 import ReportForm, { ReportFormData } from '../../blocks/ReportForm/ReportForm';
 import {
-  isDesignPreview,
   lobbyIsActive,
-  PREVIEW_FIRST_NAME,
-  previewCallCount,
-  previewCalls,
-  previewLobby,
-  previewWindowClosed,
   RandomCallLobbyDetails,
   readGuestCallSummary,
   readGuestFirstName,
@@ -90,37 +84,29 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
   const theme = useTheme();
   const navigate = useNavigate();
   const { lobbyId = '' } = useParams<{ lobbyId: string }>();
-  const [searchParams] = useSearchParams();
-  const preview = isDesignPreview(lobbyId);
-  const previewSearch = searchParams.toString();
-  const summary = useMemo(() => {
-    if (preview)
-      return previewCalls(previewCallCount(previewSearch))[0] ?? null;
-    return readGuestCallSummary(lobbyId);
-  }, [lobbyId, preview, previewSearch]);
+  const summary = useMemo(
+    () => readGuestCallSummary(lobbyId),
+    [lobbyId],
+  );
   const disconnectedFromUser = useConnectedCallStore(
     state => state.disconnectedFromUser,
   );
-  const { data: user, isLoading: userLoading } = useSWR<SignedInGuest>(
-    preview ? null : USER_ENDPOINT,
-  );
+  const { data: user, isLoading: userLoading } =
+    useSWR<SignedInGuest>(USER_ENDPOINT);
   const { data: fetchedLobby } = useSWR<RandomCallLobbyDetails>(
-    !preview && lobbyId ? getRandomCallLobbyEndpoint(lobbyId) : null,
+    lobbyId ? getRandomCallLobbyEndpoint(lobbyId) : null,
   );
-  const lobby = preview
-    ? previewLobby(previewWindowClosed(previewSearch))
-    : fetchedLobby;
+  const lobby = fetchedLobby;
   const [now, setNow] = useState(() => new Date());
   const [reportState, setReportState] = useState<ReportState>('closed');
   const sawOpenWindow = useRef(false);
 
   let firstName = user?.profile?.first_name?.trim() || '';
-  if (preview) firstName = PREVIEW_FIRST_NAME;
-  else firstName = firstName || readGuestFirstName(lobbyId);
+  firstName = firstName || readGuestFirstName(lobbyId);
   const advent = flow === 'advent';
   // A real account, not a guest and not a temporary one. Unknown while loading.
-  const hasAccount = !preview && !!user && user.isTemporary !== true;
-  const accountKnown = preview || !userLoading;
+  const hasAccount = !!user && user.isTemporary !== true;
+  const accountKnown = !userLoading;
   const logoTo = hasAccount ? getAppRoute() : undefined;
   const partnerName = summary?.partnerName?.trim() ?? '';
   const minutes = summary?.durationMinutes ?? 0;
@@ -163,7 +149,6 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
 
   useEffect(() => {
     if (
-      preview ||
       !windowKnown ||
       windowOpen ||
       !lobbyId ||
@@ -184,7 +169,6 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
     endPath,
     lobbyId,
     navigate,
-    preview,
     windowKnown,
     windowOpen,
   ]);
@@ -202,7 +186,7 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
   };
 
   const endSession = () => {
-    if (!preview) exitLobby(lobbyId).catch(() => undefined);
+    exitLobby(lobbyId).catch(() => undefined);
     navigate(endPath);
   };
 

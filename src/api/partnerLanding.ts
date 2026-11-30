@@ -2,6 +2,8 @@ import {
   getPartnerLandingEndpoint,
   getPartnerRegisterEndpoint,
   PARTNER_ACCESS_ENDPOINT,
+  PARTNER_COMPLETE_ACCOUNT_ENDPOINT,
+  PARTNER_GUEST_NAME_ENDPOINT,
   PARTNER_VERIFY_ENDPOINT,
 } from './endpoints';
 import { apiFetch } from './helpers';
@@ -79,4 +81,43 @@ export const openPartnerAccess = (token: string) =>
     method: 'POST',
     useTagsOnly: true,
     body: { token },
+  });
+
+/** Stores the first name a guest types before their first call, so their partner sees it. */
+export const savePartnerGuestName = (firstName: string) =>
+  apiFetch<{ first_name: string }>(PARTNER_GUEST_NAME_ENDPOINT, {
+    method: 'POST',
+    useTagsOnly: true,
+    body: { first_name: firstName },
+  });
+
+export interface CompletePartnerAccountData {
+  firstName: string;
+  lastName: string;
+  password: string;
+  confirmPassword: string;
+  birthYear: string | number;
+}
+
+/**
+ * Turns the signed-in guest into a full account (a volunteer). The e-mail, its confirmation and the
+ * newsletter consent are already on the guest. Answers the user data, with the user form still open.
+ */
+export const completePartnerAccount = ({
+  firstName,
+  lastName,
+  password,
+  confirmPassword,
+  birthYear,
+}: CompletePartnerAccountData) =>
+  apiFetch(PARTNER_COMPLETE_ACCOUNT_ENDPOINT, {
+    method: 'POST',
+    useTagsOnly: true,
+    body: {
+      first_name: firstName,
+      second_name: lastName,
+      password1: password,
+      password2: confirmPassword,
+      birth_year: birthYear,
+    },
   });

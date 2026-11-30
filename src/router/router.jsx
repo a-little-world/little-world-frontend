@@ -11,7 +11,6 @@ import {
   Navigate,
   Outlet,
   ScrollRestoration,
-  useParams,
 } from 'react-router-dom';
 import useSWR from 'swr';
 
@@ -25,10 +24,7 @@ import AboutUs from '../components/views/AboutUs/AboutUs';
 import ChangeEmail from '../components/views/ChangeEmail';
 import EditView from '../components/views/Edit';
 import EmailPreferences from '../components/views/EmailPreferences';
-import GuestDesignPreview, {
-  SessionEndedRedirect,
-} from '../components/views/ExternalRandomCalls/GuestDesignPreview';
-import { DESIGN_PREVIEW_LOBBY } from '../components/views/ExternalRandomCalls/guestSession';
+import GuestCompleteAccount from '../components/views/ExternalRandomCalls/GuestCompleteAccount';
 import GuestSessionEnded from '../components/views/ExternalRandomCalls/GuestSessionEnded';
 import ForgotPassword from '../components/views/ForgotPassword';
 import Help from '../components/views/Help';
@@ -74,6 +70,7 @@ import {
   ADVENT_ACCESS_ROUTE,
   ADVENT_DOORS_ROUTE,
   ADVENT_EMAIL_CONFIRM_ROUTE,
+  ADVENT_GUEST_ACCOUNT_ROUTE,
   ADVENT_GUEST_AFTER_CALL_ROUTE,
   ADVENT_GUEST_STAY_ROUTE,
   ADVENT_LANDING_ROUTE,
@@ -92,7 +89,6 @@ import {
   EDIT_FORM_ROUTE,
   EMAIL_PREFERENCES_ROUTE,
   FORGOT_PASSWORD_ROUTE,
-  getAppExternalSessionRoute,
   getAppRoute,
   HELP_CONTACT_ROUTE,
   HELP_FAQS_ROUTE,
@@ -123,21 +119,6 @@ import {
   USER_PROFILE_ROUTE,
   VERIFY_EMAIL_ROUTE,
 } from './routes';
-
-/** Bookmarks of /app/random-calls/<uuid> now open under the Advent tab. */
-const LegacyExternalSessionRedirect = () => {
-  const { lobbyId } = useParams();
-  return (
-    <Navigate
-      to={
-        lobbyId
-          ? getAppExternalSessionRoute(lobbyId)
-          : getAppRoute(ADVENT_DOORS_ROUTE)
-      }
-      replace
-    />
-  );
-};
 
 const getInitialTheme = () => {
   const storedTheme = getLocalStorageItem(STORAGE_KEYS.themePreference);
@@ -225,7 +206,6 @@ const adventLandingRoute = {
   errorElement: <RouterError Layout={null} />,
   children: [
     { index: true, element: <PartnerLanding /> },
-    { path: DESIGN_PREVIEW_LOBBY, element: <GuestDesignPreview /> },
     {
       path: `:lobbyId/${ADVENT_GUEST_AFTER_CALL_ROUTE}`,
       element: <AfterRandomCall flow="advent" />,
@@ -234,7 +214,10 @@ const adventLandingRoute = {
       path: `:lobbyId/${ADVENT_GUEST_STAY_ROUTE}`,
       element: <GuestSessionEnded />,
     },
-    { path: ':lobbyId/kontakt', element: <SessionEndedRedirect /> },
+    {
+      path: `:lobbyId/${ADVENT_GUEST_ACCOUNT_ROUTE}`,
+      element: <GuestCompleteAccount />,
+    },
     {
       path: `${ADVENT_LEGACY_GUEST_ROUTE}/*`,
       element: <LegacyGuestRedirect />,
@@ -340,10 +323,6 @@ export function getWebRouter() {
         },
         { path: getAppRoute(COURSE_PREVIEW_ROUTE), element: <CoursePreview /> },
         { path: getAppRoute(RANDOM_CALLS_ROUTE), element: <Main /> },
-        {
-          path: getAppRoute(`${RANDOM_CALLS_ROUTE}/:lobbyId`),
-          element: <LegacyExternalSessionRedirect />,
-        },
         { path: getAppRoute(CHAT_ROUTE), element: <Messages /> },
         { path: getAppRoute(OUR_WORLD_ROUTE), element: <AboutUs /> },
         { path: getAppRoute(SUPPORT_US_ROUTE), element: <AboutUs /> },
@@ -479,10 +458,6 @@ export function getNativeRouter() {
         },
         { path: getAppRoute(COURSE_PREVIEW_ROUTE), element: <CoursePreview /> },
         { path: getAppRoute(RANDOM_CALLS_ROUTE), element: <Main /> },
-        {
-          path: getAppRoute(`${RANDOM_CALLS_ROUTE}/:lobbyId`),
-          element: <LegacyExternalSessionRedirect />,
-        },
         { path: getAppRoute(CHAT_ROUTE), element: <Messages /> },
         { path: getAppRoute(OUR_WORLD_ROUTE), element: <AboutUs /> },
         { path: getAppRoute(SUPPORT_US_ROUTE), element: <AboutUs /> },

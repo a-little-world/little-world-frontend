@@ -27,13 +27,14 @@ import {
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from 'styled-components';
-import useSWR from 'swr';
+import useSWR, { mutate } from 'swr';
 
 import {
   getPartnerLandingEndpoint,
   getRandomCallLobbyEndpoint,
   USER_ENDPOINT,
 } from '../../../api/endpoints';
+import { savePartnerGuestName } from '../../../api/partnerLanding';
 import { exitLobby } from '../../../api/randomCalls';
 import { LANGUAGES } from '../../../constants/index';
 import { formatDate, formatTimeRange, toTimeZone } from '../../../helpers/date';
@@ -189,8 +190,58 @@ const ExternalRandomCallsPage = ({ session }: PortalProps) => {
   const handleStart = (name: string) => {
     setSavedName(name);
     saveGuestFirstName(lobbyId, name);
+    // A signed-in guest's name goes to the server too: their call partner sees it, and the
+    // account offer after the session starts from it. A failure only loses that, not the call.
+    if (session.isGuest && session.email && name !== recordName) {
+      savePartnerGuestName(name)
+        .then(() => mutate(USER_ENDPOINT))
+        .catch(() => undefined);
+    }
     openLobbyFresh();
   };
+
+  // Who is signed in and what the access covers: opened from the chip in the header.
+  const accessDetails = (
+    <>
+      <CardTitle>
+        {t(
+          session.isGuest
+            ? 'external_random_calls.access_title'
+            : 'external_random_calls.access_title_account',
+        )}
+      </CardTitle>
+      <IconList>
+        {session.email ? (
+          <IconRow $align="center">
+            <MutedIcon icon={MailIcon} paddingTop={theme.spacing.xxxxsmall} />
+            <IconCopy>
+              <RowText disableParser>{session.email}</RowText>
+              <Tag
+                appearance={TagAppearance.success}
+                size={TagSizes.small}
+                bold
+              >
+                {t('external_random_calls.confirmed')}
+              </Tag>
+            </IconCopy>
+          </IconRow>
+        ) : null}
+        <IconRow>
+          <MutedIcon icon={ClockIcon} paddingTop={theme.spacing.xxxsmall} />
+          <RowText>
+            {t('external_random_calls.valid_until', {
+              date: eventDate,
+              time: formatTimeRange(startsAt, endsAt),
+            })}
+          </RowText>
+        </IconRow>
+        <IconRow>
+          <MutedIcon icon={ProfileIcon} paddingTop={theme.spacing.xxxsmall} />
+          <RowText>{t('external_random_calls.first_name_only')}</RowText>
+        </IconRow>
+      </IconList>
+    </>
+  );
 
   return (
     <Page>
@@ -215,6 +266,7 @@ const ExternalRandomCallsPage = ({ session }: PortalProps) => {
             partnerName={session.partnerName}
             firstName={displayedName}
             isGuest={session.isGuest}
+            details={accessDetails}
           />
         }
       />
@@ -226,7 +278,7 @@ const ExternalRandomCallsPage = ({ session }: PortalProps) => {
               session.isGuest
                 ? 'external_random_calls.banner'
                 : 'external_random_calls.banner_account',
-              { date: eventDate },
+              { date: eventDate, email: session.email },
             )}
           </BannerCopy>
         </InfoBanner>
@@ -262,56 +314,6 @@ const ExternalRandomCallsPage = ({ session }: PortalProps) => {
               </StepList>
             </StackCard>
 
-            <StackCard>
-              <CardTitle>
-                {t(
-                  session.isGuest
-                    ? 'external_random_calls.access_title'
-                    : 'external_random_calls.access_title_account',
-                )}
-              </CardTitle>
-              <IconList>
-                {session.email ? (
-                  <IconRow $align="center">
-                    <MutedIcon
-                      icon={MailIcon}
-                      paddingTop={theme.spacing.xxxxsmall}
-                    />
-                    <IconCopy>
-                      <RowText disableParser>{session.email}</RowText>
-                      <Tag
-                        appearance={TagAppearance.success}
-                        size={TagSizes.small}
-                        bold
-                      >
-                        {t('external_random_calls.confirmed')}
-                      </Tag>
-                    </IconCopy>
-                  </IconRow>
-                ) : null}
-                <IconRow>
-                  <MutedIcon
-                    icon={ClockIcon}
-                    paddingTop={theme.spacing.xxxsmall}
-                  />
-                  <RowText>
-                    {t('external_random_calls.valid_until', {
-                      date: eventDate,
-                      time: formatTimeRange(startsAt, endsAt),
-                    })}
-                  </RowText>
-                </IconRow>
-                <IconRow>
-                  <MutedIcon
-                    icon={ProfileIcon}
-                    paddingTop={theme.spacing.xxxsmall}
-                  />
-                  <RowText>
-                    {t('external_random_calls.first_name_only')}
-                  </RowText>
-                </IconRow>
-              </IconList>
-            </StackCard>
           </SideStack>
         </MainRow>
 
