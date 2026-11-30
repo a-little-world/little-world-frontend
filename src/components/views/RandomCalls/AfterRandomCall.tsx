@@ -91,8 +91,11 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
   const disconnectedFromUser = useConnectedCallStore(
     state => state.disconnectedFromUser,
   );
-  const { data: user, isLoading: userLoading } =
-    useSWR<SignedInGuest>(USER_ENDPOINT);
+  const {
+    data: user,
+    isLoading: userLoading,
+    error: userError,
+  } = useSWR<SignedInGuest>(USER_ENDPOINT);
   const { data: fetchedLobby } = useSWR<RandomCallLobbyDetails>(
     lobbyId ? getRandomCallLobbyEndpoint(lobbyId) : null,
   );
@@ -106,6 +109,11 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
   const advent = flow === 'advent';
   // A real account, not a guest and not a temporary one. Unknown while loading.
   const hasAccount = !!user && user.isTemporary !== true;
+  // A failed /api/user is not "guest": a replaced or lapsed session answers 401, and reading that
+  // as "no account" sent signed-in learners to the guest account offer after their call. Their
+  // session is over either way, so the app (and its login) is the right destination, never the
+  // offer to create the account they already have.
+  const accountFailed = !!userError;
   const accountKnown = !userLoading;
   const logoTo = hasAccount ? getAppRoute() : undefined;
   const partnerName = summary?.partnerName?.trim() ?? '';
@@ -144,7 +152,10 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
   // who already has one goes back to the app instead.
   let endPath = getAppRoute(RANDOM_CALLS_ROUTE);
   if (advent) {
-    endPath = hasAccount ? getAppRoute() : getAdventGuestStayRoute(lobbyId);
+    endPath =
+      hasAccount || accountFailed
+        ? getAppRoute()
+        : getAdventGuestStayRoute(lobbyId);
   }
 
   useEffect(() => {
@@ -244,7 +255,10 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
         endSlot={
           // Wait for the account so a signed-in user never flashes as a guest.
           accountKnown ? (
-            <SessionUserChip firstName={firstName} isGuest={!hasAccount} />
+            <SessionUserChip
+              firstName={firstName}
+              isGuest={!hasAccount && !accountFailed}
+            />
           ) : null
         }
       />

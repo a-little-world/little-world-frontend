@@ -12,7 +12,10 @@ import { I18nextProvider, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { mutate } from 'swr';
 
-import { USER_ENDPOINT } from '../../../api/endpoints';
+import {
+  IS_AUTHENTICATED_ENDPOINT,
+  USER_ENDPOINT,
+} from '../../../api/endpoints';
 import { openPartnerAccess } from '../../../api/partnerLanding';
 import { LANGUAGES } from '../../../constants/index';
 import AdventStatusPage from './AdventStatusPage';
@@ -39,8 +42,12 @@ const PartnerAccessPage = () => {
     openPartnerAccess(token)
       .then(async response => {
         if (cancelled) return;
-        // The session changed: drop any cached signed-out answer before the page loads.
-        await mutate(USER_ENDPOINT);
+        // The session changed: drop any cached signed-out answer before the page loads. The
+        // guard reads both, and a stale "not authenticated" sent the fresh sign-in to login.
+        await Promise.all([
+          mutate(USER_ENDPOINT),
+          mutate(IS_AUTHENTICATED_ENDPOINT, true, false),
+        ]);
         navigate(response.personal_path, { replace: true });
       })
       .catch((accessError: { data?: { code?: string } }) => {

@@ -654,7 +654,24 @@ const RandomCallsLobby = ({
     getLobbyStatus,
     {
       refreshInterval: 2000,
+      // SWR pauses its refresh loop while the document is hidden. A learner who is still on the
+      // page but switched tabs must keep seeing the lobby (and a proposal offered while they
+      // were away), so poll in the background too.
+      refreshWhenHidden: true,
       onError: err => {
+        if (err?.status === 401) {
+          // This tab's magic-link session was replaced by a newer one (another tab or device).
+          // Polling a 401 forever leaves the person in a lobby the server no longer serves them.
+          // `navigateToLogin` is native-only, so route here directly and keep the return path.
+          setLobbyState('timeout');
+          leaveLobbySilently();
+          const next = `${window.location.pathname}${window.location.search}`;
+          navigate(
+            `/login?sessionExpired=true&next=${encodeURIComponent(next)}`,
+            { replace: true },
+          );
+          return;
+        }
         // If lobby is not active or user not in lobby, show expired view
         if (err?.status === 400) {
           setLobbyState('timeout');

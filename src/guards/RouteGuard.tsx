@@ -29,15 +29,24 @@ function RouteGuard({ Layout = FullAppLayout, authRequired = true }: Props) {
   const { pathname, search } = useLocation();
   // only internal absolute paths, never public routes
   const nextParam = sanitizeNext(new URLSearchParams(search).get('next'));
-  const { data: isAuthenticated } = useSWR(IS_AUTHENTICATED_ENDPOINT);
-  const { data: user } = useSWR(isAuthenticated ? USER_ENDPOINT : null);
+  const { data: isAuthenticated, error: authError } = useSWR(
+    IS_AUTHENTICATED_ENDPOINT,
+  );
+  const { data: user, error: userError } = useSWR(
+    isAuthenticated ? USER_ENDPOINT : null,
+  );
 
   // Use "value not yet known" (=== undefined) rather than SWR's isLoading:
   // isLoading only clears when a fetch completes, so a fetch started while
   // paused stays "loading" forever even after an optimistic mutate sets the
   // value, which stranded post-login redirects.
-  const authUndetermined = isAuthenticated === undefined;
-  const userUndetermined = !!isAuthenticated && user === undefined;
+  //
+  // An error is an answer, not "still loading": the magic link's takeover signs the old tab
+  // out with a 401 `signed_in_elsewhere` on /api/user, and waiting for a value that never
+  // comes left that tab on a blank app page forever instead of sending it to login.
+  const authUndetermined = isAuthenticated === undefined && !authError;
+  const userUndetermined =
+    !!isAuthenticated && user === undefined && !userError;
 
   const nativeAuthUndetermined =
     environment.isNative &&
