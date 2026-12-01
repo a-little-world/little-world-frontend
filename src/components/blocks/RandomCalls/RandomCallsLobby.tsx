@@ -25,6 +25,7 @@ import {
   PreJoinValues,
 } from '@livekit/components-react';
 import { useTranslation } from 'react-i18next';
+import { type NiceAvatarProps } from 'react-nice-avatar';
 import { useNavigate } from 'react-router-dom';
 import styled, { css, useTheme } from 'styled-components';
 import useSWR, { mutate } from 'swr';
@@ -74,7 +75,7 @@ type RejectionReason =
 interface PartnerInfoInterface {
   id: string;
   name: string;
-  image: string;
+  image?: string | NiceAvatarProps | null;
   image_type: string;
   description: string;
   /** Guest accounts (`User.is_temporary`) have no profile text. */
