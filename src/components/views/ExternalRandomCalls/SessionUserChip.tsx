@@ -80,7 +80,9 @@ const SessionUserChip = ({
           trigger={
             <UserChipButton
               $avatarOnly={!label}
-              aria-label={label ? undefined : t('external_random_calls.chip_details')}
+              aria-label={
+                label ? undefined : t('external_random_calls.chip_details')
+              }
             >
               {chipContent}
             </UserChipButton>

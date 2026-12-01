@@ -27,12 +27,14 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import styled, { css, useTheme } from 'styled-components';
-import useSWR from 'swr';
+import useSWR, { mutate } from 'swr';
 
 import {
+  IS_AUTHENTICATED_ENDPOINT,
   UPCOMING_LOBBIES_ENDPOINT,
   USER_ENDPOINT,
 } from '../../../api/endpoints';
+import { navigateToLogin } from '../../../api/helpers';
 import {
   acceptMatch,
   authenticateRoom,
@@ -42,6 +44,7 @@ import {
   rejectMatch,
 } from '../../../api/randomCalls';
 import { COMMUNITY_EVENT_FREQUENCIES, USER_TYPES } from '../../../constants';
+import { environment } from '../../../environment';
 import {
   getDeviceOptions,
   useCallTracksStore,
@@ -52,6 +55,7 @@ import {
   getAppAbsoluteRoute,
   getAppRandomCallAfterRoute,
   getRandomCallRoute,
+  LOGIN_ROUTE,
   RANDOM_CALLS_ROUTE,
 } from '../../../router/routes';
 import ProfileImage from '../../atoms/ProfileImage';
@@ -604,6 +608,7 @@ const RandomCallsLobby = ({
   activeUsersCount = 0,
   liveSupportUrl,
   exitPath,
+  sessionExpiredPath,
 }: {
   lobbyUuid: string;
   onCancel: () => void;
@@ -612,6 +617,11 @@ const RandomCallsLobby = ({
   liveSupportUrl?: string | null;
   // Where a finished call sends the person. Omitted for the usual app lobby.
   exitPath?: string;
+  /**
+   * Where a replaced session goes. A partner page has no login form: a guest has no password,
+   * so sending them to `/login` is a dead end. The app lobby leaves this empty and goes to login.
+   */
+  sessionExpiredPath?: string;
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -654,7 +664,41 @@ const RandomCallsLobby = ({
     getLobbyStatus,
     {
       refreshInterval: 2000,
+      // SWR pauses its refresh loop while the document is hidden. A learner who is still on the
+      // page but switched tabs must keep seeing the lobby (and a proposal offered while they
+      // were away), so poll in the background too.
+      refreshWhenHidden: true,
       onError: err => {
+        // Only a 401/403 is an answer. A 500, a network blip or a paused request is not: SWR
+        // retries and the lobby is still there.
+        if (err?.status === 401 || err?.status === 403) {
+          // This tab's magic-link session was replaced by a newer one (another tab or device).
+          // Polling it forever leaves the person in a lobby the server no longer serves them.
+          setLobbyState('timeout');
+          leaveLobbySilently();
+          mutate(USER_ENDPOINT, null, false);
+          mutate(IS_AUTHENTICATED_ENDPOINT, false, false);
+          if (environment.isNative) {
+            navigateToLogin(true);
+            return;
+          }
+          if (sessionExpiredPath) {
+            // A guest on the partner page: no password, so login is a dead end. Back to the
+            // session's page, where the access link can be requested again.
+            navigate(sessionExpiredPath, { replace: true });
+            return;
+          }
+          // Drop the cached signed-in answers first: the login route is `authRequired={false}`
+          // and would otherwise bounce straight back to the app because it still sees a user.
+          const next = `${window.location.pathname}${window.location.search}`;
+          navigate(
+            `/${LOGIN_ROUTE}?sessionExpired=true&next=${encodeURIComponent(next)}`,
+            {
+              replace: true,
+            },
+          );
+          return;
+        }
         // If lobby is not active or user not in lobby, show expired view
         if (err?.status === 400) {
           setLobbyState('timeout');

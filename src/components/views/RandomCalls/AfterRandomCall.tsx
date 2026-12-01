@@ -84,15 +84,15 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
   const theme = useTheme();
   const navigate = useNavigate();
   const { lobbyId = '' } = useParams<{ lobbyId: string }>();
-  const summary = useMemo(
-    () => readGuestCallSummary(lobbyId),
-    [lobbyId],
-  );
+  const summary = useMemo(() => readGuestCallSummary(lobbyId), [lobbyId]);
   const disconnectedFromUser = useConnectedCallStore(
     state => state.disconnectedFromUser,
   );
-  const { data: user, isLoading: userLoading } =
-    useSWR<SignedInGuest>(USER_ENDPOINT);
+  const {
+    data: user,
+    isLoading: userLoading,
+    error: userError,
+  } = useSWR<SignedInGuest>(USER_ENDPOINT);
   const { data: fetchedLobby } = useSWR<RandomCallLobbyDetails>(
     lobbyId ? getRandomCallLobbyEndpoint(lobbyId) : null,
   );
@@ -106,7 +106,11 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
   const advent = flow === 'advent';
   // A real account, not a guest and not a temporary one. Unknown while loading.
   const hasAccount = !!user && user.isTemporary !== true;
-  const accountKnown = !userLoading;
+  // Only 401/403 is an answer: a replaced or lapsed session. A 500 or a network blip is not
+  // "signed out", so keep waiting and let SWR retry - otherwise a guest whose session is fine
+  // can be sent away from the account offer, and a signed-in user can be bounced to login.
+  const accountFailed = userError?.status === 401 || userError?.status === 403;
+  const accountKnown = !userLoading && (!userError || accountFailed);
   const logoTo = hasAccount ? getAppRoute() : undefined;
   const partnerName = summary?.partnerName?.trim() ?? '';
   const minutes = summary?.durationMinutes ?? 0;
@@ -144,7 +148,15 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
   // who already has one goes back to the app instead.
   let endPath = getAppRoute(RANDOM_CALLS_ROUTE);
   if (advent) {
-    endPath = hasAccount ? getAppRoute() : getAdventGuestStayRoute(lobbyId);
+    if (hasAccount) {
+      endPath = getAppRoute();
+    } else if (accountFailed) {
+      // The guest's session is gone (e.g. the access link was opened on their phone). Their
+      // page can request a new link; `/login` cannot, because a guest has no password.
+      endPath = getAdventGuestLobbyRoute(lobbyId);
+    } else {
+      endPath = getAdventGuestStayRoute(lobbyId);
+    }
   }
 
   useEffect(() => {
@@ -244,7 +256,10 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
         endSlot={
           // Wait for the account so a signed-in user never flashes as a guest.
           accountKnown ? (
-            <SessionUserChip firstName={firstName} isGuest={!hasAccount} />
+            <SessionUserChip
+              firstName={firstName}
+              isGuest={!hasAccount && !accountFailed}
+            />
           ) : null
         }
       />

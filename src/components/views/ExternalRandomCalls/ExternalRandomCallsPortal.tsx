@@ -41,6 +41,7 @@ import { formatDate, formatTimeRange, toTimeZone } from '../../../helpers/date';
 import useSystemModalBlocker from '../../../hooks/useSystemModalBlocker';
 import {
   getAdventGuestAfterCallRoute,
+  getAdventGuestLobbyRoute,
   getAppExternalSessionRoute,
 } from '../../../router/routes';
 import Header from '../../blocks/Header';
@@ -257,6 +258,9 @@ const ExternalRandomCallsPage = ({ session }: PortalProps) => {
           activeUsersCount={session.activeUsersCount}
           liveSupportUrl={session.liveSupportUrl}
           exitPath={lobbyId ? getAdventGuestAfterCallRoute(lobbyId) : undefined}
+          sessionExpiredPath={
+            lobbyId ? getAdventGuestLobbyRoute(lobbyId) : undefined
+          }
         />
       </Modal>
       <Header
@@ -313,7 +317,6 @@ const ExternalRandomCallsPage = ({ session }: PortalProps) => {
                 ))}
               </StepList>
             </StackCard>
-
           </SideStack>
         </MainRow>
 
