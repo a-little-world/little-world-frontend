@@ -80,6 +80,7 @@ const Form = () => {
       userData: userData.profile,
       forceMatchEligible: userData.forceMatchEligible,
       isOnboarded: userData.isOnboarded,
+      userFormCompleted: userData.userFormCompleted,
     });
   const isLastStep = step === totalSteps;
 

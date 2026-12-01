@@ -49,7 +49,13 @@ const formPages = {
       },
     ],
   }),
-  'self-info-1': ({ options, userData, forceMatchEligible, isOnboarded }) => ({
+  'self-info-1': ({
+    options,
+    userData,
+    forceMatchEligible,
+    isOnboarded,
+    userFormCompleted,
+  }) => ({
     title: 'self_info.title',
     step: 2,
     totalSteps: getSteps(userData?.user_type),
@@ -67,7 +73,9 @@ const formPages = {
           errorRules: { required: t('validation.required') },
         }),
       },
-      ...(!isOnboarded
+      // Asked until the form is first finished; afterwards an onboarded user changes them through
+      // support. A converted partner guest is onboarded but has not filled the form yet.
+      ...(!isOnboarded || !userFormCompleted
         ? [
             {
               type: ComponentTypes.combobox,
@@ -422,12 +430,14 @@ const getFormPage = ({
   userData,
   forceMatchEligible,
   isOnboarded,
+  userFormCompleted,
 }) =>
   formPages[slug]({
     options: formOptions,
     userData,
     forceMatchEligible,
     isOnboarded,
+    userFormCompleted,
   });
 
 export default getFormPage;

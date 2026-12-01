@@ -759,7 +759,6 @@
   "external_random_calls.offer.later_title": "Bis bald{{name}}!",
   "external_random_calls.offer.later_body": "Du kannst jederzeit wiederkommen.",
   "external_random_calls.offer.later_home": "Zur Startseite",
-  "external_random_calls.account.page_title": "Konto erstellen · Little World",
   "external_random_calls.account.title": "Dein Little World Konto",
   "external_random_calls.account.intro": "Deine E-Mail-Adresse ist schon bestätigt. Es fehlen nur noch dein Name, ein Passwort und dein Geburtsjahr.",
   "external_random_calls.account.signed_out_title": "Deine Anmeldung ist abgelaufen",

@@ -1,25 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
-  Button,
   ButtonAppearance,
   ButtonSizes,
+  CardHeader,
   Checkbox,
-  CustomThemeProvider,
   InputWidth,
   Label,
-  Loading,
-  LoadingSizes,
+  Link,
   StatusMessage,
   StatusTypes,
   Text,
   TextInput,
-  TextTypes,
-  ThemeVariants,
 } from '@a-little-world/little-world-design-system';
 import { Controller, FieldValues, useForm } from 'react-hook-form';
-import { I18nextProvider, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useTheme } from 'styled-components';
 import useSWR, { mutate } from 'swr';
 
 import { USER_ENDPOINT } from '../../../api/endpoints';
@@ -27,7 +24,6 @@ import {
   completePartnerAccount,
   CompletePartnerAccountData,
 } from '../../../api/partnerLanding';
-import { LANGUAGES } from '../../../constants/index';
 import { maxBirthYearForMinimumAge } from '../../../helpers/date';
 import { onFormError, registerInput } from '../../../helpers/form';
 import {
@@ -35,39 +31,31 @@ import {
   getAppRoute,
   USER_FORM_ROUTE,
 } from '../../../router/routes';
-import Header from '../../blocks/Header';
-import PageFooter from '../../blocks/PageFooter/PageFooter';
-import { Column, Page } from '../RandomCalls/AfterRandomCall.styles';
 import {
   NameContainer,
   NameInputs,
   StyledCard,
   StyledCta,
   StyledForm,
-  Title,
 } from '../SignUp.styles';
 import { isGuestUser, readGuestFirstName, SignedInGuest } from './guestSession';
-import SessionUserChip from './SessionUserChip';
 
 /**
- * The guest's own account form. It is not the sign-up page: the guest is signed in, the e-mail is
- * already confirmed and the newsletter consent already stored, so it only asks for what a full
+ * The guest's own account form, laid out like the sign-up page. The guest is signed in, the e-mail
+ * is already confirmed and the newsletter consent already stored, so it only asks for what a full
  * account adds. Submitting converts the same user (`/api/partner/complete-account/`); the app then
  * opens the user form, as for any new account.
  */
-const CompleteAccountForm = ({
-  user,
-  lobbyId,
-}: {
-  user: SignedInGuest;
-  lobbyId: string;
-}) => {
+const GuestCompleteAccount = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const theme = useTheme();
+  const { lobbyId = '' } = useParams<{ lobbyId: string }>();
+  const { data: user, isLoading } = useSWR<SignedInGuest>(USER_ENDPOINT);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const maxBirthYear = maxBirthYearForMinimumAge();
   const firstName =
-    user.profile?.first_name?.trim() || readGuestFirstName(lobbyId);
+    user?.profile?.first_name?.trim() || readGuestFirstName(lobbyId);
 
   const {
     control,
@@ -78,12 +66,43 @@ const CompleteAccountForm = ({
     setError,
     setFocus,
   } = useForm<FieldValues>({
-    defaultValues: { firstName, terms: false },
+    // The user loads after the first render; keep anything typed by then.
+    values: { firstName, terms: false },
+    resetOptions: { keepDirtyValues: true },
   });
 
+  const hasUser = Boolean(user);
   useEffect(() => {
-    setFocus(firstName ? 'lastName' : 'firstName');
-  }, [firstName, setFocus]);
+    if (hasUser) setFocus(firstName ? 'lastName' : 'firstName');
+  }, [hasUser, firstName, setFocus]);
+
+  if (isLoading) return null;
+
+  // Someone who already has a full account has nothing to complete.
+  if (user && !isGuestUser(user)) {
+    return <Navigate to={getAppRoute()} replace />;
+  }
+
+  const backToLobby = (
+    <Link
+      to={getAdventGuestLobbyRoute(lobbyId)}
+      buttonAppearance={ButtonAppearance.Primary}
+      buttonSize={ButtonSizes.Stretch}
+    >
+      {t('external_random_calls.offer.later_home')}
+    </Link>
+  );
+
+  if (!user) {
+    return (
+      <StyledCard>
+        <CardHeader textColor={theme.color.text.title}>
+          {t('external_random_calls.account.signed_out_title')}
+        </CardHeader>
+        {backToLobby}
+      </StyledCard>
+    );
+  }
 
   const onSubmit = async (data: FieldValues) => {
     setIsSubmitting(true);
@@ -91,7 +110,7 @@ const CompleteAccountForm = ({
       const userData = await completePartnerAccount(
         data as CompletePartnerAccountData,
       );
-      // A full account now, with the user form still open: the app's guard sends them there.
+      // A full account now, with the user form still open.
       await mutate(USER_ENDPOINT, userData, false);
       navigate(getAppRoute(USER_FORM_ROUTE), { replace: true });
     } catch (e) {
@@ -106,9 +125,9 @@ const CompleteAccountForm = ({
 
   return (
     <StyledCard>
-      <Title tag="h2" type={TextTypes.Heading4}>
+      <CardHeader textColor={theme.color.text.title}>
         {t('external_random_calls.account.title')}
-      </Title>
+      </CardHeader>
       <StyledForm onSubmit={handleSubmit(onSubmit)}>
         <Text>{t('external_random_calls.account.intro')}</Text>
         <TextInput
@@ -231,84 +250,9 @@ const CompleteAccountForm = ({
         >
           {t('sign_up.submit_btn')}
         </StyledCta>
+        {backToLobby}
       </StyledForm>
     </StyledCard>
-  );
-};
-
-const GuestCompleteAccountPage = () => {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { lobbyId = '' } = useParams<{ lobbyId: string }>();
-  const { data: user, isLoading } = useSWR<SignedInGuest>(USER_ENDPOINT);
-
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = t('external_random_calls.account.page_title');
-    return () => {
-      document.title = previousTitle;
-    };
-  }, [t]);
-
-  // Someone who already has a full account has nothing to complete.
-  if (!isLoading && user && !isGuestUser(user)) {
-    return <Navigate to={getAppRoute()} replace />;
-  }
-
-  let content = (
-    <StyledCard>
-      <Title tag="h2" type={TextTypes.Heading4}>
-        {t('external_random_calls.account.signed_out_title')}
-      </Title>
-      <Button
-        appearance={ButtonAppearance.Secondary}
-        size={ButtonSizes.Stretch}
-        onClick={() => navigate(getAdventGuestLobbyRoute(lobbyId))}
-      >
-        {t('external_random_calls.offer.later_home')}
-      </Button>
-    </StyledCard>
-  );
-  if (isLoading) content = <Loading size={LoadingSizes.Medium} />;
-  else if (user)
-    content = <CompleteAccountForm user={user} lobbyId={lobbyId} />;
-
-  return (
-    <Page>
-      <Header
-        logoLinksOut={false}
-        endSlot={
-          user ? (
-            <SessionUserChip
-              firstName={user.profile?.first_name?.trim() ?? ''}
-              isGuest
-            />
-          ) : null
-        }
-      />
-      <Column>{content}</Column>
-      <PageFooter />
-    </Page>
-  );
-};
-
-/** Same German, light-only frame as the account offer that links here. */
-const GuestCompleteAccount = () => {
-  const { i18n } = useTranslation();
-  const germanI18n = useMemo(
-    () => i18n.cloneInstance({ lng: LANGUAGES.de }),
-    [i18n],
-  );
-
-  return (
-    <I18nextProvider i18n={germanI18n}>
-      <CustomThemeProvider
-        defaultMode={ThemeVariants.light}
-        enableDarkMode={false}
-      >
-        <GuestCompleteAccountPage />
-      </CustomThemeProvider>
-    </I18nextProvider>
   );
 };
 

@@ -216,7 +216,11 @@ const adventLandingRoute = {
     },
     {
       path: `:lobbyId/${ADVENT_GUEST_ACCOUNT_ROUTE}`,
-      element: <GuestCompleteAccount />,
+      element: (
+        <FormLayout>
+          <GuestCompleteAccount />
+        </FormLayout>
+      ),
     },
     {
       path: `${ADVENT_LEGACY_GUEST_ROUTE}/*`,
