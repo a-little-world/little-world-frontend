@@ -41,12 +41,15 @@ function RouteGuard({ Layout = FullAppLayout, authRequired = true }: Props) {
   // paused stays "loading" forever even after an optimistic mutate sets the
   // value, which stranded post-login redirects.
   //
-  // An error is an answer, not "still loading": the magic link's takeover signs the old tab
-  // out with a 401 `signed_in_elsewhere` on /api/user, and waiting for a value that never
-  // comes left that tab on a blank app page forever instead of sending it to login.
-  const authUndetermined = isAuthenticated === undefined && !authError;
+  // Only 401/403 is an answer: the magic link's takeover signs the old tab out with a 401
+  // `signed_in_elsewhere` on /api/user. A 500 or a network blip is not "signed out" - treating
+  // it as one bounced a signed-in user to login, which then saw the same error and showed the
+  // form until SWR retried. Keep waiting on those.
+  const authRejected = authError?.status === 401 || authError?.status === 403;
+  const userRejected = userError?.status === 401 || userError?.status === 403;
+  const authUndetermined = isAuthenticated === undefined && !authRejected;
   const userUndetermined =
-    !!isAuthenticated && user === undefined && !userError;
+    !!isAuthenticated && user === undefined && !userRejected;
 
   const nativeAuthUndetermined =
     environment.isNative &&
