@@ -75,7 +75,7 @@ type RejectionReason =
 interface PartnerInfoInterface {
   id: string;
   name: string;
-  image?: string | NiceAvatarProps | null;
+  image: string | NiceAvatarProps | null;
   image_type: string;
   description: string;
   /** Guest accounts (`User.is_temporary`) have no profile text. */
