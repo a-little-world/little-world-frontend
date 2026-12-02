@@ -1,41 +1,41 @@
 import {
-  Button,
-  ButtonSizes,
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardSizes,
   Text,
 } from '@a-little-world/little-world-design-system';
-import { useTranslation } from 'react-i18next';
-import { useTheme } from 'styled-components';
+import styled, { useTheme } from 'styled-components';
 
+const StyledText = styled(Text)`
+  span {
+    display: flex;
+    flex-direction: column;
+  }
+
+  a {
+    width: 100%;
+    margin: 0 auto;
+  }
+`;
 interface SurveyAfterSubmitProps {
   title: string;
   text: string;
-  onClose: () => void;
 }
 
-const SurveyAfterSubmit = ({ title, text, onClose }: SurveyAfterSubmitProps) => {
-  const { t } = useTranslation();
+const SurveyAfterSubmit = ({ title, text }: SurveyAfterSubmitProps) => {
   const theme = useTheme();
 
   return (
-    <Card width={CardSizes.Medium}>
+    <Card width={CardSizes.Large}>
       {!!title && (
         <CardHeader textColor={theme.color.text.title}>{title}</CardHeader>
       )}
       {!!text && (
         <CardContent>
-          <Text>{text}</Text>
+          <StyledText>{text}</StyledText>
         </CardContent>
       )}
-      <CardFooter align="center">
-        <Button type="button" size={ButtonSizes.Stretch} onClick={onClose}>
-          {t('survey.after_submit.close')}
-        </Button>
-      </CardFooter>
     </Card>
   );
 };

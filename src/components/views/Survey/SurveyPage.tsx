@@ -11,7 +11,6 @@ import {
   Link,
   Loading,
   LoadingSizes,
-  Modal,
   Text,
 } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
@@ -31,7 +30,6 @@ import {
 import { getAppRoute } from '../../../router/routes';
 import { ErrorView } from '../../blocks/ErrorView/ErrorView';
 import Survey from '../../blocks/Survey/Survey';
-import SurveyAfterSubmit from '../../blocks/Survey/SurveyAfterSubmit';
 import { CardWrap, LoadingWrap, Page } from './SurveyPage.styles';
 
 const SurveyPage: FC = () => {
@@ -41,10 +39,6 @@ const SurveyPage: FC = () => {
   const [searchParams] = useSearchParams();
   const liveSession = searchParams.get('live_session');
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [afterSubmit, setAfterSubmit] = useState<{
-    title: string;
-    text: string;
-  } | null>(null);
 
   const endpoint = slug ? getSurveyBySlugEndpoint(slug, liveSession) : null;
   const { data, isLoading, mutate } = useSWR(
@@ -76,13 +70,18 @@ const SurveyPage: FC = () => {
         { submitted: true },
         { revalidate: true },
       );
-      await mutate(
-        { state: 'already_submitted', survey: null },
-        { revalidate: true },
-      );
-      setAfterSubmit(followUp);
+      // A follow-up replaces the form in the same card. Swapping to the submitted state
+      // here would unmount that card before it can show.
+      if (!followUp) {
+        await mutate(
+          { state: 'already_submitted', survey: null },
+          { revalidate: true },
+        );
+      }
+      return true;
     } catch (err: any) {
       setSubmitError(err?.message ?? t('survey.state.error.body'));
+      return false;
     }
   };
 
@@ -130,19 +129,6 @@ const SurveyPage: FC = () => {
           </Card>
         )}
       </CardWrap>
-      <Modal
-        open={!!afterSubmit}
-        onClose={() => setAfterSubmit(null)}
-        closeOnBackdropClick
-      >
-        {!!afterSubmit && (
-          <SurveyAfterSubmit
-            title={afterSubmit.title}
-            text={afterSubmit.text}
-            onClose={() => setAfterSubmit(null)}
-          />
-        )}
-      </Modal>
     </Page>
   );
 };

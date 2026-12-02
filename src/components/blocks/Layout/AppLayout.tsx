@@ -46,7 +46,6 @@ import MatchModal from '../Matching/MatchModal';
 import MobileNavBar from '../MobileNavBar';
 import Sidebar from '../Sidebar';
 import Survey, { shouldSubmitOnClose } from '../Survey/Survey';
-import SurveyAfterSubmit from '../Survey/SurveyAfterSubmit';
 
 const Wrapper = styled.div<{ $isVH: boolean }>`
   overflow-x: hidden;
@@ -150,10 +149,10 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
   const surveyAnswersRef = useRef<SurveyAnswers>({});
   const acknowledgedSurveyId = useRef<number | null>(null);
   const [surveyError, setSurveyError] = useState<string | null>(null);
-  const [afterSubmit, setAfterSubmit] = useState<{
-    title: string;
-    text: string;
-  } | null>(null);
+  // Held after a successful answer that has a follow-up screen, so a pending refetch cannot
+  // unmount the card and close this modal while that screen is showing.
+  const [keptSurvey, setKeptSurvey] = useState<PendingSurvey | null>(null);
+  const shownSurvey = keptSurvey ?? pendingSurvey;
 
   const unconfirmedMatch = matches?.unconfirmed?.results?.[0] ?? null;
   const proposals = matches?.proposed?.results ?? [];
@@ -219,6 +218,7 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
   }, [location.pathname, refetchPendingSurvey]);
 
   useEffect(() => {
+    if (keptSurvey) return;
     if (!pendingSurvey) {
       dismissModal(ModalTypes.SURVEY.id);
       return;
@@ -233,7 +233,7 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
       acknowledgedSurveyId.current = pendingSurvey.id;
       markSurveyShown(pendingSurvey.id).catch(() => null);
     }
-  }, [pendingSurvey?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pendingSurvey?.id, keptSurvey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onAnswerCall = () => {
     initCallSetup({ userId: activeCallRoom?.partner?.id });
@@ -257,8 +257,11 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
     const followUp = afterSubmitScreen(pendingSurvey);
     try {
       await submitSurvey({ surveyId: pendingSurvey.id, answers });
+      if (followUp) {
+        setKeptSurvey(pendingSurvey);
+        return true;
+      }
       closeModal();
-      setAfterSubmit(followUp);
       await refetchPendingSurvey();
       return true;
     } catch (error: any) {
@@ -272,6 +275,15 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
    * keeping, so a complete answer set is submitted and anything else is a dismissal.
    */
   const handleSurveyClose = async () => {
+    if (keptSurvey) {
+      // The answer is already saved. Drop the offer before releasing the card, so this effect
+      // does not reopen the form from the stale pending response.
+      await refetchPendingSurvey({ survey: null }, { revalidate: true });
+      setKeptSurvey(null);
+      closeModal();
+      return;
+    }
+
     if (!pendingSurvey) {
       closeModal();
       return;
@@ -339,31 +351,22 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
       </Modal>
 
       <Modal
-        open={isModalOpen(ModalTypes.SURVEY.id) && !!pendingSurvey}
+        open={isModalOpen(ModalTypes.SURVEY.id) && !!shownSurvey}
         onClose={handleSurveyClose}
         closeOnBackdropClick={false}
-        label={pendingSurvey?.title}
+        label={
+          keptSurvey
+            ? afterSubmitScreen(keptSurvey)?.title || keptSurvey.title
+            : pendingSurvey?.title
+        }
       >
-        {!!pendingSurvey && (
+        {!!shownSurvey && (
           <Survey
-            key={pendingSurvey.id}
-            survey={pendingSurvey}
+            key={shownSurvey.id}
+            survey={shownSurvey}
             onAnswersChange={handleSurveyAnswersChange}
             onSubmit={handleSurveySubmit}
             submitError={surveyError}
-          />
-        )}
-      </Modal>
-      <Modal
-        open={!!afterSubmit}
-        onClose={() => setAfterSubmit(null)}
-        closeOnBackdropClick
-      >
-        {!!afterSubmit && (
-          <SurveyAfterSubmit
-            title={afterSubmit.title}
-            text={afterSubmit.text}
-            onClose={() => setAfterSubmit(null)}
           />
         )}
       </Modal>
