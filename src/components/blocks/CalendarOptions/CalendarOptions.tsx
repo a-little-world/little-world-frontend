@@ -53,7 +53,9 @@ const CalendarOptions = ({
           <CalendarOptionCopy>
             <CalendarOptionTitle>{title}</CalendarOptionTitle>
             {size === 'regular' && subtitle ? (
-              <CalendarOptionSubtitle>{subtitle}</CalendarOptionSubtitle>
+              <CalendarOptionSubtitle disableParser>
+                {subtitle}
+              </CalendarOptionSubtitle>
             ) : null}
           </CalendarOptionCopy>
           <CalendarChevron>

@@ -222,6 +222,12 @@ export const LobbyLead = styled(Text).attrs({
   color: ${({ theme }) => theme.color.text.primary};
 `;
 
+export const LobbyNote = styled(Text).attrs({
+  type: TextTypes.Body5,
+})`
+  color: ${({ theme }) => theme.color.text.bold};
+`;
+
 export const TimeSlot = styled(Text).attrs({
   type: TextTypes.Body3,
   bold: true,

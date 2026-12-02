@@ -21,6 +21,7 @@ import {
   LobbyCardShell,
   LobbyDoorSlot,
   LobbyLead,
+  LobbyNote,
   LobbyTitle,
   NameBlock,
   NameError,
@@ -41,6 +42,8 @@ type LobbyCardProps = {
   timeZone: string;
   savedName?: string;
   liveSupportUrl?: string | null;
+  /** Learners: few partners, so a conversation is not guaranteed. */
+  limitedPartners?: boolean;
   onStart: (name: string) => void;
 };
 
@@ -51,6 +54,7 @@ const LobbyCard = ({
   timeZone,
   savedName = '',
   liveSupportUrl,
+  limitedPartners = false,
   onStart,
 }: LobbyCardProps) => {
   const { t, i18n } = useTranslation();
@@ -126,6 +130,9 @@ const LobbyCard = ({
       </LobbyDoorSlot>
       <LobbyBody>
         <LobbyLead>{t('external_random_calls.lead')}</LobbyLead>
+        {limitedPartners ? (
+          <LobbyNote>{t('external_random_calls.limited_partners')}</LobbyNote>
+        ) : null}
         <TimeSlot>
           {t('external_random_calls.slot', {
             weekday,

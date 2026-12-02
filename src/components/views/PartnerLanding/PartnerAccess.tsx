@@ -18,41 +18,56 @@ import {
 } from '../../../api/endpoints';
 import { openPartnerAccess } from '../../../api/partnerLanding';
 import { LANGUAGES } from '../../../constants/index';
+import { LOGIN_ROUTE } from '../../../router/routes';
 import AdventStatusPage from './AdventStatusPage';
 import { StatusWrap } from './PartnerLanding.styles';
 
-type AccessError = 'missing' | 'invalid' | 'session_ended' | 'already_active';
+type AccessError =
+  | 'missing'
+  | 'invalid'
+  | 'session_ended'
+  | 'already_active'
+  | 'account_expired';
 
-const tokenFromHash = () =>
-  new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token');
-
-/** The access mail's magic link: signs the person in, then opens the session's partner page. */
+/** The access mail's magic link. `purpose=account` opens the guest's account form instead. */
 const PartnerAccessPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [error, setError] = useState<AccessError | null>(null);
 
   useEffect(() => {
-    const token = tokenFromHash();
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const token = hash.get('token');
+    const purpose = hash.get('purpose') || undefined;
     if (!token) {
       setError('missing');
       return undefined;
     }
     let cancelled = false;
-    openPartnerAccess(token)
+    openPartnerAccess(token, purpose)
       .then(async response => {
         if (cancelled) return;
-        // The session changed: drop any cached signed-out answer before the page loads. The
-        // guard reads both, and a stale "not authenticated" sent the fresh sign-in to login.
-        await Promise.all([
-          mutate(USER_ENDPOINT),
-          mutate(IS_AUTHENTICATED_ENDPOINT, true, false),
-        ]);
+        // A full account opening the account link is not signed in: it is sent to log in with
+        // its password, so nothing about the session changed.
+        if (response.personal_path !== `/${LOGIN_ROUTE}`) {
+          // The session changed: drop any cached signed-out answer before the page loads. The
+          // guard reads both, and a stale "not authenticated" sent the fresh sign-in to login.
+          await Promise.all([
+            mutate(USER_ENDPOINT),
+            mutate(IS_AUTHENTICATED_ENDPOINT, true, false),
+          ]);
+        }
         navigate(response.personal_path, { replace: true });
       })
       .catch((accessError: { data?: { code?: string } }) => {
         if (cancelled) return;
         const code = accessError?.data?.code;
+        // The account link outlives the session; once it lapses the invitation has expired,
+        // not the conversation.
+        if (code === 'session_ended' && purpose === 'account') {
+          setError('account_expired');
+          return;
+        }
         setError(
           code === 'session_ended' || code === 'already_active'
             ? code

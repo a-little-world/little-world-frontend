@@ -125,6 +125,7 @@ const ExternalSession = () => {
               lobbyUuid={lobby.uuid}
               onCancel={onCloseLobby}
               activeUsersCount={lobby.active_users_count}
+              limitedPartners
               exitPath={
                 lobbyId ? getAppRandomCallAfterRoute(lobbyId) : undefined
               }
@@ -136,6 +137,7 @@ const ExternalSession = () => {
               startsAt={startsAt}
               endsAt={endsAt}
               timeZone={PARTNER_EVENT_TIME_ZONE}
+              limitedPartners
               onStart={openLobby}
             />
           </CardColumn>
