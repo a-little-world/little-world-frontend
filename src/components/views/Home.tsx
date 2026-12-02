@@ -4,46 +4,29 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import styled, { css } from 'styled-components';
 import useSWR, { mutate } from 'swr';
 
-import {
-  getMatchEndpoint,
-  RANDOM_CALL_LOBBY_ENDPOINT,
-  USER_ENDPOINT,
-} from '../../api/endpoints';
+import { getMatchEndpoint } from '../../api/endpoints';
 import { updateMatchData } from '../../api/matches';
 import CustomPagination from '../../CustomPagination';
 import { useCallSetupStore } from '../../features/stores/index';
 import useSystemModalBlocker from '../../hooks/useSystemModalBlocker';
 import {
+  ADVENT_DOORS_ROUTE,
   COMMUNITY_EVENTS_ROUTE,
   getAppRoute,
   RANDOM_CALLS_ROUTE,
 } from '../../router/routes';
 import Modal from '../atoms/Modal';
+import AdventDoorPanel from '../blocks/AdventDoors/AdventDoorPanel';
 import UpdateSearchStateCard from '../blocks/Cards/UpdateSearchStateCard';
 import CommsBanner from '../blocks/CommsBanner';
 import CommunityEvents from '../blocks/CommunityEvents/CommunityEvent';
-import ContentSelector from '../blocks/ContentSelector';
+import MainContentSelector, {
+  useHomeTabs,
+  type MainSubpage,
+} from '../blocks/MainContentSelector';
 import NotificationPanel from '../blocks/NotificationPanel';
 import PartnerProfiles from '../blocks/PartnerProfiles';
 import RandomCalls from './RandomCalls/RandomCalls';
-
-interface RandomCallLobby {
-  uuid: string;
-  name: string;
-  status: boolean;
-  start_time: string;
-  end_time: string;
-  active_users_count: number;
-}
-
-interface EmptyRandomCallLobbyResponse {
-  data: null;
-  message: string;
-}
-
-const isRandomCallLobby = (
-  payload: RandomCallLobby | EmptyRandomCallLobbyResponse | undefined,
-): payload is RandomCallLobby => Boolean(payload && 'uuid' in payload);
 
 const Home = styled.div`
   display: flex;
@@ -60,12 +43,6 @@ const Home = styled.div`
     }
   `};
 `;
-
-type subpages =
-  | 'events'
-  | 'conversation_partners'
-  | 'random_calls'
-  | 'onboarding';
 
 const PAGE_ITEMS = 10;
 
@@ -95,16 +72,7 @@ function Main() {
   };
 
   const { data: matches } = useSWR(getMatchEndpoint(currentPage));
-  const { data: user } = useSWR(USER_ENDPOINT);
-  const hasRandomCallsAccess = user?.hasRandomCallsAccess ?? false;
-  const { data: lobbyDataResponse } = useSWR<
-    RandomCallLobby | EmptyRandomCallLobbyResponse
-  >(hasRandomCallsAccess ? RANDOM_CALL_LOBBY_ENDPOINT : null, {
-    refreshInterval: 2000,
-  });
-  const lobbyData = isRandomCallLobby(lobbyDataResponse)
-    ? lobbyDataResponse
-    : undefined;
+  const { user, hasRandomCallsAccess, canUseAdvent, lobbyData } = useHomeTabs();
   useEffect(() => {
     const totalItems =
       (matches?.confirmed?.results_total ?? 1) +
@@ -120,9 +88,12 @@ function Main() {
     }
   }, [userId]);
 
-  const getSubpage = (): subpages => {
+  const getSubpage = (): MainSubpage => {
     if (location.pathname === getAppRoute(COMMUNITY_EVENTS_ROUTE)) {
       return 'events';
+    }
+    if (location.pathname === getAppRoute(ADVENT_DOORS_ROUTE)) {
+      return 'advent';
     }
     if (location.pathname === getAppRoute(RANDOM_CALLS_ROUTE)) {
       return 'random_calls';
@@ -139,37 +110,23 @@ function Main() {
     }
   }, [subpage, hasRandomCallsAccess, navigate]);
 
-  const subpageRoute = (page: subpages) =>
-    getAppRoute(page !== 'conversation_partners' ? page.replace('_', '-') : '');
-
-  const handleSubpageSelect = (page: subpages) => {
-    navigate(subpageRoute(page));
-  };
+  useEffect(() => {
+    // Wait for the user so a learner is not redirected while it loads.
+    if (subpage === 'advent' && user && !canUseAdvent) {
+      navigate(getAppRoute(''));
+    }
+  }, [subpage, user, canUseAdvent, navigate]);
 
   const onPageChange = (page: number) => {
     handlePageChange(page);
   };
 
-  const excludedTopics = !hasRandomCallsAccess ? ['random_calls'] : [];
-  excludedTopics.push(
-    !user?.isOnboarded ? 'conversation_partners' : 'onboarding',
-  );
-
   return (
     <>
-      <ContentSelector
-        selection={subpage}
-        setSelection={(selection: string) =>
-          handleSubpageSelect(selection as subpages)
-        }
-        use="main"
-        getTopicRoute={topic => subpageRoute(topic as subpages)}
-        excludeTopics={excludedTopics}
-        newTopics={['random_calls']}
-        onlineTopics={lobbyData?.status ? ['random_calls'] : []}
-      />
-      {subpage !== 'random_calls' && <CommsBanner />}
+      <MainContentSelector selection={subpage} />
+      {subpage !== 'random_calls' && subpage !== 'advent' && <CommsBanner />}
       {subpage === 'events' && <CommunityEvents />}
+      {subpage === 'advent' && canUseAdvent && <AdventDoorPanel />}
       {subpage === 'random_calls' && hasRandomCallsAccess && (
         <RandomCalls lobbyData={lobbyData} />
       )}

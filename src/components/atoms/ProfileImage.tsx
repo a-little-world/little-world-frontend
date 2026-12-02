@@ -86,7 +86,7 @@ export const Image = styled.img<{ $size: keyof typeof ImageSizes }>`
 export interface ProfileImageProps {
   children?: React.ReactNode;
   className?: string;
-  image: string | NiceAvatarProps;
+  image?: string | NiceAvatarProps | null;
   imageType: string;
   circle?: boolean;
   size?: keyof typeof ImageSizes;
@@ -109,21 +109,18 @@ function ProfileImage({
       />
     );
 
-  return circle || !image ? (
+  const imageUrl = typeof image === 'string' ? toBackendUrl(image) : undefined;
+
+  return circle || !imageUrl ? (
     <CircleImage className={className} $size={size}>
       <CircleImageContent
-        src={toBackendUrl(image as string) || DEFAULT_PROFILE_IMAGE}
+        src={imageUrl || DEFAULT_PROFILE_IMAGE}
         alt=""
       />
       {children}
     </CircleImage>
   ) : (
-    <Image
-      className={className}
-      alt=""
-      src={toBackendUrl(image as string)}
-      $size={size}
-    />
+    <Image className={className} alt="" src={imageUrl} $size={size} />
   );
 }
 

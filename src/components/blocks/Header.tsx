@@ -1,3 +1,5 @@
+import { ReactNode } from 'react';
+
 import { Link, TextTypes } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
@@ -16,6 +18,9 @@ import {
 import Logo from '../atoms/Logo';
 import LanguageSelector from './LanguageSelector/LanguageSelector';
 
+const HEADER_HEIGHT_SMALL = '72px';
+const HEADER_HEIGHT_LARGE = '84px';
+
 const StyledHeader = styled.header`
   display: flex;
   align-items: center;
@@ -25,7 +30,7 @@ const StyledHeader = styled.header`
   border-bottom: 1px solid ${({ theme }) => theme.color.border.subtle};
   padding: ${({ theme }) => theme.spacing.small};
   background-color: ${({ theme }) => theme.color.surface.primary};
-  height: 72px;
+  height: ${HEADER_HEIGHT_SMALL};
   z-index: 10;
   width: 100%;
   box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.05);
@@ -33,8 +38,8 @@ const StyledHeader = styled.header`
 
   ${({ theme }) => css`
     @media (min-width: ${theme.breakpoints.medium}) {
-      height: 90px;
-      padding: ${theme.spacing.large};
+      height: ${HEADER_HEIGHT_LARGE};
+      padding: ${theme.spacing.medium} ${theme.spacing.large};
     }
   `}
 `;
@@ -76,7 +81,29 @@ const LogoRouterLink = styled(RouterLink)`
   min-width: fit-content;
 `;
 
-const Header = () => {
+const LogoMark = styled.div`
+  display: flex;
+  flex: 1;
+  min-width: fit-content;
+`;
+
+const HeaderEnd = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: ${({ theme }) => theme.spacing.xsmall};
+  min-width: 0;
+`;
+
+type HeaderProps = {
+  /** Replaces language and policy links. Used when the page must not offer app navigation. */
+  endSlot?: ReactNode;
+  logoLinksOut?: boolean;
+  /** In-app path for the logo. Takes precedence over the usual logo link. */
+  logoTo?: string;
+};
+
+const Header = ({ endSlot, logoLinksOut = true, logoTo }: HeaderProps) => {
   const { t } = useTranslation();
   const { data: isAuthenticated } = useSWR(IS_AUTHENTICATED_ENDPOINT);
   const { data: user } = useSWR(isAuthenticated ? USER_ENDPOINT : null);
@@ -85,36 +112,48 @@ const Header = () => {
       ? user?.userFormCompleted
       : user?.isOnboarded;
 
+  const logo = <Logo stacked={false} />;
+  let logoLink = (
+    <LogoLink href={WP_HOME_ROUTE} target="_blank">
+      {logo}
+    </LogoLink>
+  );
+  if (logoTo) {
+    logoLink = <LogoRouterLink to={logoTo}>{logo}</LogoRouterLink>;
+  } else if (!logoLinksOut) {
+    logoLink = <LogoMark>{logo}</LogoMark>;
+  } else if (accessToMainApp) {
+    logoLink = <LogoRouterLink to={getAppRoute()}>{logo}</LogoRouterLink>;
+  }
+
   return (
     <StyledHeader>
-      {accessToMainApp ? (
-        <LogoRouterLink to={getAppRoute()}>
-          <Logo stacked={false} />
-        </LogoRouterLink>
+      {logoLink}
+      {endSlot ? (
+        <HeaderEnd>{endSlot}</HeaderEnd>
       ) : (
-        <LogoLink href={WP_HOME_ROUTE} target="_blank">
-          <Logo stacked={false} />
-        </LogoLink>
+        <>
+          <Options>
+            <LanguageSelector />
+          </Options>
+          <Policies>
+            <Link
+              href={getHomeRoute('de', TERMS_ROUTE)}
+              target="_blank"
+              textType={TextTypes.Body6}
+            >
+              {t('header.terms')}
+            </Link>
+            <Link
+              href={getHomeRoute('de', PRIVACY_ROUTE)}
+              target="_blank"
+              textType={TextTypes.Body6}
+            >
+              {t('header.privacy')}
+            </Link>
+          </Policies>
+        </>
       )}
-      <Options>
-        <LanguageSelector />
-      </Options>
-      <Policies>
-        <Link
-          href={getHomeRoute('de', TERMS_ROUTE)}
-          target="_blank"
-          textType={TextTypes.Body6}
-        >
-          {t('header.terms')}
-        </Link>
-        <Link
-          href={getHomeRoute('de', PRIVACY_ROUTE)}
-          target="_blank"
-          textType={TextTypes.Body6}
-        >
-          {t('header.privacy')}
-        </Link>
-      </Policies>
     </StyledHeader>
   );
 };

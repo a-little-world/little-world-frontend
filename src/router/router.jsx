@@ -24,6 +24,8 @@ import AboutUs from '../components/views/AboutUs/AboutUs';
 import ChangeEmail from '../components/views/ChangeEmail';
 import EditView from '../components/views/Edit';
 import EmailPreferences from '../components/views/EmailPreferences';
+import GuestCompleteAccount from '../components/views/ExternalRandomCalls/GuestCompleteAccount';
+import GuestSessionEnded from '../components/views/ExternalRandomCalls/GuestSessionEnded';
 import ForgotPassword from '../components/views/ForgotPassword';
 import Help from '../components/views/Help';
 import Main from '../components/views/Home';
@@ -34,8 +36,12 @@ import NativeMessageHandler from '../components/views/NativeMessageHandler';
 import Notifications from '../components/views/Notifications';
 import OnboardingSelection from '../components/views/Onboarding/OnboardingSelection';
 import OnboardingWalkthrough from '../components/views/Onboarding/OnboardingWalkthrough';
+import PartnerAccess from '../components/views/PartnerLanding/PartnerAccess';
+import PartnerEmailConfirm from '../components/views/PartnerLanding/PartnerEmailConfirm';
 import PartnerLanding from '../components/views/PartnerLanding/PartnerLanding';
 import Profile from '../components/views/Profile';
+import AfterRandomCall from '../components/views/RandomCalls/AfterRandomCall';
+import ExternalSession from '../components/views/RandomCalls/ExternalSession';
 import ResetPassword from '../components/views/ResetPassword';
 import Resources from '../components/views/Resources/Resources';
 import CoursePreview from '../components/views/Resources/Trainings/CoursePreview';
@@ -58,8 +64,18 @@ import useCalEmbed from '../hooks/useCalEmbed';
 import { registerInstallation } from '../installation-util';
 import WebsocketBridge from '../WebsocketBridge';
 import useErrorDebugBridge from '../webview/useErrorDebugBridge';
+import { LegacyGuestRedirect, PartnerSlugOrSession } from './AdventRoutes';
+import OutletScroll, { SCROLL_ROOT_ID } from './OutletScroll';
 import {
+  ADVENT_ACCESS_ROUTE,
+  ADVENT_DOORS_ROUTE,
+  ADVENT_EMAIL_CONFIRM_ROUTE,
+  ADVENT_GUEST_ACCOUNT_ROUTE,
+  ADVENT_GUEST_AFTER_CALL_ROUTE,
+  ADVENT_GUEST_STAY_ROUTE,
   ADVENT_LANDING_ROUTE,
+  ADVENT_LEGACY_GUEST_ROUTE,
+  APP_RANDOM_CALL_AFTER_ROUTE,
   APP_ROUTE,
   BASE_ROUTE,
   BEGINNERS_ROUTE,
@@ -175,9 +191,10 @@ export const Root = ({
         )}
         {!standalone && !environment.isNative && <FireBase />}
         {restoreScroll && <ScrollRestoration />}
+        {restoreScroll && <OutletScroll />}
         <GlobalStyles />
         {!standalone && environment.isNative && <NativeMessageHandler />}
-        <div id="router-outlet-wrapper">{children || <Outlet />}</div>
+        <div id={SCROLL_ROOT_ID}>{children || <Outlet />}</div>
       </ToastProvider>
     </CustomThemeProvider>
   );
@@ -189,7 +206,30 @@ const adventLandingRoute = {
   errorElement: <RouterError Layout={null} />,
   children: [
     { index: true, element: <PartnerLanding /> },
-    { path: ':partnerSlug', element: <PartnerLanding /> },
+    {
+      path: `:lobbyId/${ADVENT_GUEST_AFTER_CALL_ROUTE}`,
+      element: <AfterRandomCall flow="advent" />,
+    },
+    {
+      path: `:lobbyId/${ADVENT_GUEST_STAY_ROUTE}`,
+      element: <GuestSessionEnded />,
+    },
+    {
+      path: `:lobbyId/${ADVENT_GUEST_ACCOUNT_ROUTE}`,
+      element: (
+        <FormLayout>
+          <GuestCompleteAccount />
+        </FormLayout>
+      ),
+    },
+    {
+      path: `${ADVENT_LEGACY_GUEST_ROUTE}/*`,
+      element: <LegacyGuestRedirect />,
+    },
+    { path: ADVENT_EMAIL_CONFIRM_ROUTE, element: <PartnerEmailConfirm /> },
+    { path: ADVENT_ACCESS_ROUTE, element: <PartnerAccess /> },
+    // A landing, or a session's partner page when the segment is its lobby uuid.
+    { path: ':partnerSlug', element: <PartnerSlugOrSession /> },
   ],
 };
 
@@ -258,6 +298,12 @@ export function getWebRouter() {
       children: [
         { path: getAppRoute(CALL_ROUTE), element: <VideoCall /> },
         { path: getAppRoute(RANDOM_CALL_ROUTE), element: <VideoCall /> },
+        {
+          path: getAppRoute(
+            `${RANDOM_CALLS_ROUTE}/:lobbyId/${APP_RANDOM_CALL_AFTER_ROUTE}`,
+          ),
+          element: <AfterRandomCall />,
+        },
       ],
     },
 
@@ -274,6 +320,11 @@ export function getWebRouter() {
         },
         { path: getAppRoute(CALL_SETUP_ROUTE), element: <Main /> },
         { path: getAppRoute(COMMUNITY_EVENTS_ROUTE), element: <Main /> },
+        { path: getAppRoute(ADVENT_DOORS_ROUTE), element: <Main /> },
+        {
+          path: getAppRoute(`${ADVENT_DOORS_ROUTE}/:lobbyId`),
+          element: <ExternalSession />,
+        },
         { path: getAppRoute(COURSE_PREVIEW_ROUTE), element: <CoursePreview /> },
         { path: getAppRoute(RANDOM_CALLS_ROUTE), element: <Main /> },
         { path: getAppRoute(CHAT_ROUTE), element: <Messages /> },
@@ -383,6 +434,12 @@ export function getNativeRouter() {
       children: [
         { path: getAppRoute(CALL_ROUTE), element: <VideoCall /> },
         { path: getAppRoute(RANDOM_CALL_ROUTE), element: <VideoCall /> },
+        {
+          path: getAppRoute(
+            `${RANDOM_CALLS_ROUTE}/:lobbyId/${APP_RANDOM_CALL_AFTER_ROUTE}`,
+          ),
+          element: <AfterRandomCall />,
+        },
       ],
     },
 
@@ -398,6 +455,11 @@ export function getNativeRouter() {
         },
         { path: getAppRoute(CALL_SETUP_ROUTE), element: <Main /> },
         { path: getAppRoute(COMMUNITY_EVENTS_ROUTE), element: <Main /> },
+        { path: getAppRoute(ADVENT_DOORS_ROUTE), element: <Main /> },
+        {
+          path: getAppRoute(`${ADVENT_DOORS_ROUTE}/:lobbyId`),
+          element: <ExternalSession />,
+        },
         { path: getAppRoute(COURSE_PREVIEW_ROUTE), element: <CoursePreview /> },
         { path: getAppRoute(RANDOM_CALLS_ROUTE), element: <Main /> },
         { path: getAppRoute(CHAT_ROUTE), element: <Messages /> },
