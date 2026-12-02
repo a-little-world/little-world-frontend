@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import {
   Loading,
   LoadingSizes,
-  Modal,
   Text,
 } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +21,7 @@ import {
   getAdventGuestLobbyRoute,
   getAppRandomCallAfterRoute,
 } from '../../../router/routes';
+import Modal from '../../atoms/Modal';
 import MainContentSelector from '../../blocks/MainContentSelector';
 import RandomCallsLobby from '../../blocks/RandomCalls/RandomCallsLobby';
 import { RandomCallLobbyDetails } from '../ExternalRandomCalls/guestSession';
@@ -119,6 +119,7 @@ const ExternalSession = () => {
             open={lobbyOpen}
             onClose={onCloseLobby}
             closeOnBackdropClick={false}
+            label={t('random_calls.lobby_title')}
           >
             <RandomCallsLobby
               key={`${lobby.uuid}-${lobbySessionKey}`}

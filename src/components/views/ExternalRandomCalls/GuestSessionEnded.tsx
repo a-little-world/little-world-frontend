@@ -216,7 +216,7 @@ const GuestAccountOfferPage = () => {
         ) : (
           <>
             <Illustration>
-              <StyledConfetti label="" width={160} height={160} />
+              <StyledConfetti width={160} height={160} />
             </Illustration>
             <OfferTitle $withPills={calls.length > 0}>
               {t(headlineKey, { name: nameSuffix })}
@@ -226,7 +226,6 @@ const GuestAccountOfferPage = () => {
                 {several ? (
                   <Pill>
                     <MessageIcon
-                      label=""
                       width={16}
                       height={16}
                       color={theme.color.text.secondary}
@@ -238,7 +237,6 @@ const GuestAccountOfferPage = () => {
                 ) : (
                   <Pill>
                     <ProfileIcon
-                      label=""
                       width={16}
                       height={16}
                       color={theme.color.text.secondary}
@@ -253,7 +251,6 @@ const GuestAccountOfferPage = () => {
                 {!several && whenLabel ? (
                   <DatePill>
                     <CalendarIcon
-                      label=""
                       width={16}
                       height={16}
                       color={theme.color.text.secondary}
@@ -263,7 +260,6 @@ const GuestAccountOfferPage = () => {
                 ) : null}
                 <Pill>
                   <ClockIcon
-                    label=""
                     width={16}
                     height={16}
                     color={theme.color.text.secondary}
@@ -275,7 +271,6 @@ const GuestAccountOfferPage = () => {
                 {several && whenLabel ? (
                   <Pill>
                     <CalendarIcon
-                      label=""
                       width={16}
                       height={16}
                       color={theme.color.text.secondary}
@@ -325,7 +320,6 @@ const GuestAccountOfferPage = () => {
                   <Benefit>
                     <TickCircle>
                       <TickIcon
-                        label=""
                         width={14}
                         height={14}
                         color={theme.color.surface.confirm}
@@ -345,7 +339,6 @@ const GuestAccountOfferPage = () => {
                 <Benefit>
                   <TickCircle>
                     <TickIcon
-                      label=""
                       width={14}
                       height={14}
                       color={theme.color.surface.confirm}
@@ -358,7 +351,6 @@ const GuestAccountOfferPage = () => {
                 <FinalBenefit>
                   <TickCircle>
                     <TickIcon
-                      label=""
                       width={14}
                       height={14}
                       color={theme.color.surface.confirm}

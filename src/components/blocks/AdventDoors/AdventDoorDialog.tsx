@@ -10,7 +10,6 @@ import {
   DownloadIcon,
   HeartIcon,
   Link,
-  Modal,
   Text,
   TextTypes,
 } from '@a-little-world/little-world-design-system';
@@ -25,6 +24,7 @@ import {
   generateGoogleCalendarUrl,
   generateOutlookCalendarUrl,
 } from '../../atoms/AddToCalendarButton';
+import Modal from '../../atoms/Modal';
 import CalendarOptions from '../CalendarOptions/CalendarOptions';
 import {
   Actions,
@@ -149,7 +149,11 @@ const AdventDoorDialog = ({
   };
 
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      label={`${t('advent_doors.door_kicker', { day: door.day })}: ${door.company}`}
+    >
       <Card>
         {step !== 'confirmed' && (
           <DoorHeader>
@@ -168,7 +172,7 @@ const AdventDoorDialog = ({
         {step === 'commit' && (
           <>
             <InfoBox>
-              <HeartIcon label="" width="20" height="20" color="currentColor" />
+              <HeartIcon width="20" height="20" color="currentColor" />
               <Text>
                 {t('advent_doors.commit_info', { company: door.company })}
               </Text>
@@ -206,7 +210,7 @@ const AdventDoorDialog = ({
         {step === 'confirmed' && (
           <>
             <Confirmed>
-              <StyledConfettiImage label="" />
+              <StyledConfettiImage />
               <Text type={TextTypes.Heading4} tag="h2">
                 {t('advent_doors.confirmed_title')}
               </Text>

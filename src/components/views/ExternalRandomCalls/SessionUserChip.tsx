@@ -44,12 +44,7 @@ const SessionUserChip = ({
   let avatar: ReactNode = initialOf(name) || (isGuest ? 'G' : null);
   if (!avatar) {
     avatar = (
-      <ProfileIcon
-        label=""
-        width={14}
-        height={14}
-        color={theme.color.text.button}
-      />
+      <ProfileIcon width={14} height={14} color={theme.color.text.button} />
     );
   }
   let label = name;

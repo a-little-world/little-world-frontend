@@ -209,7 +209,6 @@ const AdventDoorPanel = () => {
           </HeaderText>
           <Pill $tone="accent" $size="medium" $border="message">
             <CalendarIcon
-              label=""
               width="16"
               height="16"
               color={theme.color.text.title}
@@ -220,7 +219,6 @@ const AdventDoorPanel = () => {
         <Instruction>
           <InstructionMark>
             <CalendarAddIcon
-              label=""
               width="16"
               height="16"
               color={theme.color.text.title}
@@ -244,12 +242,7 @@ const AdventDoorPanel = () => {
           ))}
         </Doors>
         <Footer>
-          <InfoIcon
-            label=""
-            width="16"
-            height="16"
-            color={theme.color.text.tertiary}
-          />
+          <InfoIcon width="16" height="16" color={theme.color.text.tertiary} />
           <FooterText>{t('advent_doors.footer')}</FooterText>
         </Footer>
         <AdventDoorDialog
@@ -323,7 +316,7 @@ const Door = ({
       <Company lang={language}>{door.company}</Company>
       <Weekday $muted={booked}>{weekday}</Weekday>
       <TimeRow $muted={booked}>
-        <ClockIcon label="" width="14" height="14" color={clockColor} />
+        <ClockIcon width="14" height="14" color={clockColor} />
         <TimeText>
           {t('advent_doors.time', {
             start: door.startTime,
@@ -336,7 +329,7 @@ const Door = ({
       {booked ? (
         <StatusRow>
           <Tag appearance={TagAppearance.success} size={TagSizes.small} bold>
-            <TickIcon label="" width="12" height="12" />
+            <TickIcon width="12" height="12" />
             {cta}
           </Tag>
         </StatusRow>

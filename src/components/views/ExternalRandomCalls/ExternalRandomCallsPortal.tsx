@@ -13,7 +13,6 @@ import {
   MailIcon,
   MessageIcon,
   MicIcon,
-  Modal,
   PhoneSlashIcon,
   ProfileIcon,
   QuestionIcon,
@@ -44,6 +43,7 @@ import {
   getAdventGuestLobbyRoute,
   getAppExternalSessionRoute,
 } from '../../../router/routes';
+import Modal from '../../atoms/Modal';
 import Header from '../../blocks/Header';
 import PageFooter from '../../blocks/PageFooter/PageFooter';
 import RandomCallsLobby from '../../blocks/RandomCalls/RandomCallsLobby';
@@ -107,7 +107,7 @@ type PortalProps = {
 };
 
 type LobbyIcon = ComponentType<{
-  label: string;
+  label?: string;
   width?: number;
   height?: number;
   color?: string;
@@ -125,7 +125,6 @@ const MutedIcon = ({
   return (
     <IconSlot $paddingTop={paddingTop}>
       <Icon
-        label=""
         width={ICON_SIZE}
         height={ICON_SIZE}
         color={theme.color.surface.quaternary}
@@ -250,6 +249,7 @@ const ExternalRandomCallsPage = ({ session }: PortalProps) => {
         open={lobbyOpen}
         onClose={onCloseLobby}
         closeOnBackdropClick={false}
+        label={t('random_calls.lobby_title')}
       >
         <RandomCallsLobby
           key={`${session.lobbyUuid}-${lobbySessionKey}`}
@@ -331,7 +331,6 @@ const ExternalRandomCallsPage = ({ session }: PortalProps) => {
                 <IconRow key={key}>
                   <IconSlot $paddingTop={theme.spacing.xxxsmall}>
                     <Icon
-                      label=""
                       width={ICON_SIZE}
                       height={ICON_SIZE}
                       gradient={Gradients.Blue}

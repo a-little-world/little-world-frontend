@@ -12,7 +12,6 @@ import {
   ExclamationIcon,
   LivingRoomImage,
   MatchSearchingImage,
-  Modal,
   PhoneIcon,
   ProfileIcon,
   Text,
@@ -38,6 +37,7 @@ import {
   getAppRoute,
   RANDOM_CALLS_ROUTE,
 } from '../../../router/routes';
+import Modal from '../../atoms/Modal';
 import { OnlineCircle } from '../../atoms/OnlineIndicator';
 import { Pill, Pills } from '../../atoms/Pills';
 import ModalCard from '../../blocks/Cards/ModalCard';
@@ -223,6 +223,11 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
       <Modal
         open={reportState !== 'closed'}
         onClose={() => setReportState('closed')}
+        label={t(
+          reportState === 'form'
+            ? 'random_calls.report_card_title'
+            : 'random_calls.report_confirmed_title',
+        )}
       >
         {reportState === 'form' ? (
           <ModalCard size={CardSizes.Large}>
@@ -268,7 +273,6 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
         <Pills>
           <Pill>
             <ProfileIcon
-              label=""
               width={16}
               height={16}
               color={theme.color.text.secondary}
@@ -281,7 +285,6 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
           </Pill>
           <Pill>
             <ClockIcon
-              label=""
               width={16}
               height={16}
               color={theme.color.text.secondary}
@@ -305,7 +308,7 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
             <OptionCard $recommended>
               <CardIntro>
                 <IllustrationSlot>
-                  <MatchSearchingImage label="" width={120} height={120} />
+                  <MatchSearchingImage width={120} height={120} />
                 </IllustrationSlot>
                 <CardCopy>
                   <CardTitle>
@@ -322,7 +325,6 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
                 onClick={returnToLobby}
               >
                 <PhoneIcon
-                  label=""
                   width={18}
                   height={18}
                   color={theme.color.text.button}
@@ -334,7 +336,7 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
           <OptionCard>
             <CardIntro>
               <IllustrationSlot>
-                <LivingRoomImage label="" width={120} height={120} />
+                <LivingRoomImage width={120} height={120} />
               </IllustrationSlot>
               <CardCopy>
                 <CardTitle>
@@ -356,7 +358,6 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
         </Cards>
         <ReportRow>
           <ExclamationIcon
-            label=""
             width={16}
             height={16}
             color={theme.color.text.tertiary}
