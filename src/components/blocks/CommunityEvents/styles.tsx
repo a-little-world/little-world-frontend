@@ -103,8 +103,8 @@ const sessionColumns = ({
   $withFrequency,
   $stacked,
 }: SessionColumns) => {
-  // Small screens with tags: date and time share the first column.
-  if ($stacked) return 'minmax(0, 1fr) auto auto';
+  // Small screens with tags: date, time and tag share the first column.
+  if ($stacked) return 'minmax(0, 1fr) auto';
   const date = $wideDate ? 'minmax(6.25rem, max-content)' : '104px';
   return $withFrequency ? `${date} max-content auto auto` : `${date} auto auto`;
 };
@@ -144,13 +144,14 @@ export const Session = styled.div`
   `}
 `;
 
-/** Date and time: two grid columns normally, one stacked column on small screens. */
+/** Date, time and tag: grid columns normally, one stacked column on small screens. */
 export const SessionDateTime = styled.div<{ $stacked?: boolean }>`
   ${({ $stacked }) =>
     $stacked
       ? css`
           display: flex;
           flex-direction: column;
+          align-items: flex-start;
         `
       : css`
           display: contents;

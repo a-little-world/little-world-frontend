@@ -287,7 +287,7 @@ const EventCtas = ({
     // Scheduled sessions (Random Calls) all carry a frequency; grouped community events don't.
     const withFrequency = sessions.some(session => Boolean(session.frequency));
     // The frequency tag takes room from the date and time, so they drop a size whenever
-    // tags are shown, and on small screens also stack in one column.
+    // tags are shown, and on small screens also stack in one column with the tag.
     const stackDateTime = withFrequency && isSmallScreen;
     const sessionTextType = withFrequency ? TextTypes.Body5 : TextTypes.Body4;
 
@@ -310,13 +310,17 @@ const EventCtas = ({
               >
                 {formatEventTime(session.startDate, session.endDate)}
               </Text>
+              {withFrequency && (
+                <FrequencyTag
+                  frequency={session.frequency}
+                  margin={
+                    stackDateTime
+                      ? `${theme.spacing.xxsmall} 0 0`
+                      : `0 ${theme.spacing.small}`
+                  }
+                />
+              )}
             </SessionDateTime>
-            {withFrequency && (
-              <FrequencyTag
-                frequency={session.frequency}
-                margin={`0 ${theme.spacing.small}`}
-              />
-            )}
             <SessionFlex>
               <Button
                 onClick={() => onJoin(session.link)}

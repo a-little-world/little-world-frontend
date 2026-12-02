@@ -2,15 +2,13 @@ import { useMemo } from 'react';
 
 import {
   ButtonSizes,
-  CalendarIcon,
-  ClockIcon,
   pixelate,
   Text,
   TextTypes,
   Tooltip,
 } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
-import styled, { css, useTheme } from 'styled-components';
+import styled, { css } from 'styled-components';
 
 import { formatDate, formatEventTime } from '../../helpers/date';
 import {
@@ -18,7 +16,6 @@ import {
   type ScheduleSession,
 } from '../../helpers/schedule';
 import { calendarRecurrenceFor } from '../../helpers/seriesCalendar';
-import useIsBelowBreakpoint from '../../hooks/useIsBelowBreakpoint';
 import AddToCalendarButton from './AddToCalendarButton';
 import FrequencyTag from './FrequencyTag';
 
@@ -40,16 +37,15 @@ export type ScheduleProps = {
   };
 };
 
+// Flat on small screens: it already sits inside a bordered panel there.
 const Wrapper = styled.div`
-  background: ${({ theme }) => theme.color.surface.primary};
-  border: 1px solid ${({ theme }) => theme.color.border.subtle};
-  border-radius: ${({ theme }) => theme.radius.small};
-  padding: ${({ theme }) => theme.spacing.small};
-  box-shadow: 1px 2px 5px rgb(0 0 0 / 7%);
-
   ${({ theme }) => css`
     @media (min-width: ${theme.breakpoints.medium}) {
+      background: ${theme.color.surface.primary};
+      border: 1px solid ${theme.color.border.subtle};
+      border-radius: ${theme.radius.small};
       padding: ${theme.spacing.small};
+      box-shadow: 1px 2px 5px rgb(0 0 0 / 7%);
     }
   `}
 `;
@@ -60,19 +56,13 @@ const Title = styled(Text)`
 `;
 
 const Description = styled(Text)`
-  margin-bottom: ${({ theme }) => theme.spacing.xxxsmall};
+  margin-bottom: ${({ theme }) => theme.spacing.xsmall};
 `;
 
-// The list owns the columns and every row uses them through subgrid, so dates, times and
-// tags line up across rows instead of each row sizing its own.
-const SessionList = styled.div<{ $maxHeight?: number; $stacked?: boolean }>`
-  display: grid;
-  grid-template-columns: ${({ $stacked }) =>
-    $stacked
-      ? 'minmax(0, 1fr) max-content max-content'
-      : 'max-content max-content minmax(max-content, 1fr) max-content'};
-  column-gap: ${({ theme }) => theme.spacing.small};
-  row-gap: ${({ theme }) => theme.spacing.xxsmall};
+const SessionList = styled.div<{ $maxHeight?: number }>`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing.xxsmall};
 
   ${({ $maxHeight }) =>
     $maxHeight &&
@@ -83,63 +73,56 @@ const SessionList = styled.div<{ $maxHeight?: number; $stacked?: boolean }>`
     `}
 `;
 
+const Empty = styled(Text)`
+  padding: ${({ theme }) => theme.spacing.small}
+    ${({ theme }) => theme.spacing.xxsmall};
+  color: ${({ theme }) => theme.color.text.tertiary};
+  text-align: center;
+`;
+
 const SessionRow = styled.div`
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: flex-end;
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.xsmall};
   padding: ${({ theme }) => theme.spacing.xsmall};
   background: ${({ theme }) => theme.color.surface.secondary};
   border-radius: ${({ theme }) => theme.radius.small};
-  transition: background 0.15s ease;
-
-  ${({ theme }) => css`
-    @media (min-width: ${theme.breakpoints.medium}) {
-      align-items: center;
-    }
-  `}
 `;
 
-const EmptyText = styled(Text)`
-  grid-column: 1 / -1;
-`;
-
-/** The tag takes the remaining width and sits against the calendar button. */
-const RowFrequencyTag = styled(FrequencyTag)`
-  justify-self: end;
-`;
-
-/** The add-to-calendar button is always the last column. */
-const CalendarCell = styled.div`
-  grid-column: -2;
-`;
-
-const SessionDate = styled(Text)`
-  color: ${({ theme }) => theme.color.text.primary};
-`;
-
-// Icon and text together in one column, for both the date and the time.
-const IconLabel = styled.div`
+const DateTile = styled.div`
   display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.xxsmall};
-`;
-
-const SessionTime = styled(Text)`
-  color: ${({ theme }) => theme.color.text.secondary};
-`;
-
-// Small screens with frequency tags: date above time, so the row fits.
-const DateTimeStack = styled.div`
-  display: flex;
+  flex: none;
   flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.xxxsmall};
+  align-items: center;
+  width: 52px;
+  padding: ${({ theme }) => theme.spacing.xxsmall} 0;
+  background: ${({ theme }) => theme.color.surface.primary};
+  border-radius: ${({ theme }) => theme.radius.xsmall};
+  line-height: 1.1;
 `;
 
-const IconWrap = styled.span`
+const Weekday = styled(Text)`
+  color: ${({ theme }) => theme.color.text.title};
+  text-transform: uppercase;
+`;
+
+const Month = styled(Text)`
+  color: ${({ theme }) => theme.color.text.tertiary};
+`;
+
+const SessionInfo = styled.div`
   display: flex;
-  align-items: center;
-  color: ${({ theme }) => theme.color.text.secondary};
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: ${({ theme }) => theme.spacing.xxxsmall};
+  min-width: 0;
+`;
+
+const Actions = styled.div`
+  display: flex;
+  flex: none;
+  gap: ${({ theme }) => theme.spacing.xxsmall};
 `;
 
 export function Schedule({
@@ -157,11 +140,6 @@ export function Schedule({
     () => rows.map(row => calendarRecurrenceFor(row, sessions)),
     [rows, sessions],
   );
-  const theme = useTheme();
-  const isSmallScreen = useIsBelowBreakpoint(theme.breakpoints.small);
-  const stackDateTime =
-    isSmallScreen && rows.some(row => Boolean(row.frequency));
-  const textType = stackDateTime ? TextTypes.Body5 : undefined;
 
   return (
     <Wrapper>
@@ -171,52 +149,35 @@ export function Schedule({
       {description && (
         <Description type={TextTypes.Body5}>{description}</Description>
       )}
-      <SessionList $maxHeight={listMaxHeight} $stacked={stackDateTime}>
+      <SessionList $maxHeight={listMaxHeight}>
         {rows.length === 0 ? (
-          <EmptyText>{t('random_calls.schedule_empty')}</EmptyText>
+          <Empty>{t('random_calls.schedule_empty')}</Empty>
         ) : (
           rows.map((session, index) => {
             const start = new Date(session.start_time);
             const end = new Date(session.end_time);
-            const dateLabel = formatDate(start, 'EEE d MMM', locale);
-            const timeLabel = formatEventTime(start, end);
             const calendar = calendarByRow[index];
-            const date = (
-              <IconLabel>
-                <IconWrap>
-                  <CalendarIcon width={16} height={16} aria-hidden />
-                </IconWrap>
-                <SessionDate tag="span" type={textType}>
-                  {dateLabel}
-                </SessionDate>
-              </IconLabel>
-            );
-            const time = (
-              <IconLabel>
-                <IconWrap>
-                  <ClockIcon width={16} height={16} aria-hidden />
-                </IconWrap>
-                <SessionTime tag="span" type={textType}>
-                  {timeLabel}
-                </SessionTime>
-              </IconLabel>
-            );
             return (
               <SessionRow key={session.start_time ?? index}>
-                {stackDateTime ? (
-                  <DateTimeStack>
-                    {date}
-                    {time}
-                  </DateTimeStack>
-                ) : (
-                  <>
-                    {date}
-                    {time}
-                  </>
-                )}
-                <RowFrequencyTag frequency={session.frequency} />
-                {addToCalendar && (
-                  <CalendarCell>
+                <DateTile>
+                  <Weekday tag="span" bold type={TextTypes.Body7}>
+                    {formatDate(start, 'EEEEEE', locale)}
+                  </Weekday>
+                  <Text tag="span" bold type={TextTypes.Body4}>
+                    {formatDate(start, 'd', locale)}
+                  </Text>
+                  <Month tag="span" type={TextTypes.Body7}>
+                    {formatDate(start, 'MMM', locale)}
+                  </Month>
+                </DateTile>
+                <SessionInfo>
+                  <Text tag="span" bold>
+                    {formatEventTime(start, end)}
+                  </Text>
+                  <FrequencyTag frequency={session.frequency} />
+                </SessionInfo>
+                <Actions>
+                  {addToCalendar && (
                     <Tooltip
                       text={t('add_to_calendar')}
                       trigger={
@@ -240,8 +201,8 @@ export function Schedule({
                         </div>
                       }
                     />
-                  </CalendarCell>
-                )}
+                  )}
+                </Actions>
               </SessionRow>
             );
           })
