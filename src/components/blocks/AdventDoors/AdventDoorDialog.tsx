@@ -16,7 +16,6 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useTheme } from 'styled-components';
 
-import Modal from '../../atoms/Modal';
 import { COMMUNITY_EVENT_FREQUENCIES } from '../../../constants/index';
 import { CalendarEvent } from '../../../helpers/events';
 import useSystemModalBlocker from '../../../hooks/useSystemModalBlocker';
@@ -25,6 +24,7 @@ import {
   generateGoogleCalendarUrl,
   generateOutlookCalendarUrl,
 } from '../../atoms/AddToCalendarButton';
+import Modal from '../../atoms/Modal';
 import CalendarOptions from '../CalendarOptions/CalendarOptions';
 import {
   Actions,

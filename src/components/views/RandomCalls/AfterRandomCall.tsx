@@ -25,7 +25,6 @@ import {
   getRandomCallLobbyEndpoint,
   USER_ENDPOINT,
 } from '../../../api/endpoints';
-import Modal from '../../atoms/Modal';
 import { reportIssue } from '../../../api/matches';
 import { exitLobby } from '../../../api/randomCalls';
 import { LANGUAGES } from '../../../constants/index';
@@ -38,6 +37,7 @@ import {
   getAppRoute,
   RANDOM_CALLS_ROUTE,
 } from '../../../router/routes';
+import Modal from '../../atoms/Modal';
 import { OnlineCircle } from '../../atoms/OnlineIndicator';
 import { Pill, Pills } from '../../atoms/Pills';
 import ModalCard from '../../blocks/Cards/ModalCard';

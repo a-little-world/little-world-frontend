@@ -113,10 +113,7 @@ function ProfileImage({
 
   return circle || !imageUrl ? (
     <CircleImage className={className} $size={size}>
-      <CircleImageContent
-        src={imageUrl || DEFAULT_PROFILE_IMAGE}
-        alt=""
-      />
+      <CircleImageContent src={imageUrl || DEFAULT_PROFILE_IMAGE} alt="" />
       {children}
     </CircleImage>
   ) : (

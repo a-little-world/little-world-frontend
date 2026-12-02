@@ -242,11 +242,7 @@ const AdventDoorPanel = () => {
           ))}
         </Doors>
         <Footer>
-          <InfoIcon
-            width="16"
-            height="16"
-            color={theme.color.text.tertiary}
-          />
+          <InfoIcon width="16" height="16" color={theme.color.text.tertiary} />
           <FooterText>{t('advent_doors.footer')}</FooterText>
         </Footer>
         <AdventDoorDialog

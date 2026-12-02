@@ -33,7 +33,6 @@ import {
   getRandomCallLobbyEndpoint,
   USER_ENDPOINT,
 } from '../../../api/endpoints';
-import Modal from '../../atoms/Modal';
 import { savePartnerGuestName } from '../../../api/partnerLanding';
 import { exitLobby } from '../../../api/randomCalls';
 import { LANGUAGES } from '../../../constants/index';
@@ -44,6 +43,7 @@ import {
   getAdventGuestLobbyRoute,
   getAppExternalSessionRoute,
 } from '../../../router/routes';
+import Modal from '../../atoms/Modal';
 import Header from '../../blocks/Header';
 import PageFooter from '../../blocks/PageFooter/PageFooter';
 import RandomCallsLobby from '../../blocks/RandomCalls/RandomCallsLobby';

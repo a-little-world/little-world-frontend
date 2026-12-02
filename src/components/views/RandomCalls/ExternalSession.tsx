@@ -14,7 +14,6 @@ import {
 } from 'react-router-dom';
 import useSWR from 'swr';
 
-import Modal from '../../atoms/Modal';
 import { getRandomCallLobbyEndpoint } from '../../../api/endpoints';
 import { exitLobby } from '../../../api/randomCalls';
 import useSystemModalBlocker from '../../../hooks/useSystemModalBlocker';
@@ -22,6 +21,7 @@ import {
   getAdventGuestLobbyRoute,
   getAppRandomCallAfterRoute,
 } from '../../../router/routes';
+import Modal from '../../atoms/Modal';
 import MainContentSelector from '../../blocks/MainContentSelector';
 import RandomCallsLobby from '../../blocks/RandomCalls/RandomCallsLobby';
 import { RandomCallLobbyDetails } from '../ExternalRandomCalls/guestSession';

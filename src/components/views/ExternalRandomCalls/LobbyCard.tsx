@@ -109,11 +109,7 @@ const LobbyCard = ({
         size={ButtonSizes.Medium}
         onClick={type === 'button' ? () => handleStart() : undefined}
       >
-        <PhoneIcon
-          width={18}
-          height={18}
-          color={theme.color.text.button}
-        />
+        <PhoneIcon width={18} height={18} color={theme.color.text.button} />
         {t('external_random_calls.start')}
       </StartButton>
     ) : null;
