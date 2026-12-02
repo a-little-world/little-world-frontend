@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import {
   ButtonAppearance,
@@ -43,6 +43,7 @@ import {
   Instruction,
   InstructionMark,
   InstructionText,
+  JoinLink,
   Lead,
   LiveRegion,
   LoadingCard,
@@ -63,7 +64,9 @@ import {
   DoorPayload,
   doorVisual,
   freeSeats,
+  isAlreadyRegisteredError,
   isFullError,
+  isJoinOpen,
   isUpcoming,
   longDate,
   toDoor,
@@ -86,20 +89,30 @@ const AdventDoorPanel = () => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { data: user, isLoading: userLoading } = useSWR(USER_ENDPOINT);
-  const isLearner = user?.profile?.user_type === USER_TYPES.learner;
+  // The doors API refuses anyone but an onboarded learner.
+  const isLearner =
+    user?.profile?.user_type === USER_TYPES.learner &&
+    Boolean(user?.isOnboarded);
   const { data, isLoading: doorsLoading } = useSWR<DoorPayload[]>(
     isLearner ? ADVENT_DOORS_KEY : null,
   );
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  // Ticks so a booked door turns into a join button, and a finished one drops out, without a reload.
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const doors = useMemo(
     () =>
       (data ?? [])
         .map(toDoor)
-        .filter(door => isUpcoming(door))
+        .filter(door => isUpcoming(door, now))
         .sort(compareDoors),
-    [data],
+    [data, now],
   );
 
   const replace = (id: string, next: DoorPayload) =>
@@ -138,6 +151,7 @@ const AdventDoorPanel = () => {
         return 'full' as const;
       }
       if (previous) await replace(door.id, previous);
+      if (isAlreadyRegisteredError(error)) return 'already_registered' as const;
       throw error;
     }
   };
@@ -195,7 +209,6 @@ const AdventDoorPanel = () => {
           </HeaderText>
           <Pill $tone="accent" $size="medium" $border="message">
             <CalendarIcon
-              label=""
               width="16"
               height="16"
               color={theme.color.text.title}
@@ -206,7 +219,6 @@ const AdventDoorPanel = () => {
         <Instruction>
           <InstructionMark>
             <CalendarAddIcon
-              label=""
               width="16"
               height="16"
               color={theme.color.text.title}
@@ -223,18 +235,14 @@ const AdventDoorPanel = () => {
               door={door}
               language={i18n.language}
               clockColor={clockColor(door.bookedByMe)}
+              joinOpen={isJoinOpen(door, now)}
               onOpen={step => setDialog({ id: door.id, step })}
               t={t}
             />
           ))}
         </Doors>
         <Footer>
-          <InfoIcon
-            label=""
-            width="16"
-            height="16"
-            color={theme.color.text.tertiary}
-          />
+          <InfoIcon width="16" height="16" color={theme.color.text.tertiary} />
           <FooterText>{t('advent_doors.footer')}</FooterText>
         </Footer>
         <AdventDoorDialog
@@ -256,11 +264,19 @@ type DoorProps = {
   door: AdventDoor;
   language: string;
   clockColor: string;
+  joinOpen: boolean;
   onOpen: (step: DialogStep) => void;
   t: (key: string, options?: Record<string, unknown>) => string;
 };
 
-const Door = ({ door, language, clockColor, onOpen, t }: DoorProps) => {
+const Door = ({
+  door,
+  language,
+  clockColor,
+  joinOpen,
+  onOpen,
+  t,
+}: DoorProps) => {
   const state = doorVisual(door);
   const free = freeSeats(door);
   const booked = state === 'booked';
@@ -300,7 +316,7 @@ const Door = ({ door, language, clockColor, onOpen, t }: DoorProps) => {
       <Company lang={language}>{door.company}</Company>
       <Weekday $muted={booked}>{weekday}</Weekday>
       <TimeRow $muted={booked}>
-        <ClockIcon label="" width="14" height="14" color={clockColor} />
+        <ClockIcon width="14" height="14" color={clockColor} />
         <TimeText>
           {t('advent_doors.time', {
             start: door.startTime,
@@ -313,7 +329,7 @@ const Door = ({ door, language, clockColor, onOpen, t }: DoorProps) => {
       {booked ? (
         <StatusRow>
           <Tag appearance={TagAppearance.success} size={TagSizes.small} bold>
-            <TickIcon label="" width="12" height="12" />
+            <TickIcon width="12" height="12" />
             {cta}
           </Tag>
         </StatusRow>
@@ -342,9 +358,20 @@ const Door = ({ door, language, clockColor, onOpen, t }: DoorProps) => {
         >
           {body}
         </DoorHit>
-        <CancelLink type="button" onClick={() => onOpen('cancel')}>
-          {t('advent_doors.cancel')}
-        </CancelLink>
+        {/* Beside the door's button, not inside it: a link inside a button is invalid. */}
+        {joinOpen ? (
+          <JoinLink
+            to={door.joinPath}
+            buttonAppearance={ButtonAppearance.Primary}
+            buttonSize={ButtonSizes.Small}
+          >
+            {t('advent_doors.join_now')}
+          </JoinLink>
+        ) : (
+          <CancelLink type="button" onClick={() => onOpen('cancel')}>
+            {t('advent_doors.cancel')}
+          </CancelLink>
+        )}
       </DoorFrame>
     );
   }

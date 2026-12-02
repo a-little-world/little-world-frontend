@@ -16,7 +16,7 @@ import {
 export type { CalendarOptionSize };
 
 type CalendarIcon = ComponentType<{
-  label: string;
+  label?: string;
   width: number;
   height?: number;
   color: string;
@@ -49,11 +49,13 @@ const CalendarOptions = ({
     <CalendarList>
       {options.map(({ key, title, subtitle, Icon, onClick }) => (
         <CalendarOption key={key} type="button" $size={size} onClick={onClick}>
-          <Icon label="" width={iconSize} color={theme.color.text.primary} />
+          <Icon width={iconSize} color={theme.color.text.primary} />
           <CalendarOptionCopy>
             <CalendarOptionTitle>{title}</CalendarOptionTitle>
             {size === 'regular' && subtitle ? (
-              <CalendarOptionSubtitle>{subtitle}</CalendarOptionSubtitle>
+              <CalendarOptionSubtitle disableParser>
+                {subtitle}
+              </CalendarOptionSubtitle>
             ) : null}
           </CalendarOptionCopy>
           <CalendarChevron>

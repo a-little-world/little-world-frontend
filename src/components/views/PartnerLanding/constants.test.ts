@@ -21,6 +21,7 @@ describe('eventFromLanding', () => {
       lobby_name: 'capgemini',
     });
     assert.equal(event.doorNumber, 3);
+    assert.equal(event.companyName, 'Capgemini');
     assert.equal(event.campaignLabel, PARTNER_CAMPAIGN_LABEL);
     assert.equal(event.timeZone, PARTNER_EVENT_TIME_ZONE);
     assert.equal(event.startsAt.toISOString(), '2026-12-03T11:00:00.000Z');

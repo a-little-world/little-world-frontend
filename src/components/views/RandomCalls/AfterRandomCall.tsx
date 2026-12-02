@@ -12,13 +12,12 @@ import {
   ExclamationIcon,
   LivingRoomImage,
   MatchSearchingImage,
-  Modal,
   PhoneIcon,
   ProfileIcon,
   Text,
 } from '@a-little-world/little-world-design-system';
 import { I18nextProvider, useTranslation } from 'react-i18next';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useTheme } from 'styled-components';
 import useSWR from 'swr';
 
@@ -34,9 +33,11 @@ import { formatTime, toTimeZone } from '../../../helpers/date';
 import {
   getAdventGuestLobbyRoute,
   getAdventGuestStayRoute,
+  getAppExternalSessionRoute,
   getAppRoute,
   RANDOM_CALLS_ROUTE,
 } from '../../../router/routes';
+import Modal from '../../atoms/Modal';
 import { OnlineCircle } from '../../atoms/OnlineIndicator';
 import { Pill, Pills } from '../../atoms/Pills';
 import ModalCard from '../../blocks/Cards/ModalCard';
@@ -44,13 +45,7 @@ import Header from '../../blocks/Header';
 import { REPORT_TYPE_USER } from '../../blocks/ReportForm/constants';
 import ReportForm, { ReportFormData } from '../../blocks/ReportForm/ReportForm';
 import {
-  isDesignPreview,
   lobbyIsActive,
-  PREVIEW_FIRST_NAME,
-  previewCallCount,
-  previewCalls,
-  previewLobby,
-  previewWindowClosed,
   RandomCallLobbyDetails,
   readGuestCallSummary,
   readGuestFirstName,
@@ -89,37 +84,33 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
   const theme = useTheme();
   const navigate = useNavigate();
   const { lobbyId = '' } = useParams<{ lobbyId: string }>();
-  const [searchParams] = useSearchParams();
-  const preview = isDesignPreview(lobbyId);
-  const previewSearch = searchParams.toString();
-  const summary = useMemo(() => {
-    if (preview)
-      return previewCalls(previewCallCount(previewSearch))[0] ?? null;
-    return readGuestCallSummary(lobbyId);
-  }, [lobbyId, preview, previewSearch]);
+  const summary = useMemo(() => readGuestCallSummary(lobbyId), [lobbyId]);
   const disconnectedFromUser = useConnectedCallStore(
     state => state.disconnectedFromUser,
   );
-  const { data: user, isLoading: userLoading } = useSWR<SignedInGuest>(
-    preview ? null : USER_ENDPOINT,
-  );
+  const {
+    data: user,
+    isLoading: userLoading,
+    error: userError,
+  } = useSWR<SignedInGuest>(USER_ENDPOINT);
   const { data: fetchedLobby } = useSWR<RandomCallLobbyDetails>(
-    !preview && lobbyId ? getRandomCallLobbyEndpoint(lobbyId) : null,
+    lobbyId ? getRandomCallLobbyEndpoint(lobbyId) : null,
   );
-  const lobby = preview
-    ? previewLobby(previewWindowClosed(previewSearch))
-    : fetchedLobby;
+  const lobby = fetchedLobby;
   const [now, setNow] = useState(() => new Date());
   const [reportState, setReportState] = useState<ReportState>('closed');
   const sawOpenWindow = useRef(false);
 
   let firstName = user?.profile?.first_name?.trim() || '';
-  if (preview) firstName = PREVIEW_FIRST_NAME;
-  else firstName = firstName || readGuestFirstName(lobbyId);
+  firstName = firstName || readGuestFirstName(lobbyId);
   const advent = flow === 'advent';
   // A real account, not a guest and not a temporary one. Unknown while loading.
-  const hasAccount = !preview && !!user && user.isTemporary !== true;
-  const accountKnown = preview || !userLoading;
+  const hasAccount = !!user && user.isTemporary !== true;
+  // Only 401/403 is an answer: a replaced or lapsed session. A 500 or a network blip is not
+  // "signed out", so keep waiting and let SWR retry - otherwise a guest whose session is fine
+  // can be sent away from the account offer, and a signed-in user can be bounced to login.
+  const accountFailed = userError?.status === 401 || userError?.status === 403;
+  const accountKnown = !userLoading && (!userError || accountFailed);
   const logoTo = hasAccount ? getAppRoute() : undefined;
   const partnerName = summary?.partnerName?.trim() ?? '';
   const minutes = summary?.durationMinutes ?? 0;
@@ -157,12 +148,19 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
   // who already has one goes back to the app instead.
   let endPath = getAppRoute(RANDOM_CALLS_ROUTE);
   if (advent) {
-    endPath = hasAccount ? getAppRoute() : getAdventGuestStayRoute(lobbyId);
+    if (hasAccount) {
+      endPath = getAppRoute();
+    } else if (accountFailed) {
+      // The guest's session is gone (e.g. the access link was opened on their phone). Their
+      // page can request a new link; `/login` cannot, because a guest has no password.
+      endPath = getAdventGuestLobbyRoute(lobbyId);
+    } else {
+      endPath = getAdventGuestStayRoute(lobbyId);
+    }
   }
 
   useEffect(() => {
     if (
-      preview ||
       !windowKnown ||
       windowOpen ||
       !lobbyId ||
@@ -183,20 +181,24 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
     endPath,
     lobbyId,
     navigate,
-    preview,
     windowKnown,
     windowOpen,
   ]);
 
   const returnToLobby = () => {
-    const path = advent
-      ? getAdventGuestLobbyRoute(lobbyId)
-      : getAppRoute(RANDOM_CALLS_ROUTE);
+    // Guests reopen the partner page. An in-app external session reopens that
+    // session. A normal random call reopens the shared lobby.
+    let path = getAppRoute(RANDOM_CALLS_ROUTE);
+    if (advent) {
+      path = getAdventGuestLobbyRoute(lobbyId);
+    } else if (lobby?.is_external_session) {
+      path = getAppExternalSessionRoute(lobbyId);
+    }
     navigate(path, { state: { openLobby: true } });
   };
 
   const endSession = () => {
-    if (!preview) exitLobby(lobbyId).catch(() => undefined);
+    exitLobby(lobbyId).catch(() => undefined);
     navigate(endPath);
   };
 
@@ -221,6 +223,11 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
       <Modal
         open={reportState !== 'closed'}
         onClose={() => setReportState('closed')}
+        label={t(
+          reportState === 'form'
+            ? 'random_calls.report_card_title'
+            : 'random_calls.report_confirmed_title',
+        )}
       >
         {reportState === 'form' ? (
           <ModalCard size={CardSizes.Large}>
@@ -254,7 +261,10 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
         endSlot={
           // Wait for the account so a signed-in user never flashes as a guest.
           accountKnown ? (
-            <SessionUserChip firstName={firstName} isGuest={!hasAccount} />
+            <SessionUserChip
+              firstName={firstName}
+              isGuest={!hasAccount && !accountFailed}
+            />
           ) : null
         }
       />
@@ -263,7 +273,6 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
         <Pills>
           <Pill>
             <ProfileIcon
-              label=""
               width={16}
               height={16}
               color={theme.color.text.secondary}
@@ -276,7 +285,6 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
           </Pill>
           <Pill>
             <ClockIcon
-              label=""
               width={16}
               height={16}
               color={theme.color.text.secondary}
@@ -300,7 +308,7 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
             <OptionCard $recommended>
               <CardIntro>
                 <IllustrationSlot>
-                  <MatchSearchingImage label="" width={120} height={120} />
+                  <MatchSearchingImage width={120} height={120} />
                 </IllustrationSlot>
                 <CardCopy>
                   <CardTitle>
@@ -317,7 +325,6 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
                 onClick={returnToLobby}
               >
                 <PhoneIcon
-                  label=""
                   width={18}
                   height={18}
                   color={theme.color.text.button}
@@ -329,7 +336,7 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
           <OptionCard>
             <CardIntro>
               <IllustrationSlot>
-                <LivingRoomImage label="" width={120} height={120} />
+                <LivingRoomImage width={120} height={120} />
               </IllustrationSlot>
               <CardCopy>
                 <CardTitle>
@@ -351,7 +358,6 @@ export const AfterCallScreen = ({ flow = 'app' }: AfterCallProps) => {
         </Cards>
         <ReportRow>
           <ExclamationIcon
-            label=""
             width={16}
             height={16}
             color={theme.color.text.tertiary}

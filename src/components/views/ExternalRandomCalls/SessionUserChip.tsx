@@ -1,13 +1,19 @@
 import { ReactNode } from 'react';
 
-import { ProfileIcon } from '@a-little-world/little-world-design-system';
+import {
+  Popover,
+  PopoverSizes,
+  ProfileIcon,
+} from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from 'styled-components';
 
 import {
+  ChipDetails,
   PartnerPill,
   UserAvatar,
   UserChip,
+  UserChipButton,
   UserName,
 } from './ExternalRandomCallsPortal.styles';
 
@@ -19,10 +25,17 @@ type Props = {
   firstName: string;
   /** No full account: the chip says so. A signed-in user just sees their name. */
   isGuest: boolean;
+  /** When set, the chip opens these details in a popover on click. */
+  details?: ReactNode;
 };
 
 /** Header end slot for the random-call pages: partner pill plus who is here. */
-const SessionUserChip = ({ partnerName, firstName, isGuest }: Props) => {
+const SessionUserChip = ({
+  partnerName,
+  firstName,
+  isGuest,
+  details,
+}: Props) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const name = firstName.trim();
@@ -31,12 +44,7 @@ const SessionUserChip = ({ partnerName, firstName, isGuest }: Props) => {
   let avatar: ReactNode = initialOf(name) || (isGuest ? 'G' : null);
   if (!avatar) {
     avatar = (
-      <ProfileIcon
-        label=""
-        width={14}
-        height={14}
-        color={theme.color.text.button}
-      />
+      <ProfileIcon width={14} height={14} color={theme.color.text.button} />
     );
   }
   let label = name;
@@ -46,6 +54,13 @@ const SessionUserChip = ({ partnerName, firstName, isGuest }: Props) => {
       : t('external_random_calls.guest_anonymous');
   }
 
+  const chipContent = (
+    <>
+      <UserAvatar aria-hidden="true">{avatar}</UserAvatar>
+      {label ? <UserName>{label}</UserName> : null}
+    </>
+  );
+
   return (
     <>
       {partnerName ? (
@@ -53,10 +68,26 @@ const SessionUserChip = ({ partnerName, firstName, isGuest }: Props) => {
           {t('external_random_calls.partner_pill', { partner: partnerName })}
         </PartnerPill>
       ) : null}
-      <UserChip $avatarOnly={!label}>
-        <UserAvatar aria-hidden="true">{avatar}</UserAvatar>
-        {label ? <UserName>{label}</UserName> : null}
-      </UserChip>
+      {details ? (
+        <Popover
+          width={PopoverSizes.Large}
+          side="bottom"
+          trigger={
+            <UserChipButton
+              $avatarOnly={!label}
+              aria-label={
+                label ? undefined : t('external_random_calls.chip_details')
+              }
+            >
+              {chipContent}
+            </UserChipButton>
+          }
+        >
+          <ChipDetails>{details}</ChipDetails>
+        </Popover>
+      ) : (
+        <UserChip $avatarOnly={!label}>{chipContent}</UserChip>
+      )}
     </>
   );
 };

@@ -4,7 +4,6 @@ import {
   ButtonSizes,
   Loading,
   LoadingSizes,
-  Modal,
   Text,
   TextTypes,
 } from '@a-little-world/little-world-design-system';
@@ -24,6 +23,7 @@ import {
   getAppAbsoluteRoute,
   RANDOM_CALLS_ROUTE,
 } from '../../../router/routes';
+import Modal from '../../atoms/Modal';
 import { OnlineCircle } from '../../atoms/OnlineIndicator';
 import PanelImage from '../../atoms/PanelImage';
 import { Schedule } from '../../atoms/Schedule';
@@ -43,7 +43,7 @@ import {
   RandomCallsInstructions,
 } from './RandomCalls.styles';
 
-const instructions = [
+export const randomCallInstructions = [
   {
     heading: 'random_calls.step_1.heading',
     description: 'random_calls.step_1.description',
@@ -141,6 +141,7 @@ const RandomCalls = ({ lobbyData }: { lobbyData?: RandomCallLobby }) => {
         open={lobbyOpen}
         onClose={onCloseLobby}
         closeOnBackdropClick={false}
+        label={t('random_calls.lobby_title')}
       >
         {lobbyData?.uuid && (
           <RandomCallsLobby
@@ -157,7 +158,7 @@ const RandomCalls = ({ lobbyData }: { lobbyData?: RandomCallLobby }) => {
             breakpoint={theme.breakpoints.xlarge}
             src={randomCallsImage}
             label={t('random_calls.image_label')}
-            alt="random calls"
+            alt=""
           />
           <InfoPanelText>
             <Text bold tag="h2" type={TextTypes.Heading4}>
@@ -233,14 +234,14 @@ const RandomCalls = ({ lobbyData }: { lobbyData?: RandomCallLobby }) => {
       </InnerContainer>
       <RandomCallsInstructions
         title={t('random_calls.instructions_title')}
-        items={instructions}
+        items={randomCallInstructions}
       />
       <RandomCallsAccordion
         ContentWrapper={RandomCallsAccordionContentWrapper}
         defaultValue={t('random_calls.instructions_title')}
         items={[
           {
-            content: <Instructions items={instructions} />,
+            content: <Instructions items={randomCallInstructions} />,
             header: t('random_calls.instructions_title'),
           },
           { content: <CallHistory />, header: t('call_history.title') },

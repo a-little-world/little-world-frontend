@@ -7,7 +7,7 @@ import {
   Unsubscribe,
 } from '@firebase/messaging';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import useSWR from 'swr';
 
 import { IS_AUTHENTICATED_ENDPOINT, USER_ENDPOINT } from './api/endpoints';
@@ -18,7 +18,12 @@ import {
   showNotificationToast,
 } from './hooks/useNotificationHandler';
 import useToast from './hooks/useToast';
-import { getAppRoute, SETTINGS_ROUTE } from './router/routes';
+import {
+  ADVENT_LANDING_ROUTE,
+  getAppRoute,
+  isActiveRoute,
+  SETTINGS_ROUTE,
+} from './router/routes';
 
 const SHOW_NOTIFICATION_PERMISSION_TOAST_KEY =
   'notification-permission-show-toast';
@@ -37,7 +42,13 @@ function FireBase() {
 
   const toast = useToast();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { t } = useTranslation();
+  // External partners, guests included, never use in-app notification settings.
+  // A guest who continues into the call is still `isTemporary` and stays off this toast.
+  const suppressNotificationToast =
+    isActiveRoute(pathname, `/${ADVENT_LANDING_ROUTE}`) ||
+    Boolean(userData?.isTemporary);
 
   // handle desktop notification navigation in-app to prevent reloads
   useEffect(() => {
@@ -113,6 +124,7 @@ function FireBase() {
   // permission yet
   useEffect(() => {
     if (
+      suppressNotificationToast ||
       !deviceSupported ||
       notificationsEnabled === undefined || // profile not loaded yet
       (devicePermissionSet && notificationsEnabled) ||
@@ -168,6 +180,7 @@ function FireBase() {
       },
     });
   }, [
+    suppressNotificationToast,
     deviceSupported,
     notificationsEnabled,
     devicePermissionSet,

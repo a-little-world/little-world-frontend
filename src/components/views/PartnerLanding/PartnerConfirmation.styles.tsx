@@ -1,5 +1,4 @@
 import {
-  Button,
   Card,
   Text,
   TextTypes,
@@ -18,6 +17,13 @@ export const ConfirmPage = styled.div`
   width: 100%;
   background: ${({ theme }) => theme.color.surface.primary};
   color: ${({ theme }) => theme.color.text.primary};
+  padding: 0 ${({ theme }) => theme.spacing.small};
+
+  ${({ theme }) => css`
+    @media (min-width: ${theme.breakpoints.large}) {
+      padding: 0 ${theme.spacing.massive};
+    }
+  `}
 `;
 
 export const ConfirmIntro = styled.section`
@@ -27,10 +33,8 @@ export const ConfirmIntro = styled.section`
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: ${({ theme }) =>
-    `calc(${theme.spacing.xsmall} + ${theme.spacing.xxxxsmall})`};
-  padding-top: ${({ theme }) =>
-    `calc(${theme.spacing.xlarge} + ${theme.spacing.xxxsmall})`};
+  gap: ${({ theme }) => theme.spacing.xsmall};
+  padding-top: ${({ theme }) => theme.spacing.medium};
   padding-bottom: ${({ theme }) => theme.spacing.xlarge};
   ${pageSidePadding}
 `;
@@ -42,46 +46,30 @@ export const ConfirmTitle = styled(Text).attrs({
 })`
   color: ${({ theme }) => theme.color.text.button};
   max-width: 56rem;
-  line-height: 1.1;
   text-wrap: balance;
   text-shadow: 0 1px 8px rgb(0 0 0 / 50%);
-  margin: 0;
-
-  ${({ theme }) => css`
-    @media (max-width: ${theme.breakpoints.medium}) {
-      font-size: 1.875rem;
-    }
-  `}
 `;
 
 export const ConfirmLead = styled(Text).attrs({
   type: TextTypes.Body4,
-  tag: 'p' as const,
 })`
   color: ${({ theme }) => theme.color.text.button};
   max-width: 50rem;
   text-shadow: 0 1px 8px rgb(0 0 0 / 50%);
-  margin: 0;
-
-  ${({ theme }) => css`
-    @media (max-width: ${theme.breakpoints.medium}) {
-      font-size: 1rem;
-    }
-  `}
 `;
 
 export const ConfirmCards = styled.div`
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
   gap: ${({ theme }) => theme.spacing.large};
   padding-top: ${({ theme }) => theme.spacing.large};
   padding-bottom: ${({ theme }) => theme.spacing.small};
-  ${pageSidePadding}
 
   ${({ theme }) => css`
-    @media (min-width: ${theme.breakpoints.medium}) {
+    @media (min-width: ${theme.breakpoints.large}) {
       flex-direction: row;
+      align-items: stretch;
       justify-content: center;
     }
   `}
@@ -119,16 +107,13 @@ export const ConfirmCardTitle = styled(Text).attrs({
   bold: true,
 })`
   color: ${({ theme }) => theme.color.text.bold};
-  margin: 0;
 `;
 
 export const ConfirmCardText = styled(Text).attrs({
   type: TextTypes.Body5,
-  tag: 'p' as const,
 })`
   color: ${({ theme }) => theme.color.text.tertiary};
   line-height: 1.5;
-  margin: 0;
 `;
 
 export const LinkRow = styled.div`
@@ -148,7 +133,6 @@ export const LinkField = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.xxsmall};
-  flex: 1;
   min-width: 0;
   height: ${({ theme }) =>
     `calc(${theme.spacing.xlarge} + ${theme.spacing.xsmall})`};
@@ -162,7 +146,6 @@ export const LinkField = styled.div`
 
   svg {
     flex-shrink: 0;
-    opacity: 0.6;
   }
 `;
 
@@ -176,40 +159,28 @@ export const LinkValue = styled(Text).attrs({
   color: ${({ theme }) => theme.color.text.primary};
 `;
 
-export const CopyButton = styled(Button)<{ $copied?: boolean }>`
-  display: inline-flex;
+/** Copy (circle) then open (primary) beside the link; the open button fills the row on mobile. */
+export const LinkActions = styled.div`
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: ${({ theme }) => theme.spacing.xxsmall};
   flex-shrink: 0;
-  height: ${({ theme }) =>
-    `calc(${theme.spacing.xlarge} + ${theme.spacing.xsmall})`};
-  padding: 0
-    ${({ theme }) =>
-      `calc(${theme.spacing.medium} - ${theme.spacing.xxxxsmall})`};
+  gap: ${({ theme }) => theme.spacing.xxsmall};
 
-  ${({ $copied, theme }) =>
-    $copied &&
-    css`
-      background: ${theme.color.surface.success};
-      color: ${theme.color.text.success};
-      filter: none;
-
-      &:hover {
-        filter: none;
-      }
-    `}
+  > a {
+    flex: 1;
+  }
 
   ${({ theme }) => css`
-    @media (max-width: ${theme.breakpoints.medium}) {
-      width: 100%;
+    @media (min-width: ${theme.breakpoints.medium}) {
+      > a {
+        flex: unset;
+      }
     }
   `}
 `;
 
 export const InfoBarWrap = styled.div`
   padding-bottom: ${({ theme }) => theme.spacing.xlarge};
-  ${pageSidePadding}
 `;
 
 export const InfoBar = styled.div`

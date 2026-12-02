@@ -25,14 +25,17 @@ import {
   PreJoinValues,
 } from '@livekit/components-react';
 import { useTranslation } from 'react-i18next';
+import { type NiceAvatarProps } from 'react-nice-avatar';
 import { useNavigate } from 'react-router-dom';
 import styled, { css, useTheme } from 'styled-components';
-import useSWR from 'swr';
+import useSWR, { mutate } from 'swr';
 
 import {
+  IS_AUTHENTICATED_ENDPOINT,
   UPCOMING_LOBBIES_ENDPOINT,
   USER_ENDPOINT,
 } from '../../../api/endpoints';
+import { navigateToLogin } from '../../../api/helpers';
 import {
   acceptMatch,
   authenticateRoom,
@@ -42,6 +45,7 @@ import {
   rejectMatch,
 } from '../../../api/randomCalls';
 import { COMMUNITY_EVENT_FREQUENCIES, USER_TYPES } from '../../../constants';
+import { environment } from '../../../environment';
 import {
   getDeviceOptions,
   useCallTracksStore,
@@ -52,12 +56,14 @@ import {
   getAppAbsoluteRoute,
   getAppRandomCallAfterRoute,
   getRandomCallRoute,
+  LOGIN_ROUTE,
   RANDOM_CALLS_ROUTE,
 } from '../../../router/routes';
 import ProfileImage from '../../atoms/ProfileImage';
 import { Schedule } from '../../atoms/Schedule';
 import { CallSetupCard } from '../Calls/CallSetup';
 import { TextField } from '../Profile/styles';
+import LiveSupportLink from './LiveSupportLink';
 
 type LobbyState = 'idle' | 'partner_found' | 'timeout' | 'rejected';
 type RejectionReason =
@@ -69,9 +75,11 @@ type RejectionReason =
 interface PartnerInfoInterface {
   id: string;
   name: string;
-  image: string;
+  image: string | NiceAvatarProps | null;
   image_type: string;
   description: string;
+  /** Guest accounts (`User.is_temporary`) have no profile text. */
+  is_temporary?: boolean;
   interests: string[];
 }
 
@@ -169,6 +177,8 @@ const RandomCallSetup = ({
   onJoinComplete,
   hasJoinedLobby,
   activeUsersCount = 0,
+  liveSupportUrl,
+  limitedPartners = false,
   onDeviceChoicesChange,
   onPermissionErrorsChange,
   error,
@@ -177,6 +187,9 @@ const RandomCallSetup = ({
   onJoinComplete: () => void;
   hasJoinedLobby: boolean;
   activeUsersCount?: number;
+  liveSupportUrl?: string | null;
+  /** Learner session: the wait is because the partners are already in a call. */
+  limitedPartners?: boolean;
   onDeviceChoicesChange: (choices: LocalUserChoices | null) => void;
   onPermissionErrorsChange: (errors: {
     audio: boolean;
@@ -292,6 +305,15 @@ const RandomCallSetup = ({
     ? activeUsersCount > 1
     : activeUsersCount > 0;
 
+  let descriptionKey = 'random_calls.lobby_description_waiting';
+  if (limitedPartners && hasJoinedLobby) {
+    // `activeUsersCount` counts other learners too, so it cannot tell whether a partner is free.
+    // In a learner session, waiting once in the lobby means the few partners are in calls.
+    descriptionKey = 'random_calls.lobby_description_waiting_partners';
+  } else if (othersOnline) {
+    descriptionKey = 'random_calls.lobby_description';
+  }
+
   let cancelButtonLabel = t('random_calls.lobby_cancel_search');
   if (!permissionsGranted) {
     cancelButtonLabel = t('random_calls.lobby_enable_mic_or_video_to_join');
@@ -308,13 +330,8 @@ const RandomCallSetup = ({
       <LobbyLoading size={LoadingSizes.Small} inline />
       <CardHeader>{t('random_calls.lobby_title')}</CardHeader>
       <CardContent>
-        <Text center>
-          {t(
-            othersOnline
-              ? 'random_calls.lobby_description'
-              : 'random_calls.lobby_description_waiting',
-          )}
-        </Text>
+        <Text center>{t(descriptionKey)}</Text>
+        <LiveSupportLink url={liveSupportUrl} center />
         <PreJoin
           camLabel={t('pcs_camera_label')}
           micLabel={t('pcs_mic_label')}
@@ -373,6 +390,7 @@ const PartnerProposal = ({
   isAccepting = false,
   error,
   timeoutSeconds,
+  liveSupportUrl,
 }: {
   matchData: MatchData;
   onAccept: () => void;
@@ -380,6 +398,7 @@ const PartnerProposal = ({
   isAccepting?: boolean;
   error?: string | null;
   timeoutSeconds: number;
+  liveSupportUrl?: string | null;
 }) => {
   const { t } = useTranslation();
   const [timeLeft, setTimeLeft] = useState(timeoutSeconds);
@@ -425,7 +444,7 @@ const PartnerProposal = ({
       <CardContent marginBottom={theme.spacing.medium}>
         <Timer>
           <Text type={TextTypes.Body3} bold>
-            <ClockIcon label="Clock icon" width={16} height={16} /> {timeLeft}s
+            <ClockIcon width={16} height={16} /> {timeLeft}s
           </Text>
         </Timer>
         <PartnerInfo>
@@ -439,7 +458,9 @@ const PartnerProposal = ({
             <Text type={TextTypes.Body4} bold>
               {partner.name}
             </Text>
-            <TextField>{partner.description}</TextField>
+            {!partner.is_temporary && partner.description?.trim() ? (
+              <TextField>{partner.description}</TextField>
+            ) : null}
             {partner.interests.length > 0 && (
               <Tags content={partner.interests} />
             )}
@@ -448,6 +469,7 @@ const PartnerProposal = ({
         <Text type={TextTypes.Body5} center>
           {t('random_calls.accept_prompt')}
         </Text>
+        <LiveSupportLink url={liveSupportUrl} center />
         {error && (
           <StatusMessage type={StatusTypes.Error} visible>
             {error}
@@ -561,7 +583,6 @@ const RejectedView = ({
     <ProposalCard>
       <RejectedCardHeader align="center" asContainer>
         <ExclamationIcon
-          label="Exclamation mark"
           width={32}
           height={32}
           color={theme.color.text.error}
@@ -591,13 +612,25 @@ const RandomCallsLobby = ({
   lobbyUuid,
   onCancel,
   activeUsersCount = 0,
+  liveSupportUrl,
+  limitedPartners = false,
   exitPath,
+  sessionExpiredPath,
 }: {
   lobbyUuid: string;
   onCancel: () => void;
   activeUsersCount?: number;
+  /** Confirmed partners only. The in-app lobby leaves this empty. */
+  liveSupportUrl?: string | null;
+  /** Learner session: few partners, so a wait means they are already in a call. */
+  limitedPartners?: boolean;
   // Where a finished call sends the person. Omitted for the usual app lobby.
   exitPath?: string;
+  /**
+   * Where a replaced session goes. A partner page has no login form: a guest has no password,
+   * so sending them to `/login` is a dead end. The app lobby leaves this empty and goes to login.
+   */
+  sessionExpiredPath?: string;
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -640,7 +673,41 @@ const RandomCallsLobby = ({
     getLobbyStatus,
     {
       refreshInterval: 2000,
+      // SWR pauses its refresh loop while the document is hidden. A learner who is still on the
+      // page but switched tabs must keep seeing the lobby (and a proposal offered while they
+      // were away), so poll in the background too.
+      refreshWhenHidden: true,
       onError: err => {
+        // Only a 401/403 is an answer. A 500, a network blip or a paused request is not: SWR
+        // retries and the lobby is still there.
+        if (err?.status === 401 || err?.status === 403) {
+          // This tab's magic-link session was replaced by a newer one (another tab or device).
+          // Polling it forever leaves the person in a lobby the server no longer serves them.
+          setLobbyState('timeout');
+          leaveLobbySilently();
+          mutate(USER_ENDPOINT, null, false);
+          mutate(IS_AUTHENTICATED_ENDPOINT, false, false);
+          if (environment.isNative) {
+            navigateToLogin(true);
+            return;
+          }
+          if (sessionExpiredPath) {
+            // A guest on the partner page: no password, so login is a dead end. Back to the
+            // session's page, where the access link can be requested again.
+            navigate(sessionExpiredPath, { replace: true });
+            return;
+          }
+          // Drop the cached signed-in answers first: the login route is `authRequired={false}`
+          // and would otherwise bounce straight back to the app because it still sees a user.
+          const next = `${window.location.pathname}${window.location.search}`;
+          navigate(
+            `/${LOGIN_ROUTE}?sessionExpired=true&next=${encodeURIComponent(next)}`,
+            {
+              replace: true,
+            },
+          );
+          return;
+        }
         // If lobby is not active or user not in lobby, show expired view
         if (err?.status === 400) {
           setLobbyState('timeout');
@@ -918,6 +985,8 @@ const RandomCallsLobby = ({
             onJoinComplete={handleJoinComplete}
             hasJoinedLobby={hasJoinedLobby}
             activeUsersCount={activeUsersCount}
+            liveSupportUrl={liveSupportUrl}
+            limitedPartners={limitedPartners}
             onDeviceChoicesChange={setDeviceChoices}
             onPermissionErrorsChange={handlePermissionErrorsChange}
             error={error}
@@ -932,6 +1001,7 @@ const RandomCallsLobby = ({
           isAccepting={isAccepting}
           error={error}
           timeoutSeconds={statusData?.match_proposal_timeout ?? 10}
+          liveSupportUrl={liveSupportUrl}
         />
       );
     case 'timeout':
@@ -951,6 +1021,8 @@ const RandomCallsLobby = ({
           onJoinComplete={handleJoinComplete}
           hasJoinedLobby={hasJoinedLobby}
           activeUsersCount={activeUsersCount}
+          liveSupportUrl={liveSupportUrl}
+          limitedPartners={limitedPartners}
           onDeviceChoicesChange={setDeviceChoices}
           onPermissionErrorsChange={handlePermissionErrorsChange}
           error={error}
