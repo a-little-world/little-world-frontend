@@ -178,6 +178,7 @@ const RandomCallSetup = ({
   hasJoinedLobby,
   activeUsersCount = 0,
   liveSupportUrl,
+  limitedPartners = false,
   onDeviceChoicesChange,
   onPermissionErrorsChange,
   error,
@@ -187,6 +188,8 @@ const RandomCallSetup = ({
   hasJoinedLobby: boolean;
   activeUsersCount?: number;
   liveSupportUrl?: string | null;
+  /** Learner session: the wait is because the partners are already in a call. */
+  limitedPartners?: boolean;
   onDeviceChoicesChange: (choices: LocalUserChoices | null) => void;
   onPermissionErrorsChange: (errors: {
     audio: boolean;
@@ -302,6 +305,15 @@ const RandomCallSetup = ({
     ? activeUsersCount > 1
     : activeUsersCount > 0;
 
+  let descriptionKey = 'random_calls.lobby_description_waiting';
+  if (limitedPartners && hasJoinedLobby) {
+    // `activeUsersCount` counts other learners too, so it cannot tell whether a partner is free.
+    // In a learner session, waiting once in the lobby means the few partners are in calls.
+    descriptionKey = 'random_calls.lobby_description_waiting_partners';
+  } else if (othersOnline) {
+    descriptionKey = 'random_calls.lobby_description';
+  }
+
   let cancelButtonLabel = t('random_calls.lobby_cancel_search');
   if (!permissionsGranted) {
     cancelButtonLabel = t('random_calls.lobby_enable_mic_or_video_to_join');
@@ -318,13 +330,7 @@ const RandomCallSetup = ({
       <LobbyLoading size={LoadingSizes.Small} inline />
       <CardHeader>{t('random_calls.lobby_title')}</CardHeader>
       <CardContent>
-        <Text center>
-          {t(
-            othersOnline
-              ? 'random_calls.lobby_description'
-              : 'random_calls.lobby_description_waiting',
-          )}
-        </Text>
+        <Text center>{t(descriptionKey)}</Text>
         <LiveSupportLink url={liveSupportUrl} center />
         <PreJoin
           camLabel={t('pcs_camera_label')}
@@ -608,6 +614,7 @@ const RandomCallsLobby = ({
   onCancel,
   activeUsersCount = 0,
   liveSupportUrl,
+  limitedPartners = false,
   exitPath,
   sessionExpiredPath,
 }: {
@@ -616,6 +623,8 @@ const RandomCallsLobby = ({
   activeUsersCount?: number;
   /** Confirmed partners only. The in-app lobby leaves this empty. */
   liveSupportUrl?: string | null;
+  /** Learner session: few partners, so a wait means they are already in a call. */
+  limitedPartners?: boolean;
   // Where a finished call sends the person. Omitted for the usual app lobby.
   exitPath?: string;
   /**
@@ -978,6 +987,7 @@ const RandomCallsLobby = ({
             hasJoinedLobby={hasJoinedLobby}
             activeUsersCount={activeUsersCount}
             liveSupportUrl={liveSupportUrl}
+            limitedPartners={limitedPartners}
             onDeviceChoicesChange={setDeviceChoices}
             onPermissionErrorsChange={handlePermissionErrorsChange}
             error={error}
@@ -1013,6 +1023,7 @@ const RandomCallsLobby = ({
           hasJoinedLobby={hasJoinedLobby}
           activeUsersCount={activeUsersCount}
           liveSupportUrl={liveSupportUrl}
+          limitedPartners={limitedPartners}
           onDeviceChoicesChange={setDeviceChoices}
           onPermissionErrorsChange={handlePermissionErrorsChange}
           error={error}

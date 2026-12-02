@@ -76,11 +76,11 @@ export const verifyPartnerEmail = (token: string) =>
     body: { token },
   });
 
-export const openPartnerAccess = (token: string) =>
+export const openPartnerAccess = (token: string, purpose?: string) =>
   apiFetch<PartnerAccessResult>(PARTNER_ACCESS_ENDPOINT, {
     method: 'POST',
     useTagsOnly: true,
-    body: { token },
+    body: purpose ? { token, purpose } : { token },
   });
 
 /** Stores the first name a guest types before their first call, so their partner sees it. */

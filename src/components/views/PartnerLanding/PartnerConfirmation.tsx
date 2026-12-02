@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 
 import {
   BellIcon,
+  Button,
+  ButtonAppearance,
   ButtonSizes,
+  ButtonVariations,
   CalendarAddIcon,
   ClockIcon,
   ConfettiImage,
@@ -12,6 +15,7 @@ import {
   MailIcon,
   TextTypes,
   TickIcon,
+  Tooltip,
   WebIcon,
 } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
@@ -57,12 +61,12 @@ import {
   ConfirmLead,
   ConfirmPage,
   ConfirmTitle,
-  CopyButton,
   InfoBar,
   InfoBarCopy,
   InfoBarSupport,
   InfoBarText,
   InfoBarWrap,
+  LinkActions,
   LinkField,
   LinkRow,
   LinkValue,
@@ -231,29 +235,52 @@ const PartnerConfirmation = ({
               />
               <LinkValue>{displayLink(accessUrl)}</LinkValue>
             </LinkField>
-            <CopyButton
-              type="button"
-              $copied={copied}
-              size={ButtonSizes.Medium}
-              onClick={handleCopy}
-            >
-              {copied ? (
-                <TickIcon
-                  label={t('partner_landing.confirm.copied')}
-                  width={18}
-                  color={theme.color.text.success}
-                />
-              ) : (
-                <CopyIcon
-                  label={t('partner_landing.confirm.copy')}
-                  width={18}
-                  color={theme.color.text.button}
-                />
-              )}
-              {copied
-                ? t('partner_landing.confirm.copied')
-                : t('partner_landing.confirm.copy')}
-            </CopyButton>
+            <LinkActions>
+              <Tooltip
+                text={
+                  copied
+                    ? t('partner_landing.confirm.copied')
+                    : t('partner_landing.confirm.copy')
+                }
+                trigger={
+                  <div>
+                    <Button
+                      type="button"
+                      variation={ButtonVariations.Circle}
+                      appearance={ButtonAppearance.Secondary}
+                      borderColor={theme.color.text.link}
+                      color={theme.color.text.link}
+                      size={ButtonSizes.Medium}
+                      onClick={handleCopy}
+                    >
+                      {copied ? (
+                        <TickIcon
+                          label={t('partner_landing.confirm.copied')}
+                          width={16}
+                          height={16}
+                          color={theme.color.text.success}
+                        />
+                      ) : (
+                        <CopyIcon
+                          label={t('partner_landing.confirm.copy')}
+                          width={16}
+                          height={16}
+                        />
+                      )}
+                    </Button>
+                  </div>
+                }
+              />
+              <Link
+                href={accessUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                buttonAppearance={ButtonAppearance.Primary}
+                buttonSize={ButtonSizes.Medium}
+              >
+                {t('partner_landing.confirm.open_link')}
+              </Link>
+            </LinkActions>
           </LinkRow>
           <ConfirmCardText>
             {t('partner_landing.confirm.link_help')}
