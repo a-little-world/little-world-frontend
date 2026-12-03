@@ -1,6 +1,8 @@
 import { Button, Text } from '@a-little-world/little-world-design-system';
 import styled, { css } from 'styled-components';
 
+import { MAX_CONTENT_WIDTH } from '../../../constants/styling';
+
 const MAX_SESSION_ROW_WIDTH_WITH_FREQUENCY = '424px';
 const MAX_SESSION_ROW_WIDTH_WITHOUT_FREQUENCY = '400px';
 
@@ -9,7 +11,7 @@ export const Events = styled.div`
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing.small};
   flex: 1 1 0;
-  max-width: min(1200px, 100%);
+  max-width: min(${MAX_CONTENT_WIDTH}, 100%);
   padding: ${({ theme }) => theme.spacing.small};
 
   ${({ theme }) => css`
@@ -113,7 +115,7 @@ const sessionColumns = ({
 }: SessionColumns) => {
   // Small screens: date and time share the first column. The tag sits with the buttons.
   if ($stacked) return 'minmax(0, 1fr) auto';
-  const date = $wideDate ? 'minmax(6.25rem, max-content)' : '104px';
+  const date = $wideDate ? 'minmax(6.25rem, max-content)' : '88px';
   return $withFrequency ? `${date} max-content auto` : `${date} auto auto`;
 };
 
