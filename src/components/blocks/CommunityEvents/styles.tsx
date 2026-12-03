@@ -41,6 +41,8 @@ export const Main = styled.div`
   display: flex;
   flex-direction: column;
   flex: 1 1 100%;
+  /* Lets the session list shrink beside the image and scroll, instead of widening the card. */
+  min-width: 0;
   ${({ theme }) => `
     gap: ${theme.spacing.small};
   `}
@@ -74,6 +76,12 @@ export const SessionFlex = styled.div`
   justify-self: flex-end;
 `;
 
+export const SessionActions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.xsmall};
+`;
+
 export const Buttons = styled.div`
   display: flex;
   margin-top: auto;
@@ -103,10 +111,10 @@ const sessionColumns = ({
   $withFrequency,
   $stacked,
 }: SessionColumns) => {
-  // Small screens with tags: date, time and tag share the first column.
+  // Small screens: date and time share the first column. The tag sits with the buttons.
   if ($stacked) return 'minmax(0, 1fr) auto';
   const date = $wideDate ? 'minmax(6.25rem, max-content)' : '104px';
-  return $withFrequency ? `${date} max-content auto auto` : `${date} auto auto`;
+  return $withFrequency ? `${date} max-content auto` : `${date} auto auto`;
 };
 
 // The list owns the columns and every row uses them through subgrid, so times, tags and
@@ -117,6 +125,9 @@ export const Sessions = styled.div<SessionColumns>`
   column-gap: ${({ theme }) => theme.spacing.xxsmall};
   row-gap: ${({ theme }) => theme.spacing.xsmall};
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
 
   ${({ theme, $withFrequency }) => css`
     @media (min-width: ${theme.breakpoints.large}) {
@@ -136,15 +147,21 @@ export const Session = styled.div`
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: flex-end;
+  padding-bottom: ${({ theme }) => theme.spacing.xxsmall};
+
+  &:not(:last-of-type) {
+    border-bottom: 1px solid ${({ theme }) => theme.color.border.subtle};
+  }
 
   ${({ theme }) => css`
     @media (min-width: ${theme.breakpoints.medium}) {
       align-items: center;
+      padding-bottom: ${theme.spacing.xsmall};
     }
   `}
 `;
 
-/** Date, time and tag: grid columns normally, one stacked column on small screens. */
+/** Date, time and, from the large breakpoint, the tag. One stacked column for date and time on small screens. */
 export const SessionDateTime = styled.div<{ $stacked?: boolean }>`
   ${({ $stacked }) =>
     $stacked

@@ -54,6 +54,7 @@ import {
   EventTitle,
   Main,
   Session,
+  SessionActions,
   SessionDateTime,
   SessionFlex,
   Sessions,
@@ -287,9 +288,9 @@ const EventCtas = ({
     // Scheduled sessions (Random Calls) all carry a frequency; grouped community events don't.
     const withFrequency = sessions.some(session => Boolean(session.frequency));
     // The frequency tag takes room from the date and time, so they drop a size whenever
-    // tags are shown, and on small screens also stack in one column with the tag.
+    // tags are shown. Below large the tag sits above the buttons; on small screens the
+    // date and time also stack in one column.
     const stackDateTime = withFrequency && isSmallScreen;
-    const sessionTextType = withFrequency ? TextTypes.Body5 : TextTypes.Body4;
 
     return (
       <Sessions
@@ -300,64 +301,57 @@ const EventCtas = ({
         {visibleSessions.map(session => (
           <Session key={session.id || session.link}>
             <SessionDateTime $stacked={stackDateTime}>
-              <Text type={sessionTextType} bold tag="span">
+              <Text type={TextTypes.Body5} bold tag="span">
                 {formatDate(session.startDate, sessionDateFormat, language)}
               </Text>
               <Text
-                type={sessionTextType}
+                type={TextTypes.Body5}
                 bold
                 color={theme.color.text.heading}
               >
                 {formatEventTime(session.startDate, session.endDate)}
               </Text>
-              {withFrequency && (
-                <FrequencyTag
-                  frequency={session.frequency}
-                  margin={
-                    stackDateTime
-                      ? `${theme.spacing.xxsmall} 0 0`
-                      : `0 ${theme.spacing.small}`
-                  }
-                />
-              )}
             </SessionDateTime>
             <SessionFlex>
-              <Button
-                onClick={() => onJoin(session.link)}
-                variation={ButtonVariations.Circle}
-                size={ButtonSizes.Small}
-              >
-                <PhoneIcon
-                  label={t('a11y.join_call')}
-                  color={theme.color.surface.primary}
-                  width={14}
-                  height={14}
+              {withFrequency && <FrequencyTag frequency={session.frequency} />}
+              <SessionActions>
+                <Button
+                  onClick={() => onJoin(session.link)}
+                  variation={ButtonVariations.Circle}
+                  size={ButtonSizes.Small}
+                >
+                  <PhoneIcon
+                    label={t('a11y.join_call')}
+                    color={theme.color.surface.primary}
+                    width={14}
+                    height={14}
+                  />
+                </Button>
+                <Tooltip
+                  text={t('add_to_calendar')}
+                  trigger={
+                    <div>
+                      <AddToCalendarButton
+                        calendarEvent={{
+                          title,
+                          description,
+                          frequency: calendarFrequency(
+                            session.frequency,
+                            session.recurrence,
+                            frequency,
+                          ),
+                          recurrence: session.recurrence,
+                          startDate: session.startDate,
+                          endDate: session.endDate,
+                          durationInMinutes: 60,
+                          link: eventCalendarLink,
+                        }}
+                        size={ButtonSizes.Small}
+                      />
+                    </div>
+                  }
                 />
-              </Button>
-              <Tooltip
-                text={t('add_to_calendar')}
-                trigger={
-                  <div>
-                    <AddToCalendarButton
-                      calendarEvent={{
-                        title,
-                        description,
-                        frequency: calendarFrequency(
-                          session.frequency,
-                          session.recurrence,
-                          frequency,
-                        ),
-                        recurrence: session.recurrence,
-                        startDate: session.startDate,
-                        endDate: session.endDate,
-                        durationInMinutes: 60,
-                        link: eventCalendarLink,
-                      }}
-                      size={ButtonSizes.Small}
-                    />
-                  </div>
-                }
-              />
+              </SessionActions>
             </SessionFlex>
           </Session>
         ))}
