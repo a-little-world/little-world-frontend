@@ -209,7 +209,7 @@ const RandomCalls = ({ lobbyData }: { lobbyData?: RandomCallLobby }) => {
                       frequency: COMMUNITY_EVENT_FREQUENCIES.once,
                       durationInMinutes: 60,
                       link: getAppAbsoluteRoute(RANDOM_CALLS_ROUTE),
-                      size: ButtonSizes.Small,
+                      size: ButtonSizes.Medium,
                     }}
                   />
                 )}

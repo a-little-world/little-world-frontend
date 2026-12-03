@@ -7,6 +7,7 @@ import {
 } from '@a-little-world/little-world-design-system';
 import styled, { css, DefaultTheme } from 'styled-components';
 
+import { MAX_CONTENT_WIDTH } from '../../../constants/styling';
 import { DoorVisual } from './doors';
 
 /** Same width as the secondary button and the inputs. */
@@ -242,7 +243,7 @@ export const JoinLink = styled(Link)`
 export const Content = styled.div`
   ${({ theme }) => css`
     width: 100%;
-    max-width: 1200px;
+    max-width: ${MAX_CONTENT_WIDTH};
     padding: ${theme.spacing.xxsmall};
 
     @media (min-width: ${theme.breakpoints.medium}) {

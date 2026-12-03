@@ -54,7 +54,7 @@ export const formatDate = (
   locale: string,
 ) =>
   format(date, formatStr, {
-    locale: locale === LANGUAGES.en ? enGB : de,
+    locale: locale?.startsWith(LANGUAGES.en) ? enGB : de,
   });
 
 export const formatMessageDate = (

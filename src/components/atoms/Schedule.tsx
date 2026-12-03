@@ -10,7 +10,7 @@ import {
   Tooltip,
 } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
-import styled, { css, useTheme } from 'styled-components';
+import styled, { css } from 'styled-components';
 
 import { formatDate, formatEventTime } from '../../helpers/date';
 import {
@@ -18,7 +18,6 @@ import {
   type ScheduleSession,
 } from '../../helpers/schedule';
 import { calendarRecurrenceFor } from '../../helpers/seriesCalendar';
-import useIsBelowBreakpoint from '../../hooks/useIsBelowBreakpoint';
 import AddToCalendarButton from './AddToCalendarButton';
 import FrequencyTag from './FrequencyTag';
 
@@ -65,12 +64,11 @@ const Description = styled(Text)`
 
 // The list owns the columns and every row uses them through subgrid, so dates, times and
 // tags line up across rows instead of each row sizing its own.
-const SessionList = styled.div<{ $maxHeight?: number; $stacked?: boolean }>`
+const SessionList = styled.div<{ $maxHeight?: number }>`
   display: grid;
-  grid-template-columns: ${({ $stacked }) =>
-    $stacked
-      ? 'minmax(0, 1fr) max-content max-content'
-      : 'max-content max-content minmax(max-content, 1fr) max-content'};
+  grid-template-columns:
+    max-content max-content minmax(max-content, 1fr)
+    max-content;
   column-gap: ${({ theme }) => theme.spacing.small};
   row-gap: ${({ theme }) => theme.spacing.xxsmall};
 
@@ -84,10 +82,11 @@ const SessionList = styled.div<{ $maxHeight?: number; $stacked?: boolean }>`
 `;
 
 const SessionRow = styled.div`
-  display: grid;
+  display: flex;
   grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.spacing.small};
   padding: ${({ theme }) => theme.spacing.xsmall};
   background: ${({ theme }) => theme.color.surface.secondary};
   border-radius: ${({ theme }) => theme.radius.small};
@@ -96,6 +95,7 @@ const SessionRow = styled.div`
   ${({ theme }) => css`
     @media (min-width: ${theme.breakpoints.medium}) {
       align-items: center;
+      padding: ${theme.spacing.xsmall} ${theme.spacing.small};
     }
   `}
 `;
@@ -110,9 +110,7 @@ const RowFrequencyTag = styled(FrequencyTag)`
 `;
 
 /** The add-to-calendar button is always the last column. */
-const CalendarCell = styled.div`
-  grid-column: -2;
-`;
+const CalendarCell = styled.div``;
 
 const SessionDate = styled(Text)`
   color: ${({ theme }) => theme.color.text.primary};
@@ -129,11 +127,31 @@ const SessionTime = styled(Text)`
   color: ${({ theme }) => theme.color.text.secondary};
 `;
 
-// Small screens with frequency tags: date above time, so the row fits.
-const DateTimeStack = styled.div`
+const DateTimeColumn = styled.div`
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: ${({ theme }) => theme.spacing.xxxsmall};
+
+  ${({ theme }) => css`
+    @media (min-width: ${theme.breakpoints.small}) {
+      flex-direction: row;
+      gap: ${theme.spacing.small};
+    }
+  `}
+`;
+
+const FrequencyColumn = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.xxsmall};
+  min-width: 0;
+
+  ${({ theme }) => css`
+    @media (min-width: ${theme.breakpoints.medium}) {
+      gap: ${theme.spacing.small};
+    }
+  `}
 `;
 
 const IconWrap = styled.span`
@@ -157,12 +175,6 @@ export function Schedule({
     () => rows.map(row => calendarRecurrenceFor(row, sessions)),
     [rows, sessions],
   );
-  const theme = useTheme();
-  const isSmallScreen = useIsBelowBreakpoint(theme.breakpoints.small);
-  const stackDateTime =
-    isSmallScreen && rows.some(row => Boolean(row.frequency));
-  const textType = stackDateTime ? TextTypes.Body5 : undefined;
-
   return (
     <Wrapper>
       <Title bold type={TextTypes.Heading6}>
@@ -171,7 +183,7 @@ export function Schedule({
       {description && (
         <Description type={TextTypes.Body5}>{description}</Description>
       )}
-      <SessionList $maxHeight={listMaxHeight} $stacked={stackDateTime}>
+      <SessionList $maxHeight={listMaxHeight}>
         {rows.length === 0 ? (
           <EmptyText>{t('random_calls.schedule_empty')}</EmptyText>
         ) : (
@@ -186,9 +198,7 @@ export function Schedule({
                 <IconWrap>
                   <CalendarIcon width={16} height={16} aria-hidden />
                 </IconWrap>
-                <SessionDate tag="span" type={textType}>
-                  {dateLabel}
-                </SessionDate>
+                <SessionDate tag="span">{dateLabel}</SessionDate>
               </IconLabel>
             );
             const time = (
@@ -196,52 +206,46 @@ export function Schedule({
                 <IconWrap>
                   <ClockIcon width={16} height={16} aria-hidden />
                 </IconWrap>
-                <SessionTime tag="span" type={textType}>
-                  {timeLabel}
-                </SessionTime>
+                <SessionTime tag="span">{timeLabel}</SessionTime>
               </IconLabel>
+            );
+            const calendarButton = addToCalendar && (
+              <CalendarCell>
+                <Tooltip
+                  text={t('add_to_calendar')}
+                  trigger={
+                    <div>
+                      <AddToCalendarButton
+                        size={addToCalendar.size ?? ButtonSizes.Small}
+                        calendarEvent={{
+                          title: addToCalendar.title,
+                          description: addToCalendar.description,
+                          frequency: calendar.recurrence
+                            ? calendar.frequency
+                            : addToCalendar.frequency,
+                          recurrence: calendar.recurrence,
+                          startDate: start,
+                          endDate: end,
+                          durationInMinutes:
+                            addToCalendar.durationInMinutes ?? 60,
+                          link: addToCalendar.link,
+                        }}
+                      />
+                    </div>
+                  }
+                />
+              </CalendarCell>
             );
             return (
               <SessionRow key={session.start_time ?? index}>
-                {stackDateTime ? (
-                  <DateTimeStack>
-                    {date}
-                    {time}
-                  </DateTimeStack>
-                ) : (
-                  <>
-                    {date}
-                    {time}
-                  </>
-                )}
-                <RowFrequencyTag frequency={session.frequency} />
-                {addToCalendar && (
-                  <CalendarCell>
-                    <Tooltip
-                      text={t('add_to_calendar')}
-                      trigger={
-                        <div>
-                          <AddToCalendarButton
-                            size={addToCalendar.size ?? ButtonSizes.Small}
-                            calendarEvent={{
-                              title: addToCalendar.title,
-                              description: addToCalendar.description,
-                              frequency: calendar.recurrence
-                                ? calendar.frequency
-                                : addToCalendar.frequency,
-                              recurrence: calendar.recurrence,
-                              startDate: start,
-                              endDate: end,
-                              durationInMinutes:
-                                addToCalendar.durationInMinutes ?? 60,
-                              link: addToCalendar.link,
-                            }}
-                          />
-                        </div>
-                      }
-                    />
-                  </CalendarCell>
-                )}
+                <DateTimeColumn>
+                  {date}
+                  {time}
+                </DateTimeColumn>
+                <FrequencyColumn>
+                  <RowFrequencyTag frequency={session.frequency} />
+                  {calendarButton}
+                </FrequencyColumn>
               </SessionRow>
             );
           })
