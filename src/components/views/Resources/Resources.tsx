@@ -4,6 +4,7 @@ import { last } from 'lodash';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import styled from 'styled-components';
 
+import { MAX_CONTENT_WIDTH } from '../../../constants/styling';
 import {
   getAppRoute,
   getAppSubpageRoute,
@@ -21,7 +22,7 @@ const Content = styled.div`
   ${({ theme }) =>
     `
     width: 100%;
-    max-width: 1200px;
+    max-width: ${MAX_CONTENT_WIDTH};
     padding: ${theme.spacing.xxsmall};
     @media (min-width: ${theme.breakpoints.medium}) {
      padding: 0;

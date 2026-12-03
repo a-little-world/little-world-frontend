@@ -6,6 +6,8 @@ import {
 } from '@a-little-world/little-world-design-system';
 import styled, { css } from 'styled-components';
 
+import { MAX_CONTENT_WIDTH } from '../../../constants/styling';
+
 export const PageContent = styled.section`
   display: flex;
   flex-direction: column;
@@ -13,7 +15,7 @@ export const PageContent = styled.section`
   align-items: center;
   padding: ${({ theme }) => theme.spacing.small};
   width: 100%;
-  max-width: 1200px;
+  max-width: ${MAX_CONTENT_WIDTH};
 
   ${({ theme }) => css`
     @media (min-width: ${theme.breakpoints.medium}) {

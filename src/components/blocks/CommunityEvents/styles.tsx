@@ -1,6 +1,8 @@
 import { Button, Text } from '@a-little-world/little-world-design-system';
 import styled, { css } from 'styled-components';
 
+import { MAX_CONTENT_WIDTH } from '../../../constants/styling';
+
 const MAX_SESSION_ROW_WIDTH_WITH_FREQUENCY = '424px';
 const MAX_SESSION_ROW_WIDTH_WITHOUT_FREQUENCY = '400px';
 
@@ -9,7 +11,7 @@ export const Events = styled.div`
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing.small};
   flex: 1 1 0;
-  max-width: min(1200px, 100%);
+  max-width: min(${MAX_CONTENT_WIDTH}, 100%);
   padding: ${({ theme }) => theme.spacing.small};
 
   ${({ theme }) => css`
@@ -41,6 +43,8 @@ export const Main = styled.div`
   display: flex;
   flex-direction: column;
   flex: 1 1 100%;
+  /* Lets the session list shrink beside the image and scroll, instead of widening the card. */
+  min-width: 0;
   ${({ theme }) => `
     gap: ${theme.spacing.small};
   `}
@@ -74,6 +78,12 @@ export const SessionFlex = styled.div`
   justify-self: flex-end;
 `;
 
+export const SessionActions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.xsmall};
+`;
+
 export const Buttons = styled.div`
   display: flex;
   margin-top: auto;
@@ -103,10 +113,10 @@ const sessionColumns = ({
   $withFrequency,
   $stacked,
 }: SessionColumns) => {
-  // Small screens with tags: date and time share the first column.
-  if ($stacked) return 'minmax(0, 1fr) auto auto';
-  const date = $wideDate ? 'minmax(6.25rem, max-content)' : '104px';
-  return $withFrequency ? `${date} max-content auto auto` : `${date} auto auto`;
+  // Small screens: date and time share the first column. The tag sits with the buttons.
+  if ($stacked) return 'minmax(0, 1fr) auto';
+  const date = $wideDate ? 'minmax(6.25rem, max-content)' : '88px';
+  return $withFrequency ? `${date} max-content auto` : `${date} auto auto`;
 };
 
 // The list owns the columns and every row uses them through subgrid, so times, tags and
@@ -117,6 +127,9 @@ export const Sessions = styled.div<SessionColumns>`
   column-gap: ${({ theme }) => theme.spacing.xxsmall};
   row-gap: ${({ theme }) => theme.spacing.xsmall};
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
 
   ${({ theme, $withFrequency }) => css`
     @media (min-width: ${theme.breakpoints.large}) {
@@ -136,21 +149,28 @@ export const Session = styled.div`
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: flex-end;
+  padding-bottom: ${({ theme }) => theme.spacing.xxsmall};
+
+  &:not(:last-of-type) {
+    border-bottom: 1px solid ${({ theme }) => theme.color.border.subtle};
+  }
 
   ${({ theme }) => css`
     @media (min-width: ${theme.breakpoints.medium}) {
       align-items: center;
+      padding-bottom: ${theme.spacing.xsmall};
     }
   `}
 `;
 
-/** Date and time: two grid columns normally, one stacked column on small screens. */
+/** Date, time and, from the large breakpoint, the tag. One stacked column for date and time on small screens. */
 export const SessionDateTime = styled.div<{ $stacked?: boolean }>`
   ${({ $stacked }) =>
     $stacked
       ? css`
           display: flex;
           flex-direction: column;
+          align-items: flex-start;
         `
       : css`
           display: contents;

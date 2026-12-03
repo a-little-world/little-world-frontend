@@ -5,6 +5,7 @@ import {
 } from '@a-little-world/little-world-design-system';
 import styled, { css } from 'styled-components';
 
+import { MAX_CONTENT_WIDTH } from '../../../constants/styling';
 import CallHistory from '../../blocks/CallHistory/CallHistory';
 import Instructions from '../../blocks/Instructions/Instructions';
 
@@ -18,7 +19,7 @@ export const Container = styled.div`
   ${({ theme }) => css`
     @media (min-width: ${theme.breakpoints.large}) {
       padding: 0;
-      max-width: 1200px;
+      max-width: ${MAX_CONTENT_WIDTH};
       flex-direction: row;
     }
   `}
