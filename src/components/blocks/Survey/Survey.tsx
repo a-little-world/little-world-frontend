@@ -1,4 +1,4 @@
-import React, { RefObject, useEffect, useRef } from 'react';
+import React, { RefObject, useEffect, useRef, useState } from 'react';
 
 import {
   Button,
@@ -23,12 +23,14 @@ import { useTranslation } from 'react-i18next';
 import styled, { useTheme } from 'styled-components';
 
 import {
+  afterSubmitScreen,
   PendingSurvey,
   SurveyAnswers,
   SurveyAnswerValue,
   SurveyQuestion,
 } from '../../../api/surveys';
 import ScrollFade from '../../atoms/ScrollFade';
+import SurveyAfterSubmit from './SurveyAfterSubmit';
 
 const SurveyCard = styled(Card)`
   min-height: 0;
@@ -251,7 +253,14 @@ interface SurveyProps {
   survey: PendingSurvey;
   /** Lets the parent submit what the user picked even if they close the modal. */
   onAnswersChange?: (answers: SurveyAnswers) => void;
-  onSubmit: (answers: SurveyAnswers) => unknown;
+  /**
+   * Resolves to false when the answer was not saved. Any other result, including a resolved
+   * promise with no value, means the answer was saved and the after-submit screen can replace
+   * the form in this same card.
+   */
+  onSubmit: (
+    answers: SurveyAnswers,
+  ) => Promise<boolean | void> | boolean | void;
   submitError?: string | null;
 }
 
@@ -265,6 +274,10 @@ const Survey: React.FC<SurveyProps> = ({
   const { t } = useTranslation();
   const { questions } = survey;
   const scrollBodyRef = useRef<HTMLDivElement>(null);
+  const [followUp, setFollowUp] = useState<{
+    title: string;
+    text: string;
+  } | null>(null);
   const {
     control,
     handleSubmit,
@@ -279,7 +292,16 @@ const Survey: React.FC<SurveyProps> = ({
     return () => subscription.unsubscribe();
   }, [watch, onAnswersChange]);
 
-  const onValid = (data: SurveyAnswers) => onSubmit(answeredEntries(data));
+  const onValid = async (data: SurveyAnswers) => {
+    const submitted = await onSubmit(answeredEntries(data));
+    if (submitted === false) return;
+    const screen = afterSubmitScreen(survey);
+    if (screen) setFollowUp(screen);
+  };
+
+  if (followUp) {
+    return <SurveyAfterSubmit title={followUp.title} text={followUp.text} />;
+  }
 
   const onInvalid = () => {
     requestAnimationFrame(() => {

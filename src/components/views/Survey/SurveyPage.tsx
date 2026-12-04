@@ -20,6 +20,7 @@ import useSWR, { mutate as mutateGlobal } from 'swr';
 
 import { PENDING_SURVEY_ENDPOINT } from '../../../api/endpoints';
 import {
+  afterSubmitScreen,
   fetchSurveyBySlug,
   getSurveyBySlugEndpoint,
   getSurveyStatusEndpoint,
@@ -47,8 +48,9 @@ const SurveyPage: FC = () => {
   );
 
   const handleSubmit = async (answers: SurveyAnswers) => {
-    if (!data?.survey) return;
+    if (!data?.survey) return false;
     setSubmitError(null);
+    const followUp = afterSubmitScreen(data.survey);
     const surveyId = data.survey.id;
     try {
       await submitSurvey({ surveyId, answers });
@@ -68,12 +70,18 @@ const SurveyPage: FC = () => {
         { submitted: true },
         { revalidate: true },
       );
-      await mutate(
-        { state: 'already_submitted', survey: null },
-        { revalidate: true },
-      );
+      // A follow-up replaces the form in the same card. Swapping to the submitted state
+      // here would unmount that card before it can show.
+      if (!followUp) {
+        await mutate(
+          { state: 'already_submitted', survey: null },
+          { revalidate: true },
+        );
+      }
+      return true;
     } catch (err: any) {
       setSubmitError(err?.message ?? t('survey.state.error.body'));
+      return false;
     }
   };
 
