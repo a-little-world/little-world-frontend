@@ -48,7 +48,7 @@ const SurveyPage: FC = () => {
   );
 
   const handleSubmit = async (answers: SurveyAnswers) => {
-    if (!data?.survey) return;
+    if (!data?.survey) return false;
     setSubmitError(null);
     const followUp = afterSubmitScreen(data.survey);
     const surveyId = data.survey.id;

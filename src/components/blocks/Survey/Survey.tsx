@@ -258,7 +258,9 @@ interface SurveyProps {
    * promise with no value, means the answer was saved and the after-submit screen can replace
    * the form in this same card.
    */
-  onSubmit: (answers: SurveyAnswers) => Promise<boolean | void> | boolean | void;
+  onSubmit: (
+    answers: SurveyAnswers,
+  ) => Promise<boolean | void> | boolean | void;
   submitError?: string | null;
 }
 
