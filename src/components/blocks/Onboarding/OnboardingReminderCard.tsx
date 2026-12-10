@@ -63,8 +63,10 @@ const PhoneField = styled.div`
 
 function OnboardingReminderCard({
   appointmentStart,
+  onSaved,
 }: {
   appointmentStart: string;
+  onSaved?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const { data: settings } = useSWR<NotificationSettings>(
@@ -119,6 +121,7 @@ function OnboardingReminderCard({
       mutateGlobal(NOTIFICATION_SETTINGS_ENDPOINT, updated, {
         revalidate: false,
       });
+      onSaved?.();
     } catch {
       setError(t('notification_settings.save_failed'));
     } finally {

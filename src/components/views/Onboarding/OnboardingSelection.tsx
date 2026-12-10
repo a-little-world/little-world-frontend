@@ -18,7 +18,9 @@ import LoadingScreen from '../../atoms/LoadingScreen';
 import Modal from '../../atoms/Modal';
 import PartnerActionCard from '../../blocks/Cards/PartnerActionCard';
 import AppointmentOption from '../../blocks/Onboarding/AppointmentOption';
-import OnboardingReminderModal from '../../blocks/Onboarding/OnboardingReminderModal';
+import OnboardingReminderModal, {
+  isOnboardingReminderDue,
+} from '../../blocks/Onboarding/OnboardingReminderModal';
 import WalkthroughOption from '../../blocks/Onboarding/WalkthroughOption';
 import type { ReportType } from '../../blocks/ReportForm/constants';
 
@@ -136,6 +138,7 @@ function OnboardingSelection() {
   const { t } = useTranslation();
   const [partnerActionData, setPartnerActionData] =
     useState<PartnerActionData | null>(null);
+  const [reminderRequested, setReminderRequested] = useState(false);
   const { data: user, isLoading } = useSWR(USER_ENDPOINT, {
     revalidateOnFocus: true,
     refreshInterval: 2000, // 2 seconds
@@ -200,10 +203,18 @@ function OnboardingSelection() {
             bookAppointmentLink={user?.calComAppointmentLink}
             joinCallLink={user?.preMatchingCallJoinLink}
             onboardingAppointment={preMatchingAppointment}
+            onUpdateReminder={
+              isOnboardingReminderDue(user)
+                ? () => setReminderRequested(true)
+                : undefined
+            }
           />
         </OptionsRow>
       </Main>
-      <OnboardingReminderModal />
+      <OnboardingReminderModal
+        requested={reminderRequested}
+        onClose={() => setReminderRequested(false)}
+      />
       <Modal
         open={Boolean(partnerActionData)}
         onClose={() => setPartnerActionData(null)}

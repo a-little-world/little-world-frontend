@@ -1445,6 +1445,7 @@
   "onboarding_reminder.phone_invalid": "Gib eine gültige deutsche Handynummer ein.",
   "onboarding_reminder.phone_label": "Deutsche Handynummer",
   "onboarding_reminder.save": "Speichern",
+  "onboarding_reminder.update": "Erinnerung ändern",
   "notification_settings.group.email_lists_description": "Neuigkeiten von uns. Jederzeit abbestellbar.",
   "nbt_account": "Konto",
   "nbt_notifications": "Benachrichtigungen"

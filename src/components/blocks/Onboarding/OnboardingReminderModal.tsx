@@ -9,7 +9,25 @@ import {
 import Modal from '../../atoms/Modal';
 import OnboardingReminderCard from './OnboardingReminderCard';
 
-function OnboardingReminderModal() {
+export const isOnboardingReminderDue = (user?: {
+  isOnboarded?: boolean;
+  preMatchingAppointment?: { start_time?: string };
+}) => {
+  const appointmentStart = user?.preMatchingAppointment?.start_time;
+  return (
+    Boolean(appointmentStart) &&
+    !user?.isOnboarded &&
+    new Date(appointmentStart as string) > new Date()
+  );
+};
+
+function OnboardingReminderModal({
+  requested = false,
+  onClose = () => {},
+}: {
+  requested?: boolean;
+  onClose?: () => void;
+}) {
   const { t } = useTranslation();
   const { data: user } = useSWR(USER_ENDPOINT);
   const { data: settings } = useSWR<NotificationSettings>(
@@ -17,16 +35,21 @@ function OnboardingReminderModal() {
   );
   const appointmentStart: string | undefined =
     user?.preMatchingAppointment?.start_time;
-  const open =
-    Boolean(appointmentStart) &&
-    !user?.isOnboarded &&
-    new Date(appointmentStart as string) > new Date() &&
-    settings?.onboarding_reminder_set === false;
+  const firstTime = settings?.onboarding_reminder_set === false;
+  const open = isOnboardingReminderDue(user) && (requested || firstTime);
 
   return (
-    <Modal open={open} locked label={t('onboarding_reminder.title')}>
+    <Modal
+      open={open}
+      locked={firstTime}
+      onClose={onClose}
+      label={t('onboarding_reminder.title')}
+    >
       {open && (
-        <OnboardingReminderCard appointmentStart={appointmentStart as string} />
+        <OnboardingReminderCard
+          appointmentStart={appointmentStart as string}
+          onSaved={onClose}
+        />
       )}
     </Modal>
   );

@@ -1453,6 +1453,7 @@
   "onboarding_reminder.phone_invalid": "Enter a valid German mobile number.",
   "onboarding_reminder.phone_label": "German mobile number",
   "onboarding_reminder.save": "Save",
+  "onboarding_reminder.update": "Update reminder",
   "notification_settings.group.email_lists_description": "News from us. Leave any time.",
   "nbt_account": "Account",
   "nbt_notifications": "Notifications"
