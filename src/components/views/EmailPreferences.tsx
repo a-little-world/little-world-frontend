@@ -29,7 +29,7 @@ import {
 } from '../../api/notificationSettings';
 import { getAppLinkProps } from '../../helpers/links';
 import { withChannelEnabled } from '../../helpers/notificationSettings';
-import { LOGIN_ROUTE } from '../../router/routes';
+import { getAppRoute, NOTIFICATION_SETTINGS_ROUTE } from '../../router/routes';
 import ChannelSwitch from '../blocks/NotificationSettings/ChannelSwitch';
 import {
   CategoryDetails,
@@ -57,7 +57,7 @@ const Bottom = styled.div`
   margin-top: ${({ theme }) => theme.spacing.medium};
 `;
 
-const LoginHint = styled.div`
+const SettingsHint = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.xxsmall};
@@ -158,13 +158,15 @@ const EmailPreferences = () => {
             >
               {t('email_preferences.unsubscribe_all')}
             </Button>
-            <LoginHint>
+            <SettingsHint>
               <BellIcon label="" width="18" height="18" />
-              <Text>{t('email_preferences.login_hint')}</Text>
-              <Link {...getAppLinkProps(`/${LOGIN_ROUTE}`)}>
-                {t('email_preferences.login')}
+              <Text>{t('email_preferences.settings_hint')}</Text>
+              <Link
+                {...getAppLinkProps(getAppRoute(NOTIFICATION_SETTINGS_ROUTE))}
+              >
+                {t('email_preferences.settings_link')}
               </Link>
-            </LoginHint>
+            </SettingsHint>
           </Bottom>
         </>
       )}
