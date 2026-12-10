@@ -190,14 +190,6 @@ const ChannelLabel = styled.div`
   color: ${({ theme }) => theme.color.text.primary};
 `;
 
-const Footer = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.xxsmall};
-  margin-top: ${({ theme }) => theme.spacing.small};
-  color: ${({ theme }) => theme.color.text.success};
-`;
-
 export function GroupTitle({ heading }: { heading: string }) {
   const { t } = useTranslation();
 
