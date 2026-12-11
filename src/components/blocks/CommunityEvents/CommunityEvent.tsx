@@ -19,6 +19,7 @@ import useSWR from 'swr';
 import {
   getCommunityEventsEndpoint,
   UPCOMING_LOBBIES_ENDPOINT,
+  USER_ENDPOINT,
 } from '../../../api/endpoints';
 import { toBackendUrl } from '../../../api/helpers';
 import { COMMUNITY_EVENT_FREQUENCIES } from '../../../constants/index';
@@ -530,8 +531,12 @@ function CommunityEvents() {
   const { t } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1);
   const { data: events } = useSWR(getCommunityEventsEndpoint(currentPage));
+  const { data: user } = useSWR(USER_ENDPOINT);
+  // The card opens the Random Calls page, which only users with access can use (Home sends
+  // everyone else back), so only they get it. The weekly events email follows the same rule.
+  const hasRandomCallsAccess = user?.hasRandomCallsAccess ?? false;
   const { data: upcomingLobbies } = useSWR<UpcomingLobbyItem[]>(
-    UPCOMING_LOBBIES_ENDPOINT,
+    hasRandomCallsAccess ? UPCOMING_LOBBIES_ENDPOINT : null,
   );
   const groupedEvents = collateEvents(events?.results || []);
   // Rebuilt only when the lobbies or the language change: each row works out its
