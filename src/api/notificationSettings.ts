@@ -28,7 +28,6 @@ export interface CategorySettings {
 
 export interface NotificationSettings {
   categories: CategorySettings[];
-  onboarding_reminder_set?: boolean;
 }
 
 export const updateNotificationSetting = (
