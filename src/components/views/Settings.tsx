@@ -18,23 +18,37 @@ import {
 import Cookies from 'js-cookie';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useMatch, useNavigate } from 'react-router-dom';
 import styled, { css, useTheme } from 'styled-components';
 import useSWR, { mutate } from 'swr';
 
 import { mutateUserData, setNewEmail, setNewPassword } from '../../api';
 import { USER_ENDPOINT } from '../../api/endpoints';
+import { NOTIFICATION_SETTINGS_ENDPOINT } from '../../api/notificationSettings';
 import { onFormError, registerInput } from '../../helpers/form';
 import useSystemModalBlocker from '../../hooks/useSystemModalBlocker';
-import { FORGOT_PASSWORD_ROUTE } from '../../router/routes';
+import {
+  FORGOT_PASSWORD_ROUTE,
+  getAppRoute,
+  NOTIFICATION_SETTINGS_ROUTE,
+  SETTINGS_ROUTE,
+} from '../../router/routes';
 import ButtonsContainer from '../atoms/ButtonsContainer';
 import LoadingScreen from '../atoms/LoadingScreen';
 import Modal from '../atoms/Modal';
-import PageHeader from '../atoms/PageHeader';
 import ThemeSwitch from '../atoms/ThemeSwitch';
 import DeleteAccountCard from '../blocks/Cards/DeleteAccountCard';
 import ModalCard, { ModalTitle } from '../blocks/Cards/ModalCard';
-import MailingLists from '../blocks/MailingLists/MailingLists';
-import PushNotifications from '../blocks/PushNotifications/PushNotifications';
+import ContentSelector from '../blocks/ContentSelector';
+import NotificationSettings from '../blocks/NotificationSettings/NotificationSettings';
+
+const NOTIFICATIONS_TAB = 'notifications';
+const ACCOUNT_TAB = 'account';
+
+const getSettingsTabRoute = (tab: string) =>
+  getAppRoute(
+    tab === NOTIFICATIONS_TAB ? NOTIFICATION_SETTINGS_ROUTE : SETTINGS_ROUTE,
+  );
 
 const types = {
   first_name: 'text',
@@ -106,6 +120,12 @@ const ContentPanel = styled(Card)`
   `}
 `;
 
+const AccountSettings = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing.medium};
+`;
+
 function ListItem({ section, label, value, setEditing }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -149,6 +169,7 @@ function EditFieldCard({ label, valueIn, setEditing }) {
 
   const onResponseSuccess = _data => {
     mutate(USER_ENDPOINT);
+    mutate(NOTIFICATION_SETTINGS_ENDPOINT);
     setEditing(false);
     if (needsRelogin) window.location.reload();
   };
@@ -313,8 +334,12 @@ function Settings() {
       }
     : undefined;
 
-  const [editing, setEditing] = useState(null);
+  const [editing, setEditing] = useState<string | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
+  const navigate = useNavigate();
+  const tab = useMatch(getAppRoute(NOTIFICATION_SETTINGS_ROUTE))
+    ? NOTIFICATIONS_TAB
+    : ACCOUNT_TAB;
   useSystemModalBlocker(Boolean(editing) || showConfirm, 'settings-modal');
 
   if (!profile) return <LoadingScreen />;
@@ -341,37 +366,48 @@ function Settings() {
 
   return (
     <>
-      <PageHeader text={t('settings.title')} />
+      <ContentSelector
+        use="settings"
+        selection={tab}
+        setSelection={value => navigate(getSettingsTabRoute(value))}
+        getTopicRoute={getSettingsTabRoute}
+      />
       <SettingsWrapper>
         <ContentPanel>
-          {items.map(label => (
-            <ListItem
-              key={label}
-              section="personal"
-              label={label}
-              value={
-                label === 'display_language'
-                  ? t(`settings.display_language_${data[label]}`)
-                  : data[label]
-              }
-              setEditing={setEditing}
+          {tab === NOTIFICATIONS_TAB ? (
+            <NotificationSettings
+              onAddPhoneNumber={() => setEditing('phone_mobile')}
             />
-          ))}
-          <MailingLists width="auto" />
-          <PushNotifications />
-          <ThemeSwitch withLabel />
-          <SettingsItem>
-            <Button
-              appearance={ButtonAppearance.Secondary}
-              color={theme.color.status.error}
-              size={ButtonSizes.Large}
-              onClick={() => {
-                setShowConfirm(true);
-              }}
-            >
-              {t('settings.personal_delete_account_button')}
-            </Button>
-          </SettingsItem>
+          ) : (
+            <AccountSettings>
+              {items.map(label => (
+                <ListItem
+                  key={label}
+                  section="personal"
+                  label={label}
+                  value={
+                    label === 'display_language'
+                      ? t(`settings.display_language_${data[label]}`)
+                      : data[label]
+                  }
+                  setEditing={setEditing}
+                />
+              ))}
+              <ThemeSwitch withLabel />
+              <SettingsItem>
+                <Button
+                  appearance={ButtonAppearance.Secondary}
+                  color={theme.color.status.error}
+                  size={ButtonSizes.Large}
+                  onClick={() => {
+                    setShowConfirm(true);
+                  }}
+                >
+                  {t('settings.personal_delete_account_button')}
+                </Button>
+              </SettingsItem>
+            </AccountSettings>
+          )}
         </ContentPanel>
       </SettingsWrapper>
       <Modal

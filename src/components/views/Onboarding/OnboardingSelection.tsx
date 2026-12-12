@@ -18,6 +18,7 @@ import LoadingScreen from '../../atoms/LoadingScreen';
 import Modal from '../../atoms/Modal';
 import PartnerActionCard from '../../blocks/Cards/PartnerActionCard';
 import AppointmentOption from '../../blocks/Onboarding/AppointmentOption';
+import OnboardingReminderModal from '../../blocks/Onboarding/OnboardingReminderModal';
 import WalkthroughOption from '../../blocks/Onboarding/WalkthroughOption';
 import type { ReportType } from '../../blocks/ReportForm/constants';
 
@@ -202,6 +203,7 @@ function OnboardingSelection() {
           />
         </OptionsRow>
       </Main>
+      <OnboardingReminderModal />
       <Modal
         open={Boolean(partnerActionData)}
         onClose={() => setPartnerActionData(null)}
