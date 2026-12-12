@@ -25,6 +25,7 @@ import MainContentSelector, {
   type MainSubpage,
 } from '../blocks/MainContentSelector';
 import NotificationPanel from '../blocks/NotificationPanel';
+import OnboardingReminderModal from '../blocks/Onboarding/OnboardingReminderModal';
 import PartnerProfiles from '../blocks/PartnerProfiles';
 import RandomCalls from './RandomCalls/RandomCalls';
 
@@ -149,6 +150,7 @@ function Main() {
           )}
         </>
       )}
+      <OnboardingReminderModal />
       {showCancelSearching && (
         <Modal
           open={showCancelSearching}
