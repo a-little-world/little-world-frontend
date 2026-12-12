@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -32,9 +32,22 @@ function OnboardingReminderModal({
     user?.preMatchingAppointment?.start_time;
   const isDue = isOnboardingReminderDue(user);
   const [showAfterBooking, setShowAfterBooking] = useState<boolean>();
+  // Show the reminder once when the appointment appears during this session. Tracking the
+  // previous value also covers a booking that arrives before the first user payload.
+  const hadAppointment = useRef<boolean | undefined>(undefined);
   useEffect(() => {
-    if (user && showAfterBooking === undefined) setShowAfterBooking(!isDue);
-  }, [user, showAfterBooking, isDue]);
+    if (!user) return;
+    const hasAppointment = Boolean(user.preMatchingAppointment?.start_time);
+    if (hadAppointment.current === undefined) {
+      hadAppointment.current = hasAppointment;
+      setShowAfterBooking(!isDue);
+      return;
+    }
+    if (!hadAppointment.current && hasAppointment) {
+      setShowAfterBooking(true);
+    }
+    hadAppointment.current = hasAppointment;
+  }, [user, isDue]);
   const open = isDue && (requested || Boolean(showAfterBooking));
 
   const close = () => {
