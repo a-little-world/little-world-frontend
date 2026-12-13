@@ -17,6 +17,9 @@ export const ContactUsContainer = styled.div`
   flex-wrap: wrap;
   width: 100%;
   height: 100%;
+  // Lets the container shrink to the space left under the tab selector; without it the
+  // support card's content height wins and the viewport-height layout clips the overflow.
+  min-height: 0;
 
   ${({ theme }) => `
     padding: ${theme.spacing.small};
@@ -51,6 +54,9 @@ export const SupportCard = styled(Card)`
       padding: ${theme.spacing.large};
       width: unset;
       max-width: unset;
+      max-height: 100%;
+      box-sizing: border-box;
+      overflow-y: auto;
     }`}
 `;
 
