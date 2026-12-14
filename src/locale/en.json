@@ -1443,8 +1443,6 @@
   "email_preferences.settings_link": "Settings",
   "onboarding_reminder.title": "How should we remind you?",
   "onboarding_reminder.description": "Your onboarding call is on {{date}}. Pick how we let you know before it starts.",
-  "onboarding_reminder.phone_invalid": "Enter a valid German mobile number.",
-  "onboarding_reminder.phone_label": "German mobile number",
   "onboarding_reminder.save": "Save",
   "onboarding_reminder.update": "Update reminder",
   "nbt_account": "Account",

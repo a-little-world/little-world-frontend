@@ -1435,8 +1435,6 @@
   "email_preferences.settings_link": "Einstellungen",
   "onboarding_reminder.title": "Wie sollen wir dich erinnern?",
   "onboarding_reminder.description": "Dein Onboarding-Gespräch ist am {{date}}. Wähle, wie wir dir vorher Bescheid geben.",
-  "onboarding_reminder.phone_invalid": "Gib eine gültige deutsche Handynummer ein.",
-  "onboarding_reminder.phone_label": "Deutsche Handynummer",
   "onboarding_reminder.save": "Speichern",
   "onboarding_reminder.update": "Erinnerung ändern",
   "nbt_account": "Konto",

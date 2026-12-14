@@ -3,25 +3,21 @@ import { useState } from 'react';
 import {
   Button,
   ButtonAppearance,
-  InputWidth,
   StatusMessage,
   StatusTypes,
   Switch,
   Text,
-  TextInput,
 } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
 import styled from 'styled-components';
 import useSWR, { mutate as mutateGlobal } from 'swr';
 
-import { mutateUserData } from '../../../api';
 import {
   NOTIFICATION_SETTINGS_ENDPOINT,
   NotificationChannel,
   NotificationSettings,
   saveOnboardingReminder,
 } from '../../../api/notificationSettings';
-import { LANGUAGES } from '../../../constants';
 import useNotificationStore from '../../../features/stores/notification';
 import { formatDate, formatTime } from '../../../helpers/date';
 import ButtonsContainer from '../../atoms/ButtonsContainer';
@@ -40,20 +36,12 @@ const OptionRow = styled.div`
   align-items: center;
   gap: ${({ theme }) => theme.spacing.xsmall};
   min-height: 56px;
-
-  & + & {
-    border-top: 1px solid ${({ theme }) => theme.color.border.subtle};
-  }
 `;
 
 const OptionLabel = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-`;
-
-const PhoneField = styled.div`
-  padding-bottom: ${({ theme }) => theme.spacing.small};
 `;
 
 function OnboardingReminderCard({
@@ -71,8 +59,6 @@ function OnboardingReminderCard({
   const [choices, setChoices] = useState<
     Partial<Record<NotificationChannel, boolean>>
   >({});
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [phoneError, setPhoneError] = useState('');
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -81,34 +67,20 @@ function OnboardingReminderCard({
   )?.channels;
   if (!onboarding) return null;
 
-  const offered = CHANNELS.filter(channel => onboarding[channel]);
+  const hasSms = onboarding.sms === 'on' || onboarding.sms === 'locked';
+  const offered = CHANNELS.filter(channel =>
+    channel === 'sms' ? hasSms : onboarding[channel],
+  );
   const isLocked = (channel: NotificationChannel) =>
     onboarding[channel] === 'locked';
   const isOn = (channel: NotificationChannel) =>
     isLocked(channel) || (choices[channel] ?? onboarding[channel] === 'on');
-  const needsPhoneNumber = isOn('sms') && onboarding.sms === 'unavailable';
   const start = new Date(appointmentStart);
 
-  const savePhoneNumber = () =>
-    new Promise((resolve, reject) => {
-      mutateUserData({ phone_mobile: phoneNumber }, resolve, reject);
-    }).then(
-      () => true,
-      () => false,
-    );
-
   const save = async () => {
-    if (needsPhoneNumber && !phoneNumber.trim()) {
-      setPhoneError(t('error.required'));
-      return;
-    }
     setIsSaving(true);
     setError('');
     try {
-      if (needsPhoneNumber && !(await savePhoneNumber())) {
-        setPhoneError(t('onboarding_reminder.phone_invalid'));
-        return;
-      }
       const updated = await saveOnboardingReminder(choices);
       if (isOn('push')) requestPermission();
       mutateGlobal(NOTIFICATION_SETTINGS_ENDPOINT, updated, {
@@ -132,39 +104,21 @@ function OnboardingReminderCard({
       </Text>
       <Options>
         {offered.map(channel => (
-          <div key={channel}>
-            <OptionRow>
-              <OptionLabel>
-                <Text>{t(`notification_settings.channel.${channel}`)}</Text>
-              </OptionLabel>
-              <Switch
-                id={`onboarding-reminder-${channel}`}
-                aria-label={t(`notification_settings.channel.${channel}`)}
-                checked={isOn(channel)}
-                disabled={isLocked(channel)}
-                onCheckedChange={enabled =>
-                  setChoices(current => ({ ...current, [channel]: enabled }))
-                }
-                cannotError
-              />
-            </OptionRow>
-            {channel === 'sms' && needsPhoneNumber && (
-              <PhoneField>
-                <TextInput
-                  id="onboarding-reminder-phone"
-                  label={t('onboarding_reminder.phone_label')}
-                  type="tel"
-                  onlyCountries={[LANGUAGES.de]}
-                  width={InputWidth.Medium}
-                  error={phoneError}
-                  onChange={event => {
-                    setPhoneNumber(event.target.value);
-                    setPhoneError('');
-                  }}
-                />
-              </PhoneField>
-            )}
-          </div>
+          <OptionRow key={channel}>
+            <OptionLabel>
+              <Text>{t(`notification_settings.channel.${channel}`)}</Text>
+            </OptionLabel>
+            <Switch
+              id={`onboarding-reminder-${channel}`}
+              aria-label={t(`notification_settings.channel.${channel}`)}
+              checked={isOn(channel)}
+              disabled={isLocked(channel)}
+              onCheckedChange={enabled =>
+                setChoices(current => ({ ...current, [channel]: enabled }))
+              }
+              cannotError
+            />
+          </OptionRow>
         ))}
       </Options>
       {error && (
