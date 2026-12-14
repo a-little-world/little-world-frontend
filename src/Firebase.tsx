@@ -74,26 +74,16 @@ function FireBase() {
     s => s.devicePermissionGranted,
   );
   const setDeviceSupported = useNotificationStore(s => s.setDeviceSupported);
-  const setDevicePermissionSet = useNotificationStore(
-    s => s.setDevicePermissionSet,
+  const setBrowserPermission = useNotificationStore(
+    s => s.setBrowserPermission,
   );
-  const setDevicePermissionGranted = useNotificationStore(
-    s => s.setDevicePermissionGranted,
-  );
+  const requestPermission = useNotificationStore(s => s.requestPermission);
 
   const permissionStatus = globalThis.Notification?.permission;
   useEffect(() => {
-    setDevicePermissionSet(
-      permissionStatus !== undefined && permissionStatus !== 'default',
-    );
-    setDevicePermissionGranted(permissionStatus === 'granted');
+    setBrowserPermission(permissionStatus);
     isSupported().then(setDeviceSupported);
-  }, [
-    permissionStatus,
-    setDevicePermissionSet,
-    setDevicePermissionGranted,
-    setDeviceSupported,
-  ]);
+  }, [permissionStatus, setBrowserPermission, setDeviceSupported]);
 
   const showNotificationPermissionToast = useMemo(
     () => localStorage.getItem(SHOW_NOTIFICATION_PERMISSION_TOAST_KEY) === null,
@@ -137,11 +127,7 @@ function FireBase() {
       onActionClick: showActionButton
         ? () => {
             setHideToast();
-
-            Notification.requestPermission().then(permission => {
-              setDevicePermissionSet(permission !== 'default');
-              setDevicePermissionGranted(permission === 'granted');
-            });
+            requestPermission();
           }
         : undefined,
       onClick: () => {
@@ -157,8 +143,7 @@ function FireBase() {
     deviceSupported,
     devicePermissionSet,
     showNotificationPermissionToast,
-    setDevicePermissionGranted,
-    setDevicePermissionSet,
+    requestPermission,
     toast,
     t,
     navigate,

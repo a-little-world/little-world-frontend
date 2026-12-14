@@ -9,7 +9,6 @@ import {
   Switch,
   Text,
   TextInput,
-  TextTypes,
 } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
 import styled from 'styled-components';
@@ -53,10 +52,6 @@ const OptionLabel = styled.div`
   flex-direction: column;
 `;
 
-const Muted = styled(Text)`
-  color: ${({ theme }) => theme.color.text.tertiary};
-`;
-
 const PhoneField = styled.div`
   padding-bottom: ${({ theme }) => theme.spacing.small};
 `;
@@ -72,7 +67,7 @@ function OnboardingReminderCard({
   const { data: settings } = useSWR<NotificationSettings>(
     NOTIFICATION_SETTINGS_ENDPOINT,
   );
-  const devicePermissionSet = useNotificationStore(s => s.devicePermissionSet);
+  const requestPermission = useNotificationStore(s => s.requestPermission);
   const [choices, setChoices] = useState<
     Partial<Record<NotificationChannel, boolean>>
   >({});
@@ -115,9 +110,7 @@ function OnboardingReminderCard({
         return;
       }
       const updated = await saveOnboardingReminder(choices);
-      if (isOn('push') && !devicePermissionSet && globalThis.Notification) {
-        Notification.requestPermission();
-      }
+      if (isOn('push')) requestPermission();
       mutateGlobal(NOTIFICATION_SETTINGS_ENDPOINT, updated, {
         revalidate: false,
       });
@@ -127,12 +120,6 @@ function OnboardingReminderCard({
     } finally {
       setIsSaving(false);
     }
-  };
-
-  const subLabel = (channel: NotificationChannel) => {
-    if (channel === 'push' && !devicePermissionSet)
-      return t('onboarding_reminder.push_permission');
-    return undefined;
   };
 
   return (
@@ -149,9 +136,6 @@ function OnboardingReminderCard({
             <OptionRow>
               <OptionLabel>
                 <Text>{t(`notification_settings.channel.${channel}`)}</Text>
-                {subLabel(channel) && (
-                  <Muted type={TextTypes.Body6}>{subLabel(channel)}</Muted>
-                )}
               </OptionLabel>
               <Switch
                 id={`onboarding-reminder-${channel}`}

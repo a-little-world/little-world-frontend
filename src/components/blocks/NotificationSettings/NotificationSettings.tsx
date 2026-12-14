@@ -29,6 +29,7 @@ import {
   NotificationSettings as Settings,
   updateNotificationSetting,
 } from '../../../api/notificationSettings';
+import { environment } from '../../../environment';
 import useNotificationStore from '../../../features/stores/notification';
 import {
   hasUnavailableSms,
@@ -359,34 +360,39 @@ function PushPermissionNotice() {
   const { t } = useTranslation();
   const {
     deviceSupported,
-    devicePermissionSet,
     devicePermissionGranted,
-    setDevicePermissionSet,
-    setDevicePermissionGranted,
+    canAskAgain,
+    requestPermission,
+    openNotificationSettings,
   } = useNotificationStore();
 
   if (!deviceSupported || devicePermissionGranted) return null;
 
-  const requestPermission = () =>
-    Notification.requestPermission().then(permission => {
-      setDevicePermissionSet(permission !== 'default');
-      setDevicePermissionGranted(permission === 'granted');
-    });
+  const platform = environment.isNative ? '_native' : '';
 
   return (
     <Notice type={StatusTypes.Info} visible fullWidth>
       {t(
-        devicePermissionSet
-          ? 'notification_settings.push_blocked'
-          : 'notification_settings.push_not_allowed',
+        canAskAgain
+          ? `notification_settings.push_not_allowed${platform}`
+          : `notification_settings.push_blocked${platform}`,
       )}
-      {!devicePermissionSet && (
+      {canAskAgain && (
         <Button
           appearance={ButtonAppearance.Secondary}
           size={ButtonSizes.Small}
           onClick={requestPermission}
         >
           {t('notification_settings.allow_push')}
+        </Button>
+      )}
+      {!canAskAgain && environment.isNative && (
+        <Button
+          appearance={ButtonAppearance.Secondary}
+          size={ButtonSizes.Small}
+          onClick={openNotificationSettings}
+        >
+          {t('notification_settings.open_device_settings')}
         </Button>
       )}
     </Notice>

@@ -13,6 +13,7 @@ import {
   useReceiveHandlerStore,
 } from '../../features/stores';
 import useNativeStore from '../../features/stores/nativeStore';
+import useNotificationStore from '../../features/stores/notification';
 import {
   DomCommunicationMessage,
   DomCommunicationMessageFn,
@@ -227,6 +228,29 @@ function NativeMessageHandler() {
             ok: true,
           };
 
+          sendMessageToReactNative!({
+            action: 'RESPONSE',
+            requestId,
+            payload: response,
+          });
+
+          return response;
+        }
+        case 'PUSH_PERMISSION_CHANGED': {
+          if (!requestId) {
+            throw new Error('Received native message without request id');
+          }
+
+          const { supported, permissionSet, granted, canAskAgain } =
+            message.payload;
+          useNotificationStore.setState({
+            deviceSupported: supported,
+            devicePermissionSet: permissionSet,
+            devicePermissionGranted: granted,
+            canAskAgain,
+          });
+
+          const response: DomCommunicationResponse = { ok: true };
           sendMessageToReactNative!({
             action: 'RESPONSE',
             requestId,
