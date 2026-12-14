@@ -1408,8 +1408,6 @@
   "notification_settings.push_not_allowed_native": "Push isn't allowed on this device yet. Allow it to get push here.",
   "notification_settings.push_blocked_native": "Push is turned off for Little World on this device. Turn on notifications in your device settings to get push here.",
   "notification_settings.open_device_settings": "Open settings",
-  "notification_settings.sms_offer": "Want SMS too? SMS works with a German mobile number.",
-  "notification_settings.add_phone_number": "Add a German mobile number",
   "notification_settings.while_active.title": "While you're using Little World",
   "notification_settings.while_active.in_app": "Updates show up in the app, not as push. Calls open the call screen.",
   "notification_settings.while_active.everything_else": "Everything else arrives as usual.",

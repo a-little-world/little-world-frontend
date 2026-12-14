@@ -31,10 +31,7 @@ import {
 } from '../../../api/notificationSettings';
 import { environment } from '../../../environment';
 import useNotificationStore from '../../../features/stores/notification';
-import {
-  hasUnavailableSms,
-  withChannelEnabled,
-} from '../../../helpers/notificationSettings';
+import { withChannelEnabled } from '../../../helpers/notificationSettings';
 import useIsBelowBreakpoint from '../../../hooks/useIsBelowBreakpoint';
 import ChannelSwitch from './ChannelSwitch';
 
@@ -399,11 +396,7 @@ function PushPermissionNotice() {
   );
 }
 
-function NotificationSettings({
-  onAddPhoneNumber,
-}: {
-  onAddPhoneNumber: () => void;
-}) {
+function NotificationSettings() {
   const { t } = useTranslation();
   const theme = useTheme();
   const isMobile = useIsBelowBreakpoint(theme.breakpoints.medium);
@@ -427,18 +420,6 @@ function NotificationSettings({
   return (
     <Wrapper>
       <PushPermissionNotice />
-      {hasUnavailableSms(settings) && (
-        <Notice type={StatusTypes.Info} visible fullWidth>
-          {t('notification_settings.sms_offer')}
-          <Button
-            appearance={ButtonAppearance.Secondary}
-            size={ButtonSizes.Small}
-            onClick={onAddPhoneNumber}
-          >
-            {t('notification_settings.add_phone_number')}
-          </Button>
-        </Notice>
-      )}
       <Notice type={StatusTypes.Info} visible fullWidth>
         <strong>{t('notification_settings.while_active.title')}</strong>
         <InfoLine>{t('notification_settings.while_active.in_app')}</InfoLine>

@@ -1401,8 +1401,6 @@
   "notification_settings.push_not_allowed_native": "Push ist auf diesem Gerät noch nicht erlaubt. Erlaube es, um hier Push zu bekommen.",
   "notification_settings.push_blocked_native": "Push ist für Little World auf diesem Gerät ausgeschaltet. Schalte Benachrichtigungen in den Geräteeinstellungen ein, um hier Push zu bekommen.",
   "notification_settings.open_device_settings": "Einstellungen öffnen",
-  "notification_settings.sms_offer": "Auch SMS? SMS funktioniert mit einer deutschen Handynummer.",
-  "notification_settings.add_phone_number": "Deutsche Handynummer hinzufügen",
   "notification_settings.while_active.title": "Während du Little World nutzt",
   "notification_settings.while_active.in_app": "Neuigkeiten erscheinen in der App statt als Push. Anrufe öffnen den Anrufbildschirm.",
   "notification_settings.while_active.everything_else": "Alles andere kommt wie gewohnt an.",

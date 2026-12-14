@@ -2,10 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { NotificationSettings } from '../api/notificationSettings.ts';
-import {
-  hasUnavailableSms,
-  withChannelEnabled,
-} from './notificationSettings.ts';
+import { withChannelEnabled } from './notificationSettings.ts';
 
 const settings: NotificationSettings = {
   categories: [
@@ -27,15 +24,5 @@ describe('withChannelEnabled', () => {
       email: 'on',
     });
     assert.equal(updated.categories[1], settings.categories[1]);
-  });
-});
-
-describe('hasUnavailableSms', () => {
-  it('is true while any category offers SMS without a number', () => {
-    assert.equal(hasUnavailableSms(settings), true);
-    assert.equal(
-      hasUnavailableSms(withChannelEnabled(settings, 'matching', 'sms', true)),
-      false,
-    );
   });
 });

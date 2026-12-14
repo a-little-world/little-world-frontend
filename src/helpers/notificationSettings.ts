@@ -1,3 +1,4 @@
+/* eslint-disable import/prefer-default-export */
 import type {
   NotificationCategory,
   NotificationChannel,
@@ -20,6 +21,3 @@ export const withChannelEnabled = (
       : entry,
   ),
 });
-
-export const hasUnavailableSms = (settings: NotificationSettings) =>
-  settings.categories.some(entry => entry.channels.sms === 'unavailable');

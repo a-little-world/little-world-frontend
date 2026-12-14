@@ -375,9 +375,7 @@ function Settings() {
       <SettingsWrapper>
         <ContentPanel>
           {tab === NOTIFICATIONS_TAB ? (
-            <NotificationSettings
-              onAddPhoneNumber={() => setEditing('phone_mobile')}
-            />
+            <NotificationSettings />
           ) : (
             <AccountSettings>
               {items.map(label => (
