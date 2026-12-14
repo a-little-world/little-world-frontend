@@ -5,17 +5,12 @@ import {
   Button,
   ButtonAppearance,
   ButtonSizes,
-  ButtonVariations,
   Card,
   DashboardIcon,
-  InfoIcon,
-  Link,
   Loading,
   LoadingSizes,
   MailIcon,
   MobileIcon,
-  Popover,
-  PopoverSizes,
   StatusMessage,
   StatusTypes,
   Tag,
@@ -24,7 +19,7 @@ import {
   TextTypes,
 } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
-import styled, { css, useTheme } from 'styled-components';
+import styled, { useTheme } from 'styled-components';
 import useSWR from 'swr';
 
 import {
@@ -35,13 +30,11 @@ import {
   updateNotificationSetting,
 } from '../../../api/notificationSettings';
 import useNotificationStore from '../../../features/stores/notification';
-import { getAppLinkProps } from '../../../helpers/links';
 import {
   hasUnavailableSms,
   withChannelEnabled,
 } from '../../../helpers/notificationSettings';
 import useIsBelowBreakpoint from '../../../hooks/useIsBelowBreakpoint';
-import { getAppRoute, RANDOM_CALLS_ROUTE } from '../../../router/routes';
 import ChannelSwitch from './ChannelSwitch';
 
 type IconProps = { label: string; width?: string; height?: string };
@@ -61,7 +54,6 @@ const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
   'messages',
   'calls',
   'matching',
-  'random_call_reminder',
 ];
 
 const EMAIL_CATEGORIES: NotificationCategory[] = [
@@ -141,16 +133,10 @@ const Cell = styled.div`
   justify-content: center;
 `;
 
-const CategoryText = styled.div<{ $disabled?: boolean }>`
+const CategoryText = styled.div`
   display: flex;
   flex-direction: column;
   padding-right: ${({ theme }) => theme.spacing.small};
-
-  ${({ $disabled, theme }) =>
-    $disabled &&
-    css`
-      color: ${theme.color.text.disabled};
-    `}
 `;
 
 const CategoryTitle = styled.span`
@@ -178,16 +164,9 @@ const Eyebrow = styled(Text)`
   color: ${({ theme }) => theme.color.text.tertiary};
 `;
 
-const CategoryCard = styled(Card)<{ $disabled?: boolean }>`
+const CategoryCard = styled(Card)`
   padding: ${({ theme }) => theme.spacing.small};
   gap: 0;
-
-  ${({ $disabled, theme }) =>
-    $disabled &&
-    css`
-      background: ${theme.color.surface.secondary};
-      box-shadow: none;
-    `}
 `;
 
 const ChannelRow = styled.div`
@@ -246,42 +225,6 @@ export function CategoryDetails({
   );
 }
 
-function RandomCallReminders() {
-  const { t } = useTranslation();
-
-  return (
-    <CategoryText $disabled>
-      <CategoryTitle>
-        <Text bold color="inherit">
-          {t('notification_settings.category.random_call_reminder.title')}
-        </Text>
-        <Popover
-          asTooltip
-          width={PopoverSizes.Medium}
-          trigger={
-            <Button
-              variation={ButtonVariations.Icon}
-              aria-label={t('notification_settings.random_call_reminder_info')}
-            >
-              <InfoIcon label="" width="16" height="16" />
-            </Button>
-          }
-        >
-          <Text type={TextTypes.Body6}>
-            {t('notification_settings.random_call_reminder_info')}
-          </Text>
-          <Link {...getAppLinkProps(getAppRoute(RANDOM_CALLS_ROUTE))}>
-            {t('notification_settings.random_call_reminder_link')}
-          </Link>
-        </Popover>
-      </CategoryTitle>
-      <Text type={TextTypes.Body6} color="inherit">
-        {t('notification_settings.category.random_call_reminder.description')}
-      </Text>
-    </CategoryText>
-  );
-}
-
 type ChangeHandler = (
   category: NotificationCategory,
   channel: NotificationChannel,
@@ -300,7 +243,7 @@ function Matrix({
     settings.categories.map(entry => [entry.category, entry.channels]),
   );
   const isShown = (category: NotificationCategory) =>
-    category === 'random_call_reminder' || Boolean(byCategory[category]);
+    Boolean(byCategory[category]);
 
   return (
     <div>
@@ -317,27 +260,21 @@ function Matrix({
           </ChannelHeading>
         ))}
       </HeaderRow>
-      {NOTIFICATION_CATEGORIES.filter(isShown).map(category =>
-        category === 'random_call_reminder' ? (
-          <Row key={category} $columns={CHANNELS.length}>
-            <RandomCallReminders />
-          </Row>
-        ) : (
-          <Row key={category} $columns={CHANNELS.length}>
-            <CategoryDetails category={category} />
-            {CHANNELS.map(({ channel }) => (
-              <Cell key={channel}>
-                <ChannelSwitch
-                  category={category}
-                  channel={channel}
-                  state={byCategory[category]?.[channel]}
-                  onChange={onChange}
-                />
-              </Cell>
-            ))}
-          </Row>
-        ),
-      )}
+      {NOTIFICATION_CATEGORIES.filter(isShown).map(category => (
+        <Row key={category} $columns={CHANNELS.length}>
+          <CategoryDetails category={category} />
+          {CHANNELS.map(({ channel }) => (
+            <Cell key={channel}>
+              <ChannelSwitch
+                category={category}
+                channel={channel}
+                state={byCategory[category]?.[channel]}
+                onChange={onChange}
+              />
+            </Cell>
+          ))}
+        </Row>
+      ))}
     </div>
   );
 }
@@ -354,42 +291,36 @@ function Cards({
     settings.categories.map(entry => [entry.category, entry.channels]),
   );
   const isShown = (category: NotificationCategory) =>
-    category === 'random_call_reminder' || Boolean(byCategory[category]);
+    Boolean(byCategory[category]);
 
   return (
     <>
-      {NOTIFICATION_CATEGORIES.filter(isShown).map(category =>
-        category === 'random_call_reminder' ? (
-          <CategoryCard key={category} $disabled>
-            <RandomCallReminders />
-          </CategoryCard>
-        ) : (
-          <CategoryCard key={category}>
-            <CategoryDetails category={category} />
-            {CHANNELS.filter(
-              ({ channel }) => byCategory[category]?.[channel],
-            ).map(({ channel, Icon }) => (
-              <ChannelRow key={channel}>
-                <Icon label="" width="20" height="20" />
-                <ChannelLabel>
-                  <Text>{t(`notification_settings.channel.${channel}`)}</Text>
-                  {byCategory[category][channel] === 'unavailable' && (
-                    <Muted type={TextTypes.Body6}>
-                      {t('notification_settings.sms_needs_number')}
-                    </Muted>
-                  )}
-                </ChannelLabel>
-                <ChannelSwitch
-                  category={category}
-                  channel={channel}
-                  state={byCategory[category][channel]}
-                  onChange={onChange}
-                />
-              </ChannelRow>
-            ))}
-          </CategoryCard>
-        ),
-      )}
+      {NOTIFICATION_CATEGORIES.filter(isShown).map(category => (
+        <CategoryCard key={category}>
+          <CategoryDetails category={category} />
+          {CHANNELS.filter(
+            ({ channel }) => byCategory[category]?.[channel],
+          ).map(({ channel, Icon }) => (
+            <ChannelRow key={channel}>
+              <Icon label="" width="20" height="20" />
+              <ChannelLabel>
+                <Text>{t(`notification_settings.channel.${channel}`)}</Text>
+                {byCategory[category][channel] === 'unavailable' && (
+                  <Muted type={TextTypes.Body6}>
+                    {t('notification_settings.sms_needs_number')}
+                  </Muted>
+                )}
+              </ChannelLabel>
+              <ChannelSwitch
+                category={category}
+                channel={channel}
+                state={byCategory[category][channel]}
+                onChange={onChange}
+              />
+            </ChannelRow>
+          ))}
+        </CategoryCard>
+      ))}
     </>
   );
 }
