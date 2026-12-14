@@ -57,6 +57,8 @@ function Main() {
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
   const [showCancelSearching, setShowCancelSearching] = useState(false);
+  const [onboardingReminderRequested, setOnboardingReminderRequested] =
+    useState(false);
   useSystemModalBlocker(showCancelSearching, 'home-cancel-searching');
 
   const handlePageChange = async (page: number) => {
@@ -137,6 +139,9 @@ function Main() {
             <PartnerProfiles
               currentPage={currentPage}
               setShowCancel={setShowCancelSearching}
+              onUpdateOnboardingReminder={() =>
+                setOnboardingReminderRequested(true)
+              }
               totalPaginations={totalPages}
             />
             <NotificationPanel />
@@ -150,7 +155,10 @@ function Main() {
           )}
         </>
       )}
-      <OnboardingReminderModal />
+      <OnboardingReminderModal
+        requested={onboardingReminderRequested}
+        onClose={() => setOnboardingReminderRequested(false)}
+      />
       {showCancelSearching && (
         <Modal
           open={showCancelSearching}
