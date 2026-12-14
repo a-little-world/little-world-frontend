@@ -1409,8 +1409,7 @@
   "notification_settings.channel.in_app": "In der App",
   "notification_settings.channel.email": "E-Mail",
   "notification_settings.channel.sms": "SMS",
-  "notification_settings.group.email_lists": "E-Mail-Listen",
-  "notification_settings.group.account": "Dein Konto",
+  "notification_settings.group.emails": "E-Mails",
   "notification_settings.category.messages.title": "Nachrichten",
   "notification_settings.category.messages.description": "Neue Chat-Nachrichten",
   "notification_settings.category.calls.title": "Anrufe",
@@ -1446,7 +1445,6 @@
   "onboarding_reminder.phone_label": "Deutsche Handynummer",
   "onboarding_reminder.save": "Speichern",
   "onboarding_reminder.update": "Erinnerung ändern",
-  "notification_settings.group.email_lists_description": "Neuigkeiten von uns. Jederzeit abbestellbar.",
   "nbt_account": "Konto",
   "nbt_notifications": "Benachrichtigungen"
 }

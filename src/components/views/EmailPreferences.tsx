@@ -33,21 +33,10 @@ import { getAppRoute, NOTIFICATION_SETTINGS_ROUTE } from '../../router/routes';
 import ChannelSwitch from '../blocks/NotificationSettings/ChannelSwitch';
 import {
   CategoryDetails,
+  EmailRow,
   GROUPS,
   GroupTitle,
 } from '../blocks/NotificationSettings/NotificationSettings';
-
-const Row = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.medium};
-  padding: ${({ theme }) => theme.spacing.small} 0;
-  border-bottom: 1px solid ${({ theme }) => theme.color.border.subtle};
-
-  > :first-child {
-    flex: 1;
-  }
-`;
 
 const Bottom = styled.div`
   display: flex;
@@ -133,7 +122,7 @@ const EmailPreferences = () => {
               <div key={heading ?? 'main'}>
                 {heading && <GroupTitle heading={heading} />}
                 {shown.map(category => (
-                  <Row key={category}>
+                  <EmailRow key={category}>
                     <CategoryDetails category={category} />
                     <ChannelSwitch
                       category={category}
@@ -141,7 +130,7 @@ const EmailPreferences = () => {
                       state={emailStates[category]}
                       onChange={onChange}
                     />
-                  </Row>
+                  </EmailRow>
                 ))}
               </div>
             );

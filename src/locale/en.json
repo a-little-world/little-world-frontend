@@ -1416,8 +1416,7 @@
   "notification_settings.channel.in_app": "In-app",
   "notification_settings.channel.email": "Email",
   "notification_settings.channel.sms": "SMS",
-  "notification_settings.group.email_lists": "Email lists",
-  "notification_settings.group.account": "Your account",
+  "notification_settings.group.emails": "Emails",
   "notification_settings.category.messages.title": "Messages",
   "notification_settings.category.messages.description": "New chat messages",
   "notification_settings.category.calls.title": "Calls",
@@ -1454,7 +1453,6 @@
   "onboarding_reminder.phone_label": "German mobile number",
   "onboarding_reminder.save": "Save",
   "onboarding_reminder.update": "Update reminder",
-  "notification_settings.group.email_lists_description": "News from us. Leave any time.",
   "nbt_account": "Account",
   "nbt_notifications": "Notifications"
 }

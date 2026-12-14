@@ -56,22 +56,27 @@ const CHANNELS: {
   { channel: 'sms', Icon: MobileIcon },
 ];
 
+const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
+  'onboarding',
+  'messages',
+  'calls',
+  'matching',
+  'random_call_reminder',
+];
+
+const EMAIL_CATEGORIES: NotificationCategory[] = [
+  'journeys',
+  'community',
+  'newsletter',
+  'account',
+];
+
 export const GROUPS: {
   heading?: string;
   categories: NotificationCategory[];
 }[] = [
-  {
-    categories: [
-      'onboarding',
-      'messages',
-      'calls',
-      'matching',
-      'journeys',
-      'random_call_reminder',
-    ],
-  },
-  { heading: 'email_lists', categories: ['community', 'newsletter'] },
-  { heading: 'account', categories: ['account'] },
+  { categories: NOTIFICATION_CATEGORIES },
+  { heading: 'emails', categories: EMAIL_CATEGORIES },
 ];
 
 const Wrapper = styled.div`
@@ -117,6 +122,18 @@ const ChannelHeading = styled.div`
   justify-content: center;
   gap: ${({ theme }) => theme.spacing.xxxsmall};
   color: ${({ theme }) => theme.color.text.link};
+`;
+
+export const EmailRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.medium};
+  padding: ${({ theme }) => theme.spacing.small} 0;
+  border-bottom: 1px solid ${({ theme }) => theme.color.border.subtle};
+
+  > :first-child {
+    flex: 1;
+  }
 `;
 
 const Cell = styled.div`
@@ -198,11 +215,6 @@ export function GroupTitle({ heading }: { heading: string }) {
       <Eyebrow type={TextTypes.Body7} bold>
         {t(`notification_settings.group.${heading}`)}
       </Eyebrow>
-      {heading === 'email_lists' && (
-        <Muted type={TextTypes.Body6}>
-          {t('notification_settings.group.email_lists_description')}
-        </Muted>
-      )}
     </GroupHeading>
   );
 }
@@ -305,32 +317,27 @@ function Matrix({
           </ChannelHeading>
         ))}
       </HeaderRow>
-      {GROUPS.map(({ heading, categories }) => (
-        <div key={heading ?? 'main'}>
-          {heading && <GroupTitle heading={heading} />}
-          {categories.filter(isShown).map(category =>
-            category === 'random_call_reminder' ? (
-              <Row key={category} $columns={CHANNELS.length}>
-                <RandomCallReminders />
-              </Row>
-            ) : (
-              <Row key={category} $columns={CHANNELS.length}>
-                <CategoryDetails category={category} />
-                {CHANNELS.map(({ channel }) => (
-                  <Cell key={channel}>
-                    <ChannelSwitch
-                      category={category}
-                      channel={channel}
-                      state={byCategory[category]?.[channel]}
-                      onChange={onChange}
-                    />
-                  </Cell>
-                ))}
-              </Row>
-            ),
-          )}
-        </div>
-      ))}
+      {NOTIFICATION_CATEGORIES.filter(isShown).map(category =>
+        category === 'random_call_reminder' ? (
+          <Row key={category} $columns={CHANNELS.length}>
+            <RandomCallReminders />
+          </Row>
+        ) : (
+          <Row key={category} $columns={CHANNELS.length}>
+            <CategoryDetails category={category} />
+            {CHANNELS.map(({ channel }) => (
+              <Cell key={channel}>
+                <ChannelSwitch
+                  category={category}
+                  channel={channel}
+                  state={byCategory[category]?.[channel]}
+                  onChange={onChange}
+                />
+              </Cell>
+            ))}
+          </Row>
+        ),
+      )}
     </div>
   );
 }
@@ -351,46 +358,70 @@ function Cards({
 
   return (
     <>
-      {GROUPS.map(({ heading, categories }) => (
-        <Wrapper key={heading ?? 'main'}>
-          {heading && <GroupTitle heading={heading} />}
-          {categories.filter(isShown).map(category =>
-            category === 'random_call_reminder' ? (
-              <CategoryCard key={category} $disabled>
-                <RandomCallReminders />
-              </CategoryCard>
-            ) : (
-              <CategoryCard key={category}>
-                <CategoryDetails category={category} />
-                {CHANNELS.filter(
-                  ({ channel }) => byCategory[category]?.[channel],
-                ).map(({ channel, Icon }) => (
-                  <ChannelRow key={channel}>
-                    <Icon label="" width="20" height="20" />
-                    <ChannelLabel>
-                      <Text>
-                        {t(`notification_settings.channel.${channel}`)}
-                      </Text>
-                      {byCategory[category][channel] === 'unavailable' && (
-                        <Muted type={TextTypes.Body6}>
-                          {t('notification_settings.sms_needs_number')}
-                        </Muted>
-                      )}
-                    </ChannelLabel>
-                    <ChannelSwitch
-                      category={category}
-                      channel={channel}
-                      state={byCategory[category][channel]}
-                      onChange={onChange}
-                    />
-                  </ChannelRow>
-                ))}
-              </CategoryCard>
-            ),
-          )}
-        </Wrapper>
-      ))}
+      {NOTIFICATION_CATEGORIES.filter(isShown).map(category =>
+        category === 'random_call_reminder' ? (
+          <CategoryCard key={category} $disabled>
+            <RandomCallReminders />
+          </CategoryCard>
+        ) : (
+          <CategoryCard key={category}>
+            <CategoryDetails category={category} />
+            {CHANNELS.filter(
+              ({ channel }) => byCategory[category]?.[channel],
+            ).map(({ channel, Icon }) => (
+              <ChannelRow key={channel}>
+                <Icon label="" width="20" height="20" />
+                <ChannelLabel>
+                  <Text>{t(`notification_settings.channel.${channel}`)}</Text>
+                  {byCategory[category][channel] === 'unavailable' && (
+                    <Muted type={TextTypes.Body6}>
+                      {t('notification_settings.sms_needs_number')}
+                    </Muted>
+                  )}
+                </ChannelLabel>
+                <ChannelSwitch
+                  category={category}
+                  channel={channel}
+                  state={byCategory[category][channel]}
+                  onChange={onChange}
+                />
+              </ChannelRow>
+            ))}
+          </CategoryCard>
+        ),
+      )}
     </>
+  );
+}
+
+function EmailToggles({
+  settings,
+  onChange,
+}: {
+  settings: Settings;
+  onChange: ChangeHandler;
+}) {
+  const emailStates = Object.fromEntries(
+    settings.categories.map(entry => [entry.category, entry.channels.email]),
+  );
+
+  return (
+    <div>
+      <GroupTitle heading="emails" />
+      {EMAIL_CATEGORIES.filter(category => emailStates[category]).map(
+        category => (
+          <EmailRow key={category}>
+            <CategoryDetails category={category} />
+            <ChannelSwitch
+              category={category}
+              channel="email"
+              state={emailStates[category]}
+              onChange={onChange}
+            />
+          </EmailRow>
+        ),
+      )}
+    </div>
   );
 }
 
@@ -489,6 +520,7 @@ function NotificationSettings({
       ) : (
         <Matrix settings={settings} onChange={onChange} />
       )}
+      <EmailToggles settings={settings} onChange={onChange} />
     </Wrapper>
   );
 }
