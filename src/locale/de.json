@@ -1416,8 +1416,6 @@
   "notification_settings.category.calls.description": "Eingehende und verpasste Anrufe",
   "notification_settings.category.matching.title": "Matching",
   "notification_settings.category.matching.description": "Neue Matches und Match-Vorschläge",
-  "notification_settings.category.onboarding.title": "Onboarding",
-  "notification_settings.category.onboarding.description": "Erinnerungen an dein Onboarding-Gespräch",
   "notification_settings.category.journeys.title": "Begleitung",
   "notification_settings.category.journeys.description": "Tipps und Nachfragen rund um dein Match",
   "notification_settings.category.community.title": "Community-Neuigkeiten",

@@ -1423,8 +1423,6 @@
   "notification_settings.category.calls.description": "Incoming and missed calls",
   "notification_settings.category.matching.title": "Matching",
   "notification_settings.category.matching.description": "New matches and match proposals",
-  "notification_settings.category.onboarding.title": "Onboarding",
-  "notification_settings.category.onboarding.description": "Reminders for your onboarding call",
   "notification_settings.category.journeys.title": "Journeys",
   "notification_settings.category.journeys.description": "Tips and check-ins along your match journey",
   "notification_settings.category.community.title": "Community updates",

@@ -50,7 +50,6 @@ const CHANNELS: {
 ];
 
 const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
-  'onboarding',
   'messages',
   'calls',
   'matching',
