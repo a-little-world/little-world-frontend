@@ -34,14 +34,9 @@ const Options = styled.div`
 const OptionRow = styled.div`
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: ${({ theme }) => theme.spacing.xsmall};
   min-height: 56px;
-`;
-
-const OptionLabel = styled.div`
-  flex: 1;
-  display: flex;
-  flex-direction: column;
 `;
 
 function OnboardingReminderCard({
@@ -104,9 +99,7 @@ function OnboardingReminderCard({
       <Options>
         {offered.map(channel => (
           <OptionRow key={channel}>
-            <OptionLabel>
-              <Text>{t(`notification_settings.channel.${channel}`)}</Text>
-            </OptionLabel>
+            <Text>{t(`notification_settings.channel.${channel}`)}</Text>
             <Switch
               id={`onboarding-reminder-${channel}`}
               aria-label={t(`notification_settings.channel.${channel}`)}

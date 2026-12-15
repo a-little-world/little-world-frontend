@@ -3,16 +3,10 @@ import { ComponentType, useState } from 'react';
 import {
   BellIcon,
   Button,
-  ButtonAppearance,
-  ButtonSizes,
-  Card,
+  ButtonVariations,
   Loading,
   LoadingSizes,
   MailIcon,
-  StatusMessage,
-  StatusTypes,
-  Tag,
-  TagSizes,
   Text,
   TextTypes,
 } from '@a-little-world/little-world-design-system';
@@ -21,6 +15,8 @@ import styled, { useTheme } from 'styled-components';
 import useSWR from 'swr';
 
 import {
+  CategorySettings,
+  ChannelState,
   NOTIFICATION_SETTINGS_ENDPOINT,
   NotificationCategory,
   NotificationChannel,
@@ -30,7 +26,7 @@ import {
 import { environment } from '../../../environment';
 import useNotificationStore from '../../../features/stores/notification';
 import { withChannelEnabled } from '../../../helpers/notificationSettings';
-import useIsBelowBreakpoint from '../../../hooks/useIsBelowBreakpoint';
+import Note from '../../atoms/Note';
 import ChannelSwitch from './ChannelSwitch';
 
 type IconProps = { label: string; width?: string; height?: string };
@@ -65,10 +61,10 @@ const EMAIL_CATEGORIES: NotificationCategory[] = [
 ];
 
 export const GROUPS: {
-  heading?: string;
+  heading: string;
   categories: NotificationCategory[];
 }[] = [
-  { categories: NOTIFICATION_CATEGORIES },
+  { heading: 'notifications', categories: NOTIFICATION_CATEGORIES },
   { heading: 'emails', categories: EMAIL_CATEGORIES },
 ];
 
@@ -79,20 +75,6 @@ const Wrapper = styled.div`
   max-width: 720px;
 `;
 
-const Notice = styled(StatusMessage)`
-  justify-content: flex-start;
-  text-align: left;
-
-  button {
-    margin-top: ${({ theme }) => theme.spacing.xxsmall};
-  }
-`;
-
-const InfoLine = styled.span`
-  display: list-item;
-  margin-left: ${({ theme }) => theme.spacing.small};
-`;
-
 const Row = styled.div<{ $columns: number }>`
   display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(
@@ -101,66 +83,42 @@ const Row = styled.div<{ $columns: number }>`
     );
   align-items: center;
   padding: ${({ theme }) => theme.spacing.xsmall} 0;
-  border-bottom: 1px solid ${({ theme }) => theme.color.border.subtle};
 `;
 
 const HeaderRow = styled(Row)`
-  margin-top: ${({ theme }) => theme.spacing.small};
-  border-bottom-width: 2px;
+  padding: ${({ theme }) => theme.spacing.medium} 0
+    ${({ theme }) => theme.spacing.xxsmall};
 `;
 
 const ChannelHeading = styled.div`
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: ${({ theme }) => theme.spacing.xxxsmall};
   color: ${({ theme }) => theme.color.text.link};
 `;
 
-export const SwitchRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.medium};
-  padding: ${({ theme }) => theme.spacing.small} 0;
-  border-bottom: 1px solid ${({ theme }) => theme.color.border.subtle};
-
-  > :first-child {
-    flex: 1;
-  }
-`;
-
 const Cell = styled.div`
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
 `;
 
 const LastColumnCell = styled(Cell)`
   grid-column: -2;
 `;
 
-const CategoryText = styled.div`
+const SpanToLastColumn = styled.div`
+  grid-column: 1 / -2;
+`;
+
+const SettingText = styled.div`
   display: flex;
   flex-direction: column;
   padding-right: ${({ theme }) => theme.spacing.small};
 `;
 
-const CategoryTitle = styled.span`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.xxsmall};
-`;
-
 const Muted = styled(Text)`
   color: ${({ theme }) => theme.color.text.tertiary};
-`;
-
-const GroupHeading = styled.div`
-  display: flex;
-  align-items: baseline;
-  gap: ${({ theme }) => theme.spacing.xsmall};
-  padding: ${({ theme }) => theme.spacing.medium} 0
-    ${({ theme }) => theme.spacing.xxsmall};
-  border-bottom: 1px solid ${({ theme }) => theme.color.border.subtle};
 `;
 
 const Eyebrow = styled(Text)`
@@ -169,64 +127,29 @@ const Eyebrow = styled(Text)`
   color: ${({ theme }) => theme.color.text.tertiary};
 `;
 
-const CategoryCard = styled(Card)`
-  padding: ${({ theme }) => theme.spacing.small};
-  gap: 0;
-`;
-
-const ChannelRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.xsmall};
-  min-height: 48px;
-  border-top: 1px solid ${({ theme }) => theme.color.border.subtle};
-  margin-top: ${({ theme }) => theme.spacing.xxsmall};
-  color: ${({ theme }) => theme.color.text.link};
-`;
-
-const ChannelLabel = styled.div`
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  color: ${({ theme }) => theme.color.text.primary};
+const GroupHeading = styled(Eyebrow)`
+  padding: ${({ theme }) => theme.spacing.medium} 0
+    ${({ theme }) => theme.spacing.xxsmall};
 `;
 
 export function GroupTitle({ heading }: { heading: string }) {
   const { t } = useTranslation();
 
   return (
-    <GroupHeading>
-      <Eyebrow type={TextTypes.Body7} bold>
-        {t(`notification_settings.group.${heading}`)}
-      </Eyebrow>
+    <GroupHeading type={TextTypes.Body7} bold>
+      {t(`notification_settings.group.${heading}`)}
     </GroupHeading>
   );
 }
 
-export function CategoryDetails({
-  category,
-}: {
-  category: NotificationCategory;
-}) {
+export function SettingDetails({ labelKey }: { labelKey: string }) {
   const { t } = useTranslation();
-  const theme = useTheme();
 
   return (
-    <CategoryText>
-      <CategoryTitle>
-        <Text bold>
-          {t(`notification_settings.category.${category}.title`)}
-        </Text>
-        {category === 'account' && (
-          <Tag size={TagSizes.small} color={theme.color.text.highlight}>
-            {t('notification_settings.always_on')}
-          </Tag>
-        )}
-      </CategoryTitle>
-      <Muted type={TextTypes.Body6}>
-        {t(`notification_settings.category.${category}.description`)}
-      </Muted>
-    </CategoryText>
+    <SettingText>
+      <Text bold>{t(`${labelKey}.title`)}</Text>
+      <Muted type={TextTypes.Body6}>{t(`${labelKey}.description`)}</Muted>
+    </SettingText>
   );
 }
 
@@ -236,26 +159,25 @@ type ChangeHandler = (
   enabled: boolean,
 ) => void;
 
+type ChannelsByCategory = Partial<
+  Record<NotificationCategory, CategorySettings['channels']>
+>;
+
 function Matrix({
-  settings,
+  channelsByCategory,
   onChange,
 }: {
-  settings: Settings;
+  channelsByCategory: ChannelsByCategory;
   onChange: ChangeHandler;
 }) {
   const { t } = useTranslation();
-  const byCategory = Object.fromEntries(
-    settings.categories.map(entry => [entry.category, entry.channels]),
-  );
-  const isShown = (category: NotificationCategory) =>
-    Boolean(byCategory[category]);
 
   return (
     <div>
       <HeaderRow $columns={CHANNELS.length}>
-        <Muted type={TextTypes.Body6}>
-          {t('notification_settings.what_we_tell_you')}
-        </Muted>
+        <Eyebrow type={TextTypes.Body7} bold>
+          {t('notification_settings.group.notifications')}
+        </Eyebrow>
         {CHANNELS.map(({ channel, Icon }) => (
           <ChannelHeading key={channel}>
             <Icon label="" width="16" height="16" />
@@ -265,15 +187,19 @@ function Matrix({
           </ChannelHeading>
         ))}
       </HeaderRow>
-      {NOTIFICATION_CATEGORIES.filter(isShown).map(category => (
+      {NOTIFICATION_CATEGORIES.filter(
+        category => channelsByCategory[category],
+      ).map(category => (
         <Row key={category} $columns={CHANNELS.length}>
-          <CategoryDetails category={category} />
+          <SettingDetails
+            labelKey={`notification_settings.category.${category}`}
+          />
           {CHANNELS.map(({ channel }) => (
             <Cell key={channel}>
               <ChannelSwitch
                 category={category}
                 channel={channel}
-                state={byCategory[category]?.[channel]}
+                state={channelsByCategory[category]?.[channel]}
                 onChange={onChange}
               />
             </Cell>
@@ -284,148 +210,39 @@ function Matrix({
   );
 }
 
-function Cards({
-  settings,
+function SingleSwitchRow({
+  labelKey,
+  category,
+  channel,
+  state,
   onChange,
 }: {
-  settings: Settings;
+  labelKey: string;
+  category: NotificationCategory;
+  channel: NotificationChannel;
+  state?: ChannelState;
   onChange: ChangeHandler;
 }) {
-  const { t } = useTranslation();
-  const byCategory = Object.fromEntries(
-    settings.categories.map(entry => [entry.category, entry.channels]),
-  );
-  const isShown = (category: NotificationCategory) =>
-    Boolean(byCategory[category]);
-
   return (
-    <>
-      {NOTIFICATION_CATEGORIES.filter(isShown).map(category => (
-        <CategoryCard key={category}>
-          <CategoryDetails category={category} />
-          {CHANNELS.filter(
-            ({ channel }) => byCategory[category]?.[channel],
-          ).map(({ channel, Icon }) => (
-            <ChannelRow key={channel}>
-              <Icon label="" width="20" height="20" />
-              <ChannelLabel>
-                <Text>{t(`notification_settings.channel.${channel}`)}</Text>
-              </ChannelLabel>
-              <ChannelSwitch
-                category={category}
-                channel={channel}
-                state={byCategory[category][channel]}
-                onChange={onChange}
-              />
-            </ChannelRow>
-          ))}
-        </CategoryCard>
-      ))}
-    </>
-  );
-}
-
-function SeparateSwitches({
-  settings,
-  onChange,
-  isMobile,
-}: {
-  settings: Settings;
-  onChange: ChangeHandler;
-  isMobile: boolean;
-}) {
-  const { t } = useTranslation();
-  const byCategory = Object.fromEntries(
-    settings.categories.map(entry => [entry.category, entry.channels]),
-  );
-  const shown = SEPARATE_SWITCHES.filter(({ category, channel }) => {
-    const state = byCategory[category]?.[channel];
-    return state && state !== 'unavailable';
-  });
-
-  return (
-    <div>
-      {shown.map(({ category, channel }) => {
-        const details = (
-          <CategoryText>
-            <Text bold>
-              {t(`notification_settings.switch.${channel}.title`)}
-            </Text>
-            <Muted type={TextTypes.Body6}>
-              {t(`notification_settings.switch.${channel}.description`)}
-            </Muted>
-          </CategoryText>
-        );
-        const toggle = (
-          <ChannelSwitch
-            category={category}
-            channel={channel}
-            state={byCategory[category][channel]}
-            onChange={onChange}
-          />
-        );
-        // desktop: line the switch up with the table's last column
-        return isMobile ? (
-          <SwitchRow key={channel}>
-            {details}
-            {toggle}
-          </SwitchRow>
-        ) : (
-          <Row key={channel} $columns={CHANNELS.length}>
-            {details}
-            <LastColumnCell>{toggle}</LastColumnCell>
-          </Row>
-        );
-      })}
-    </div>
-  );
-}
-
-function EmailToggles({
-  settings,
-  onChange,
-  isMobile,
-}: {
-  settings: Settings;
-  onChange: ChangeHandler;
-  isMobile: boolean;
-}) {
-  const emailStates = Object.fromEntries(
-    settings.categories.map(entry => [entry.category, entry.channels.email]),
-  );
-
-  return (
-    <div>
-      <GroupTitle heading="emails" />
-      {EMAIL_CATEGORIES.filter(category => emailStates[category]).map(
-        category => {
-          const toggle = (
-            <ChannelSwitch
-              category={category}
-              channel="email"
-              state={emailStates[category]}
-              onChange={onChange}
-            />
-          );
-          return isMobile ? (
-            <SwitchRow key={category}>
-              <CategoryDetails category={category} />
-              {toggle}
-            </SwitchRow>
-          ) : (
-            <Row key={category} $columns={CHANNELS.length}>
-              <CategoryDetails category={category} />
-              <LastColumnCell>{toggle}</LastColumnCell>
-            </Row>
-          );
-        },
-      )}
-    </div>
+    <Row $columns={CHANNELS.length}>
+      <SpanToLastColumn>
+        <SettingDetails labelKey={labelKey} />
+      </SpanToLastColumn>
+      <LastColumnCell>
+        <ChannelSwitch
+          category={category}
+          channel={channel}
+          state={state}
+          onChange={onChange}
+        />
+      </LastColumnCell>
+    </Row>
   );
 }
 
 function PushPermissionNotice() {
   const { t } = useTranslation();
+  const theme = useTheme();
   const {
     deviceSupported,
     devicePermissionGranted,
@@ -439,16 +256,16 @@ function PushPermissionNotice() {
   const platform = environment.isNative ? '_native' : '';
 
   return (
-    <Notice type={StatusTypes.Info} visible fullWidth>
+    <Note center={false}>
       {t(
         canAskAgain
           ? `notification_settings.push_not_allowed${platform}`
           : `notification_settings.push_blocked${platform}`,
-      )}
+      )}{' '}
       {canAskAgain && (
         <Button
-          appearance={ButtonAppearance.Secondary}
-          size={ButtonSizes.Small}
+          color={theme.color.text.link}
+          variation={ButtonVariations.Inline}
           onClick={requestPermission}
         >
           {t('notification_settings.allow_push')}
@@ -456,21 +273,20 @@ function PushPermissionNotice() {
       )}
       {!canAskAgain && environment.isNative && (
         <Button
-          appearance={ButtonAppearance.Secondary}
-          size={ButtonSizes.Small}
+          color={theme.color.text.link}
+          variation={ButtonVariations.Inline}
           onClick={openNotificationSettings}
         >
           {t('notification_settings.open_device_settings')}
         </Button>
       )}
-    </Notice>
+    </Note>
   );
 }
 
 function NotificationSettings() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const isMobile = useIsBelowBreakpoint(theme.breakpoints.medium);
   const [saveFailed, setSaveFailed] = useState(false);
   const {
     data: settings,
@@ -480,18 +296,29 @@ function NotificationSettings() {
 
   if (!settings && error)
     return (
-      <Notice type={StatusTypes.Error} visible fullWidth>
-        {t('notification_settings.load_failed')}
+      <Note center={false}>
+        {t('notification_settings.load_failed')}{' '}
         <Button
-          appearance={ButtonAppearance.Secondary}
-          size={ButtonSizes.Small}
+          color={theme.color.text.link}
+          variation={ButtonVariations.Inline}
           onClick={() => mutate()}
         >
           {t('notification_settings.retry')}
         </Button>
-      </Notice>
+      </Note>
     );
   if (!settings) return <Loading size={LoadingSizes.Medium} />;
+
+  const channelsByCategory: ChannelsByCategory = Object.fromEntries(
+    settings.categories.map(entry => [entry.category, entry.channels]),
+  );
+  const separateSwitches = SEPARATE_SWITCHES.filter(({ category, channel }) => {
+    const state = channelsByCategory[category]?.[channel];
+    return state && state !== 'unavailable';
+  });
+  const emailCategories = EMAIL_CATEGORIES.filter(
+    category => channelsByCategory[category]?.email,
+  );
 
   const onChange: ChangeHandler = (category, channel, enabled) => {
     setSaveFailed(false);
@@ -506,33 +333,36 @@ function NotificationSettings() {
   return (
     <Wrapper>
       <PushPermissionNotice />
-      <Notice type={StatusTypes.Info} visible fullWidth>
-        <strong>{t('notification_settings.while_active.title')}</strong>
-        <InfoLine>{t('notification_settings.while_active.in_app')}</InfoLine>
-        <InfoLine>
-          {t('notification_settings.while_active.everything_else')}
-        </InfoLine>
-      </Notice>
+      <Note center={false}>{t('notification_settings.while_active')}</Note>
       {saveFailed && (
-        <StatusMessage type={StatusTypes.Error} visible fullWidth>
-          {t('notification_settings.save_failed')}
-        </StatusMessage>
+        <Note center={false}>{t('notification_settings.save_failed')}</Note>
       )}
-      <SeparateSwitches
-        settings={settings}
-        onChange={onChange}
-        isMobile={isMobile}
-      />
-      {isMobile ? (
-        <Cards settings={settings} onChange={onChange} />
-      ) : (
-        <Matrix settings={settings} onChange={onChange} />
-      )}
-      <EmailToggles
-        settings={settings}
-        onChange={onChange}
-        isMobile={isMobile}
-      />
+      <div>
+        {separateSwitches.map(({ category, channel }) => (
+          <SingleSwitchRow
+            key={channel}
+            labelKey={`notification_settings.switch.${channel}`}
+            category={category}
+            channel={channel}
+            state={channelsByCategory[category]?.[channel]}
+            onChange={onChange}
+          />
+        ))}
+      </div>
+      <Matrix channelsByCategory={channelsByCategory} onChange={onChange} />
+      <div>
+        <GroupTitle heading="emails" />
+        {emailCategories.map(category => (
+          <SingleSwitchRow
+            key={category}
+            labelKey={`notification_settings.category.${category}`}
+            category={category}
+            channel="email"
+            state={channelsByCategory[category]?.email}
+            onChange={onChange}
+          />
+        ))}
+      </div>
     </Wrapper>
   );
 }

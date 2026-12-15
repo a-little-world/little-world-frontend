@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import {
-  BellIcon,
   Button,
   ButtonAppearance,
   Card,
@@ -13,6 +12,7 @@ import {
   StatusMessage,
   StatusTypes,
   Text,
+  TextTypes,
 } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -30,13 +30,24 @@ import {
 import { getAppLinkProps } from '../../helpers/links';
 import { withChannelEnabled } from '../../helpers/notificationSettings';
 import { getAppRoute, NOTIFICATION_SETTINGS_ROUTE } from '../../router/routes';
+import Note from '../atoms/Note';
 import ChannelSwitch from '../blocks/NotificationSettings/ChannelSwitch';
 import {
-  CategoryDetails,
   GROUPS,
   GroupTitle,
-  SwitchRow,
+  SettingDetails,
 } from '../blocks/NotificationSettings/NotificationSettings';
+
+const SwitchRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.medium};
+  padding: ${({ theme }) => theme.spacing.xsmall} 0;
+
+  > :first-child {
+    flex: 1;
+  }
+`;
 
 const Bottom = styled.div`
   display: flex;
@@ -44,22 +55,6 @@ const Bottom = styled.div`
   align-items: flex-start;
   gap: ${({ theme }) => theme.spacing.small};
   margin-top: ${({ theme }) => theme.spacing.medium};
-`;
-
-const SettingsHint = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.xxsmall};
-  width: 100%;
-  padding: ${({ theme }) => theme.spacing.small};
-  border-radius: ${({ theme }) => theme.radius.small};
-  background: ${({ theme }) => theme.color.surface.secondary};
-  color: ${({ theme }) => theme.color.text.link};
-
-  > p {
-    flex: 1;
-    color: ${({ theme }) => theme.color.text.primary};
-  }
 `;
 
 const EmailPreferences = () => {
@@ -119,11 +114,13 @@ const EmailPreferences = () => {
             const shown = categories.filter(category => emailStates[category]);
             if (!shown.length) return null;
             return (
-              <div key={heading ?? 'main'}>
-                {heading && <GroupTitle heading={heading} />}
+              <div key={heading}>
+                <GroupTitle heading={heading} />
                 {shown.map(category => (
                   <SwitchRow key={category}>
-                    <CategoryDetails category={category} />
+                    <SettingDetails
+                      labelKey={`notification_settings.category.${category}`}
+                    />
                     <ChannelSwitch
                       category={category}
                       channel="email"
@@ -147,15 +144,15 @@ const EmailPreferences = () => {
             >
               {t('email_preferences.unsubscribe_all')}
             </Button>
-            <SettingsHint>
-              <BellIcon label="" width="18" height="18" />
-              <Text>{t('email_preferences.settings_hint')}</Text>
+            <Note center={false}>
+              {t('email_preferences.settings_hint')}{' '}
               <Link
+                textType={TextTypes.Body6}
                 {...getAppLinkProps(getAppRoute(NOTIFICATION_SETTINGS_ROUTE))}
               >
                 {t('email_preferences.settings_link')}
               </Link>
-            </SettingsHint>
+            </Note>
           </Bottom>
         </>
       )}
