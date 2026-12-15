@@ -4,6 +4,10 @@ import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 
 import { USER_ENDPOINT } from '../../../api/endpoints';
+import {
+  NOTIFICATION_SETTINGS_ENDPOINT,
+  NotificationSettings,
+} from '../../../api/notificationSettings';
 import Modal from '../../atoms/Modal';
 import OnboardingReminderCard from './OnboardingReminderCard';
 
@@ -31,6 +35,12 @@ function OnboardingReminderModal({
   const appointmentStart: string | undefined =
     user?.preMatchingAppointment?.start_time;
   const isDue = isOnboardingReminderDue(user);
+  const { data: settings } = useSWR<NotificationSettings>(
+    isDue ? NOTIFICATION_SETTINGS_ENDPOINT : null,
+  );
+  const hasOnboardingSettings = Boolean(
+    settings?.categories.some(entry => entry.category === 'onboarding'),
+  );
   const [showAfterBooking, setShowAfterBooking] = useState<boolean>();
   // Show the reminder once when the appointment appears during this session. Tracking the
   // previous value also covers a booking that arrives before the first user payload.
@@ -48,7 +58,8 @@ function OnboardingReminderModal({
     }
     hadAppointment.current = hasAppointment;
   }, [user, isDue]);
-  const open = isDue && (requested || Boolean(showAfterBooking));
+  const open =
+    isDue && hasOnboardingSettings && (requested || Boolean(showAfterBooking));
 
   const close = () => {
     setShowAfterBooking(false);
