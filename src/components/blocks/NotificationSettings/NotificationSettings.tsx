@@ -6,11 +6,9 @@ import {
   ButtonAppearance,
   ButtonSizes,
   Card,
-  DashboardIcon,
   Loading,
   LoadingSizes,
   MailIcon,
-  MobileIcon,
   StatusMessage,
   StatusTypes,
   Tag,
@@ -41,10 +39,16 @@ const CHANNELS: {
   channel: NotificationChannel;
   Icon: ComponentType<IconProps>;
 }[] = [
-  { channel: 'in_app', Icon: DashboardIcon },
   { channel: 'push', Icon: BellIcon },
   { channel: 'email', Icon: MailIcon },
-  { channel: 'sms', Icon: MobileIcon },
+];
+
+const SEPARATE_SWITCHES: {
+  category: NotificationCategory;
+  channel: NotificationChannel;
+}[] = [
+  { category: 'messages', channel: 'in_app' },
+  { category: 'matching', channel: 'sms' },
 ];
 
 const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
@@ -113,7 +117,7 @@ const ChannelHeading = styled.div`
   color: ${({ theme }) => theme.color.text.link};
 `;
 
-export const EmailRow = styled.div`
+export const SwitchRow = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.medium};
@@ -128,6 +132,10 @@ export const EmailRow = styled.div`
 const Cell = styled.div`
   display: flex;
   justify-content: center;
+`;
+
+const LastColumnCell = styled(Cell)`
+  grid-column: -2;
 `;
 
 const CategoryText = styled.div`
@@ -302,11 +310,6 @@ function Cards({
               <Icon label="" width="20" height="20" />
               <ChannelLabel>
                 <Text>{t(`notification_settings.channel.${channel}`)}</Text>
-                {byCategory[category][channel] === 'unavailable' && (
-                  <Muted type={TextTypes.Body6}>
-                    {t('notification_settings.sms_needs_number')}
-                  </Muted>
-                )}
               </ChannelLabel>
               <ChannelSwitch
                 category={category}
@@ -322,12 +325,70 @@ function Cards({
   );
 }
 
-function EmailToggles({
+function SeparateSwitches({
   settings,
   onChange,
+  isMobile,
 }: {
   settings: Settings;
   onChange: ChangeHandler;
+  isMobile: boolean;
+}) {
+  const { t } = useTranslation();
+  const byCategory = Object.fromEntries(
+    settings.categories.map(entry => [entry.category, entry.channels]),
+  );
+  const shown = SEPARATE_SWITCHES.filter(({ category, channel }) => {
+    const state = byCategory[category]?.[channel];
+    return state && state !== 'unavailable';
+  });
+
+  return (
+    <div>
+      {shown.map(({ category, channel }) => {
+        const details = (
+          <CategoryText>
+            <Text bold>
+              {t(`notification_settings.switch.${channel}.title`)}
+            </Text>
+            <Muted type={TextTypes.Body6}>
+              {t(`notification_settings.switch.${channel}.description`)}
+            </Muted>
+          </CategoryText>
+        );
+        const toggle = (
+          <ChannelSwitch
+            category={category}
+            channel={channel}
+            state={byCategory[category][channel]}
+            onChange={onChange}
+          />
+        );
+        // desktop: line the switch up with the table's last column
+        return isMobile ? (
+          <SwitchRow key={channel}>
+            {details}
+            {toggle}
+          </SwitchRow>
+        ) : (
+          <Row key={channel} $columns={CHANNELS.length}>
+            {details}
+            <LastColumnCell>{toggle}</LastColumnCell>
+          </Row>
+        );
+      })}
+    </div>
+  );
+}
+
+function EmailToggles({
+  settings,
+  onChange,
+  isMobile,
+}: {
+  settings: Settings;
+  onChange: ChangeHandler;
+  isMobile: boolean;
 }) {
   const emailStates = Object.fromEntries(
     settings.categories.map(entry => [entry.category, entry.channels.email]),
@@ -337,17 +398,27 @@ function EmailToggles({
     <div>
       <GroupTitle heading="emails" />
       {EMAIL_CATEGORIES.filter(category => emailStates[category]).map(
-        category => (
-          <EmailRow key={category}>
-            <CategoryDetails category={category} />
+        category => {
+          const toggle = (
             <ChannelSwitch
               category={category}
               channel="email"
               state={emailStates[category]}
               onChange={onChange}
             />
-          </EmailRow>
-        ),
+          );
+          return isMobile ? (
+            <SwitchRow key={category}>
+              <CategoryDetails category={category} />
+              {toggle}
+            </SwitchRow>
+          ) : (
+            <Row key={category} $columns={CHANNELS.length}>
+              <CategoryDetails category={category} />
+              <LastColumnCell>{toggle}</LastColumnCell>
+            </Row>
+          );
+        },
       )}
     </div>
   );
@@ -447,12 +518,21 @@ function NotificationSettings() {
           {t('notification_settings.save_failed')}
         </StatusMessage>
       )}
+      <SeparateSwitches
+        settings={settings}
+        onChange={onChange}
+        isMobile={isMobile}
+      />
       {isMobile ? (
         <Cards settings={settings} onChange={onChange} />
       ) : (
         <Matrix settings={settings} onChange={onChange} />
       )}
-      <EmailToggles settings={settings} onChange={onChange} />
+      <EmailToggles
+        settings={settings}
+        onChange={onChange}
+        isMobile={isMobile}
+      />
     </Wrapper>
   );
 }
