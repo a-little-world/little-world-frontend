@@ -401,10 +401,25 @@ function NotificationSettings() {
   const theme = useTheme();
   const isMobile = useIsBelowBreakpoint(theme.breakpoints.medium);
   const [saveFailed, setSaveFailed] = useState(false);
-  const { data: settings, mutate } = useSWR<Settings>(
-    NOTIFICATION_SETTINGS_ENDPOINT,
-  );
+  const {
+    data: settings,
+    error,
+    mutate,
+  } = useSWR<Settings>(NOTIFICATION_SETTINGS_ENDPOINT);
 
+  if (!settings && error)
+    return (
+      <Notice type={StatusTypes.Error} visible fullWidth>
+        {t('notification_settings.load_failed')}
+        <Button
+          appearance={ButtonAppearance.Secondary}
+          size={ButtonSizes.Small}
+          onClick={() => mutate()}
+        >
+          {t('notification_settings.retry')}
+        </Button>
+      </Notice>
+    );
   if (!settings) return <Loading size={LoadingSizes.Medium} />;
 
   const onChange: ChangeHandler = (category, channel, enabled) => {

@@ -1412,6 +1412,8 @@
   "notification_settings.while_active.in_app": "Updates show up in the app, not as push. Calls open the call screen.",
   "notification_settings.while_active.everything_else": "Everything else arrives as usual.",
   "notification_settings.save_failed": "Couldn't save your change. Please try again.",
+  "notification_settings.load_failed": "Couldn't load your notification settings.",
+  "notification_settings.retry": "Try again",
   "notification_settings.what_we_tell_you": "What we tell you about",
   "notification_settings.channel.push": "Push",
   "notification_settings.channel.in_app": "In-app",
