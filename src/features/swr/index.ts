@@ -7,6 +7,7 @@ import {
   USER_ENDPOINT,
 } from '../../api/endpoints';
 import { apiFetch } from '../../api/helpers';
+import { NOTIFICATION_SETTINGS_ENDPOINT } from '../../api/notificationSettings';
 
 export const revalidateMatches = () =>
   mutate(
@@ -25,7 +26,8 @@ export const resetUserQueries = () => {
       typeof key === 'string' &&
       (key.includes(USER_ENDPOINT) ||
         key.includes(MATCHES_ENDPOINT) ||
-        key.includes(NOTIFICATIONS_ENDPOINT)),
+        key.includes(NOTIFICATIONS_ENDPOINT) ||
+        key.includes(NOTIFICATION_SETTINGS_ENDPOINT)),
     undefined,
   );
 };
