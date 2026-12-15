@@ -78,11 +78,11 @@ function OnboardingReminderCard({
   const start = new Date(appointmentStart);
 
   const save = async () => {
+    if (isOn('push')) requestPermission();
     setIsSaving(true);
     setError('');
     try {
       const updated = await saveOnboardingReminder(choices);
-      if (isOn('push')) requestPermission();
       mutateGlobal(NOTIFICATION_SETTINGS_ENDPOINT, updated, {
         revalidate: false,
       });
