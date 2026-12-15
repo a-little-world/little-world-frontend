@@ -29,6 +29,8 @@ export const resetUserQueries = () => {
         key.includes(NOTIFICATIONS_ENDPOINT) ||
         key.includes(NOTIFICATION_SETTINGS_ENDPOINT)),
     undefined,
+    // only called at logout so revalidation would fail
+    { revalidate: false },
   );
 };
 
