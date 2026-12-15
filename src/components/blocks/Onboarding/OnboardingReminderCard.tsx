@@ -67,9 +67,8 @@ function OnboardingReminderCard({
   )?.channels;
   if (!onboarding) return null;
 
-  const hasSms = onboarding.sms === 'on' || onboarding.sms === 'locked';
-  const offered = CHANNELS.filter(channel =>
-    channel === 'sms' ? hasSms : onboarding[channel],
+  const offered = CHANNELS.filter(
+    channel => onboarding[channel] && onboarding[channel] !== 'unavailable',
   );
   const isLocked = (channel: NotificationChannel) =>
     onboarding[channel] === 'locked';
