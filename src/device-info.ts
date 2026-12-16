@@ -27,8 +27,15 @@ export async function getDeviceInfo(): Promise<DeviceInfo> {
   };
 
   if (!environment.isNative) return browserInfo;
-  return {
-    ...browserInfo,
-    ...(await useNativeStore.getState().getDeviceInfo()),
-  };
+  const nativeDeviceInfo = await useNativeStore.getState().getDeviceInfo();
+  return { ...browserInfo, ...nativeDeviceInfo };
+}
+
+export async function getDevicePayload(
+  includeDetails: boolean,
+): Promise<DeviceInfo> {
+  const platform = environment.isNative ? 'native' : 'web';
+  if (!includeDetails) return { platform };
+  const deviceInfo = await getDeviceInfo();
+  return { platform, ...deviceInfo };
 }

@@ -21,8 +21,9 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTheme } from 'styled-components';
 
-import { submitFeedback } from '../../../api/feedback';
+import { submitHelpForm } from '../../../api';
 import { PendingSurvey, SurveyAnswers } from '../../../api/surveys';
+import { getDevicePayload } from '../../../device-info';
 import {
   getAppRoute,
   getAppSubpageRoute,
@@ -69,6 +70,9 @@ function Feedback() {
     title: t('help.feedback.general.title'),
     description: '',
     submit_button: t('help.feedback.general.submit'),
+    show_after_submit: false,
+    after_submit_title: '',
+    after_submit_text: '',
     questions: [
       {
         id: 'rating',
@@ -87,17 +91,24 @@ function Feedback() {
 
   const submitGeneral = async (answers: SurveyAnswers) => {
     setSubmitError(null);
-    try {
-      await submitFeedback({
-        kind: 'general',
-        details: { rating: answers.rating as number },
-        message: answers.message as string | undefined,
-        includeDeviceInfo,
-      });
-      setIsSent(true);
-    } catch (error: any) {
-      setSubmitError(t(error?.message || 'error.server_error'));
-    }
+    const data = new FormData();
+    data.append('kind', 'general');
+    data.append('rating', String(answers.rating));
+    if (answers.message) data.append('message', String(answers.message));
+    const devicePayload = await getDevicePayload(includeDeviceInfo);
+    data.append('device', JSON.stringify(devicePayload));
+    await submitHelpForm(
+      data,
+      () => setIsSent(true),
+      (error: any) =>
+        setSubmitError(
+          t(
+            typeof error?.message === 'string'
+              ? error.message
+              : 'error.server_issue',
+          ),
+        ),
+    );
   };
 
   if (isSent && feedbackKind) {

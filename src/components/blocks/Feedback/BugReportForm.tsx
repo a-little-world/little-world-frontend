@@ -20,15 +20,16 @@ import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from 'styled-components';
 
-import { submitFeedback } from '../../../api/feedback';
+import { submitHelpForm } from '../../../api';
+import { getDevicePayload } from '../../../device-info';
 import DeviceInfoOption from './DeviceInfoOption';
 import { FeedbackForm } from './Feedback.styles';
 
 const AREAS = {
-  calls: 'Video calls',
-  chat: 'Chat',
-  matching: 'Matching',
-  profile: 'Profile & settings',
+  calls: 'video_calls',
+  chat: 'chat',
+  matching: 'matching',
+  profile: 'profile',
 };
 type AreaChoice = keyof typeof AREAS | 'other';
 const AREA_CHOICES = [...Object.keys(AREAS), 'other'] as AreaChoice[];
@@ -59,23 +60,28 @@ function BugReportForm({ onSent }: { onSent: () => void }) {
 
   const onValid = async ({ area, areaOther, message }: BugReportFields) => {
     setSubmitError(null);
-    try {
-      await submitFeedback({
-        kind: 'bug',
-        details: {
-          area:
-            area === 'other'
-              ? areaOther.trim()
-              : AREAS[area as keyof typeof AREAS],
-        },
-        message,
-        attachments: screenshots,
-        includeDeviceInfo,
-      });
-      onSent();
-    } catch (error: any) {
-      setSubmitError(t(error?.message || 'error.server_error'));
-    }
+    const data = new FormData();
+    data.append('kind', 'technical');
+    data.append(
+      'keywords',
+      area === 'other' ? areaOther.trim() : AREAS[area as keyof typeof AREAS],
+    );
+    data.append('message', message);
+    const devicePayload = await getDevicePayload(includeDeviceInfo);
+    data.append('device', JSON.stringify(devicePayload));
+    screenshots.forEach(file => data.append('file', file, file.name));
+    await submitHelpForm(
+      data,
+      () => onSent(),
+      (error: any) =>
+        setSubmitError(
+          t(
+            typeof error?.message === 'string'
+              ? error.message
+              : 'error.server_issue',
+          ),
+        ),
+    );
   };
 
   return (
