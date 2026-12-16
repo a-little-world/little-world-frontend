@@ -1,207 +1,52 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+
+import { Switch } from '@a-little-world/little-world-design-system';
+import { useTranslation } from 'react-i18next';
+import useSWR from 'swr';
 
 import {
-  Loading,
-  LoadingSizes,
-  StatusMessage,
-  StatusTypes,
-  Switch,
-} from '@a-little-world/little-world-design-system';
-import { Controller, useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router-dom';
-import styled, { css } from 'styled-components';
-import useSWR, { mutate } from 'swr';
+  NOTIFICATION_SETTINGS_ENDPOINT,
+  NotificationSettings,
+  updateNotificationSetting,
+} from '../../../api/notificationSettings';
+import { withChannelEnabled } from '../../../helpers/notificationSettings';
 
-import { USER_ENDPOINT } from '../../../api/endpoints';
-import { apiFetch } from '../../../api/helpers';
-import { mutateUserData } from '../../../api/index';
-import { onFormError } from '../../../helpers/form';
-
-const MailingListsWrapper = styled.div<{ $centred?: boolean; $width?: string }>`
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: ${({ theme }) => theme.spacing.xxsmall};
-  width: ${({ $width }) => $width || '100%'};
-  max-width: 400px;
-
-  ${({ theme, $centred }) =>
-    $centred &&
-    css`
-      min-height: 232px; // height of content
-      margin: ${theme.spacing.small} auto 0;
-    `}
-`;
-
-const CategoryForm = styled.form`
-  display: flex;
-  gap: ${({ theme }) => theme.spacing.xxsmall};
-`;
-
-const MailingLists = ({
-  inline,
-  hideLabel,
-  width,
-}: {
-  inline?: boolean;
-  hideLabel?: boolean;
-  width?: string;
-}) => {
+const MailingLists = ({ hideLabel }: { hideLabel?: boolean }) => {
   const { t } = useTranslation();
-  const { control, getValues, setError, watch, handleSubmit } = useForm();
-  const { data: user } = useSWR(USER_ENDPOINT);
-
-  const subscribed = user?.profile.newsletter_subscribed;
-
-  const onFormSuccess = _data => {
-    mutate(USER_ENDPOINT);
-  };
-
-  const onError = e => {
-    onFormError({ e, formFields: getValues(), setError, t });
-  };
-
-  const onToggle = data => {
-    mutateUserData(data, onFormSuccess, onError);
-  };
-
-  useEffect(() => {
-    const subscription = watch(() => handleSubmit(onToggle)());
-
-    return () => subscription.unsubscribe();
-  }, [handleSubmit, watch]);
-
-  return (
-    <MailingListsWrapper $width={width}>
-      <form>
-        <Controller
-          defaultValue={subscribed}
-          name="newsletter_subscribed"
-          control={control}
-          render={({
-            field: { onChange, onBlur, value, name, ref },
-            fieldState: { error },
-          }) => (
-            <Switch
-              id="newsletter_subscribed"
-              name={name}
-              inputRef={ref}
-              onCheckedChange={val => onChange({ target: { value: val } })}
-              onBlur={onBlur}
-              value={value}
-              defaultChecked={value}
-              error={error?.message}
-              label={
-                hideLabel
-                  ? undefined
-                  : t('mailing_lists.newsletter_subscription_toggle')
-              }
-              labelInline={inline}
-              required={false}
-            />
-          )}
-        />
-      </form>
-    </MailingListsWrapper>
+  const [saveFailed, setSaveFailed] = useState(false);
+  const { data: settings, mutate } = useSWR<NotificationSettings>(
+    NOTIFICATION_SETTINGS_ENDPOINT,
   );
-};
+  if (!settings) return null;
 
-export const SingleCategoryToggle = ({ category, emailSettingsData }) => {
-  const { t } = useTranslation();
-  const { control, watch, handleSubmit } = useForm();
+  const subscribed =
+    settings.categories.find(entry => entry.category === 'newsletter')?.channels
+      .email === 'on';
 
-  // const onError = e => {
-  //   onFormError({ e, formFields: getValues(), setError, t });
-  // };
-
-  const { emailSettingsHash } = useParams();
-
-  // const onFormSuccess = data => {};
-
-  const onToggle = data => {
-    const chageSubscribe = data[category] ? 'subscribe' : 'unsubscribe';
-
-    apiFetch(
-      `/api/email_settings/${emailSettingsHash}/${category}/${chageSubscribe}`,
-      {
-        method: 'POST',
-        body: {},
-      },
-    );
+  const onToggle = (enabled: boolean) => {
+    setSaveFailed(false);
+    mutate(updateNotificationSetting('newsletter', 'email', enabled), {
+      optimisticData: current =>
+        withChannelEnabled(current ?? settings, 'newsletter', 'email', enabled),
+      rollbackOnError: true,
+      revalidate: false,
+    }).catch(() => setSaveFailed(true));
   };
 
-  useEffect(() => {
-    const subscription = watch(() => handleSubmit(onToggle)());
-
-    return () => subscription.unsubscribe();
-  }, [handleSubmit, watch]);
-
   return (
-    <CategoryForm>
-      <Controller
-        defaultValue={
-          !emailSettingsData.unsubscribed_categories.includes(category)
-        }
-        name={category}
-        control={control}
-        render={({
-          field: { onChange, onBlur, value, name, ref },
-          fieldState: { error },
-        }) => (
-          <Switch
-            id={category}
-            name={name}
-            inputRef={ref}
-            onCheckedChange={val => onChange({ target: { value: val } })}
-            onBlur={onBlur}
-            value={value}
-            defaultChecked={value}
-            error={error?.message}
-            description={t(`mailing_lists.${category}_description`)}
-            label={t(`mailing_lists.${category}_label_toggle`)}
-            labelInline
-            fullWidth
-            required={false}
-          />
-        )}
-      />
-    </CategoryForm>
-  );
-};
-
-export const DynamicPublicMailingListsSettings = () => {
-  const { t } = useTranslation();
-
-  const { emailSettingsHash } = useParams();
-  const [saved] = useState(false);
-
-  const {
-    data: emailSettingsData,
-    error,
-    isLoading,
-  } = useSWR(`/api/email_settings/${emailSettingsHash}/`, apiFetch);
-
-  return (
-    <MailingListsWrapper $centred>
-      {isLoading ? (
-        <Loading size={LoadingSizes.Medium} />
-      ) : (
-        emailSettingsData?.categories.map((category: string) => (
-          <SingleCategoryToggle
-            key={category}
-            category={category}
-            emailSettingsData={emailSettingsData}
-          />
-        ))
-      )}
-      <StatusMessage
-        visible={saved || error?.message}
-        type={saved ? StatusTypes.Success : StatusTypes.Error}
-      >
-        {saved ? t('mailing_lists.success_message') : error?.message}
-      </StatusMessage>
-    </MailingListsWrapper>
+    <Switch
+      id="newsletter_subscribed"
+      checked={subscribed}
+      onCheckedChange={onToggle}
+      error={saveFailed ? t('notification_settings.save_failed') : undefined}
+      label={
+        hideLabel
+          ? undefined
+          : t('mailing_lists.newsletter_subscription_toggle')
+      }
+      aria-label={t('mailing_lists.newsletter_subscription_toggle')}
+      required={false}
+    />
   );
 };
 

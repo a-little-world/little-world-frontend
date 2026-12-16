@@ -136,6 +136,7 @@ const nbtTopics: Record<string, string[]> = {
   ],
   help: ['contact', 'faqs'],
   resources: ['trainings', 'german', 'beginners', 'story', 'partners'],
+  settings: ['account', 'notifications'],
 };
 
 const externalLinksTopics: Record<string, string> = {
@@ -143,7 +144,12 @@ const externalLinksTopics: Record<string, string> = {
   stories: 'https://home.little-world.com/stories',
 };
 
-type ContentSelectorUse = 'ourWorld' | 'main' | 'help' | 'resources';
+type ContentSelectorUse =
+  | 'ourWorld'
+  | 'main'
+  | 'help'
+  | 'resources'
+  | 'settings';
 
 type ContentSelectorProps = {
   disableIfSelected?: boolean;

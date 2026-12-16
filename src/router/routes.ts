@@ -38,6 +38,7 @@ export const HELP_ROUTE = 'help';
 export const HELP_CONTACT_ROUTE = 'help/contact';
 export const HELP_FAQS_ROUTE = 'help/faqs';
 export const SETTINGS_ROUTE = 'settings';
+export const NOTIFICATION_SETTINGS_ROUTE = 'settings/notifications';
 export const LOGIN_ROUTE = 'login';
 export const SIGN_UP_ROUTE = 'sign-up';
 export const ADVENT_LANDING_ROUTE = 'advents-gespraeche';

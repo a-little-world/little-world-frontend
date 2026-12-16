@@ -22,6 +22,7 @@ import { USER_ENDPOINT } from '../../../api/endpoints';
 import { formatDate, formatTime } from '../../../helpers/date';
 import { openCalFallback, whenCalReady } from '../../../hooks/useCalEmbed';
 import { getAppRoute, USER_FORM_ROUTES } from '../../../router/routes';
+import { isOnboardingReminderDue } from '../Onboarding/OnboardingReminderModal';
 import { PROFILE_CARD_HEIGHT } from './ProfileCard';
 
 const StyledCard = styled(Card)<{ $hasMatch?: boolean }>`
@@ -87,8 +88,10 @@ const getCardState = ({
 
 export function SearchingCard({
   setShowCancel,
+  onUpdateOnboardingReminder,
 }: {
   setShowCancel: (showCancel: boolean) => void;
+  onUpdateOnboardingReminder: () => void;
 }) {
   const {
     t,
@@ -198,6 +201,15 @@ export function SearchingCard({
           >
             {t(`searching_card.${cardState}_cta`)}
           </AppointmentButton>
+          {isOnboardingReminderDue(user) && (
+            <AppointmentButton
+              onClick={onUpdateOnboardingReminder}
+              variation={ButtonVariations.Inline}
+              $isLink
+            >
+              {t('onboarding_reminder.update')}
+            </AppointmentButton>
+          )}
         </>
       )}
     </StyledCard>

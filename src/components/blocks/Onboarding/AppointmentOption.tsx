@@ -40,10 +40,12 @@ function AppointmentOption({
   bookAppointmentLink,
   onboardingAppointment,
   joinCallLink,
+  onUpdateReminder,
 }: {
   bookAppointmentLink?: string;
   onboardingAppointment?: { start_time: string; end_time: string };
   joinCallLink?: string;
+  onUpdateReminder?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const isBooked = !!onboardingAppointment?.start_time;
@@ -111,6 +113,15 @@ function AppointmentOption({
             >
               {t('searching_card.pre_match_call_booked_cta')}
             </Button>
+            {onUpdateReminder && (
+              <Button
+                onClick={onUpdateReminder}
+                appearance={ButtonAppearance.Secondary}
+                size={ButtonSizes.Stretch}
+              >
+                {t('onboarding_reminder.update')}
+              </Button>
+            )}
           </StackedCardFooter>
         </>
       )}

@@ -25,6 +25,7 @@ import MainContentSelector, {
   type MainSubpage,
 } from '../blocks/MainContentSelector';
 import NotificationPanel from '../blocks/NotificationPanel';
+import OnboardingReminderModal from '../blocks/Onboarding/OnboardingReminderModal';
 import PartnerProfiles from '../blocks/PartnerProfiles';
 import RandomCalls from './RandomCalls/RandomCalls';
 
@@ -56,6 +57,8 @@ function Main() {
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
   const [showCancelSearching, setShowCancelSearching] = useState(false);
+  const [onboardingReminderRequested, setOnboardingReminderRequested] =
+    useState(false);
   useSystemModalBlocker(showCancelSearching, 'home-cancel-searching');
 
   const handlePageChange = async (page: number) => {
@@ -136,6 +139,9 @@ function Main() {
             <PartnerProfiles
               currentPage={currentPage}
               setShowCancel={setShowCancelSearching}
+              onUpdateOnboardingReminder={() =>
+                setOnboardingReminderRequested(true)
+              }
               totalPaginations={totalPages}
             />
             <NotificationPanel />
@@ -149,6 +155,10 @@ function Main() {
           )}
         </>
       )}
+      <OnboardingReminderModal
+        requested={onboardingReminderRequested}
+        onClose={() => setOnboardingReminderRequested(false)}
+      />
       {showCancelSearching && (
         <Modal
           open={showCancelSearching}

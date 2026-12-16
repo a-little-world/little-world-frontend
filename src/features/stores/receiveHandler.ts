@@ -6,6 +6,13 @@ import { TokenStatus } from '../../api/types';
 
 export type NotificationPayload = Pick<MessagePayload, 'notification' | 'data'>;
 
+export interface PushPermission {
+  supported: boolean;
+  permissionSet: boolean;
+  granted: boolean;
+  canAskAgain: boolean;
+}
+
 export type DomCommunicationResponse =
   | { ok: true; data?: any | undefined }
   | { ok: false; error: string };
@@ -51,6 +58,16 @@ export type DomCommunicationMessage =
     }
   | {
       action: 'GET_INTEGRITY_TOKEN';
+      requestId?: string;
+      payload: {};
+    }
+  | {
+      action: 'PUSH_PERMISSION_CHANGED';
+      requestId?: string;
+      payload: PushPermission;
+    }
+  | {
+      action: 'OPEN_NOTIFICATION_SETTINGS';
       requestId?: string;
       payload: {};
     }

@@ -152,7 +152,10 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
   // Held after a successful answer that has a follow-up screen, so a pending refetch cannot
   // unmount the card and close this modal while that screen is showing.
   const [keptSurvey, setKeptSurvey] = useState<PendingSurvey | null>(null);
-  const shownSurvey = keptSurvey ?? pendingSurvey;
+  // Once a card is open, a pending refetch can be null because marking it shown started the
+  // cooldown. Keep the card until the user submits or closes it.
+  const [heldSurvey, setHeldSurvey] = useState<PendingSurvey | null>(null);
+  const shownSurvey = keptSurvey ?? pendingSurvey ?? heldSurvey;
 
   const unconfirmedMatch = matches?.unconfirmed?.results?.[0] ?? null;
   const proposals = matches?.proposed?.results ?? [];
@@ -218,9 +221,15 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
   }, [location.pathname, refetchPendingSurvey]);
 
   useEffect(() => {
+    if (pendingSurvey) setHeldSurvey(pendingSurvey);
+  }, [pendingSurvey?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
     if (keptSurvey) return;
     if (!pendingSurvey) {
-      dismissModal(ModalTypes.SURVEY.id);
+      // Do not close an already-open card: the close handlers own that, and a pending
+      // refetch returns null once the shown offer is inside its cooldown.
+      if (!heldSurvey) dismissModal(ModalTypes.SURVEY.id);
       return;
     }
 
@@ -253,14 +262,16 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
 
   /** Resolves to whether the submit went through, so closing can fall back to a dismissal. */
   const handleSurveySubmit = async (answers: SurveyAnswers) => {
-    if (!pendingSurvey) return false;
-    const followUp = afterSubmitScreen(pendingSurvey);
+    const survey = keptSurvey ?? pendingSurvey ?? heldSurvey;
+    if (!survey) return false;
+    const followUp = afterSubmitScreen(survey);
     try {
-      await submitSurvey({ surveyId: pendingSurvey.id, answers });
+      await submitSurvey({ surveyId: survey.id, answers });
       if (followUp) {
-        setKeptSurvey(pendingSurvey);
+        setKeptSurvey(survey);
         return true;
       }
+      setHeldSurvey(null);
       closeModal();
       await refetchPendingSurvey();
       return true;
@@ -280,25 +291,28 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
       // does not reopen the form from the stale pending response.
       await refetchPendingSurvey({ survey: null }, { revalidate: true });
       setKeptSurvey(null);
+      setHeldSurvey(null);
       closeModal();
       return;
     }
 
-    if (!pendingSurvey) {
+    const survey = pendingSurvey ?? heldSurvey;
+    if (!survey) {
       closeModal();
       return;
     }
 
     const answers = surveyAnswersRef.current;
     if (
-      shouldSubmitOnClose(pendingSurvey.questions, answers) &&
+      shouldSubmitOnClose(survey.questions, answers) &&
       (await handleSurveySubmit(answers))
     ) {
       return;
     }
 
+    setHeldSurvey(null);
     closeModal();
-    await dismissSurvey(pendingSurvey.id).catch(() => null);
+    await dismissSurvey(survey.id).catch(() => null);
     await refetchPendingSurvey();
   };
 
@@ -357,7 +371,7 @@ export const FullAppLayout = ({ children }: { children: ReactNode }) => {
         label={
           keptSurvey
             ? afterSubmitScreen(keptSurvey)?.title || keptSurvey.title
-            : pendingSurvey?.title
+            : shownSurvey?.title
         }
       >
         {!!shownSurvey && (

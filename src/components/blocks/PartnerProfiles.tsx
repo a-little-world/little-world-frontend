@@ -79,9 +79,11 @@ const Matches = styled.div`
 
 function PartnerProfiles({
   setShowCancel,
+  onUpdateOnboardingReminder,
   currentPage,
 }: {
   setShowCancel: (show: boolean) => void;
+  onUpdateOnboardingReminder: () => void;
   currentPage: number;
 }) {
   const { t } = useTranslation();
@@ -141,7 +143,12 @@ function PartnerProfiles({
     }
 
     if (user?.isSearching) {
-      return <SearchingCard setShowCancel={setShowCancel} />;
+      return (
+        <SearchingCard
+          setShowCancel={setShowCancel}
+          onUpdateOnboardingReminder={onUpdateOnboardingReminder}
+        />
+      );
     }
 
     if (user?.canSearchAgain === false) {

@@ -12,7 +12,7 @@ import useSWR from 'swr';
 
 import { IS_AUTHENTICATED_ENDPOINT, USER_ENDPOINT } from './api/endpoints';
 import useNotificationStore from './features/stores/notification';
-import { enableFirebase, enableNotificationsInProfile } from './firebase-util';
+import { enableFirebase } from './firebase-util';
 import {
   handleNotificationClicked,
   showNotificationToast,
@@ -22,7 +22,7 @@ import {
   ADVENT_LANDING_ROUTE,
   getAppRoute,
   isActiveRoute,
-  SETTINGS_ROUTE,
+  NOTIFICATION_SETTINGS_ROUTE,
 } from './router/routes';
 
 const SHOW_NOTIFICATION_PERMISSION_TOAST_KEY =
@@ -33,12 +33,9 @@ function FireBase() {
     revalidateOnMount: false,
     revalidateOnFocus: false,
   });
-
   const { data: isAuthenticated } = useSWR<boolean>(IS_AUTHENTICATED_ENDPOINT);
 
   const unsubscribeRef = useRef<Unsubscribe | undefined>(undefined);
-  const userNotificationsEnabled =
-    userData?.profile?.push_notifications_enabled;
 
   const toast = useToast();
   const navigate = useNavigate();
@@ -72,46 +69,21 @@ function FireBase() {
   }, [navigate]);
 
   const deviceSupported = useNotificationStore(s => s.deviceSupported);
-  const notificationsEnabled = useNotificationStore(
-    s => s.notificationsEnabled,
-  );
   const devicePermissionSet = useNotificationStore(s => s.devicePermissionSet);
   const devicePermissionGranted = useNotificationStore(
     s => s.devicePermissionGranted,
   );
   const setDeviceSupported = useNotificationStore(s => s.setDeviceSupported);
-  const setNotificationsEnabled = useNotificationStore(
-    s => s.setNotificationsEnabled,
+  const setBrowserPermission = useNotificationStore(
+    s => s.setBrowserPermission,
   );
-  const setDevicePermissionSet = useNotificationStore(
-    s => s.setDevicePermissionSet,
-  );
-  const setDevicePermissionGranted = useNotificationStore(
-    s => s.setDevicePermissionGranted,
-  );
+  const requestPermission = useNotificationStore(s => s.requestPermission);
 
   const permissionStatus = globalThis.Notification?.permission;
   useEffect(() => {
-    setDevicePermissionSet(
-      permissionStatus !== undefined && permissionStatus !== 'default',
-    );
-    setDevicePermissionGranted(permissionStatus === 'granted');
+    setBrowserPermission(permissionStatus);
     isSupported().then(setDeviceSupported);
-  }, [
-    permissionStatus,
-    setDevicePermissionSet,
-    setDevicePermissionGranted,
-    setDeviceSupported,
-  ]);
-
-  useEffect(() => {
-    if (
-      userNotificationsEnabled !== undefined &&
-      userNotificationsEnabled !== null
-    ) {
-      setNotificationsEnabled(userNotificationsEnabled);
-    }
-  }, [userNotificationsEnabled, setNotificationsEnabled]);
+  }, [permissionStatus, setBrowserPermission, setDeviceSupported]);
 
   const showNotificationPermissionToast = useMemo(
     () => localStorage.getItem(SHOW_NOTIFICATION_PERMISSION_TOAST_KEY) === null,
@@ -126,8 +98,7 @@ function FireBase() {
     if (
       suppressNotificationToast ||
       !deviceSupported ||
-      notificationsEnabled === undefined || // profile not loaded yet
-      (devicePermissionSet && notificationsEnabled) ||
+      devicePermissionSet ||
       !showNotificationPermissionToast ||
       toastShownRef.current
     ) {
@@ -138,18 +109,11 @@ function FireBase() {
     const width = Math.min((window?.innerWidth ?? 650) - 50, 600);
     const showActionButton = width > 450;
 
-    const titleKey = notificationsEnabled
-      ? 'push_notifications.permission_missing.title'
-      : 'push_notifications.initial_toast.enable.title';
-    const descriptionKey = notificationsEnabled
-      ? 'push_notifications.permission_missing.description'
-      : 'push_notifications.initial_toast.enable.description';
-
     const setHideToast = () =>
       localStorage.setItem(SHOW_NOTIFICATION_PERMISSION_TOAST_KEY, 'false');
     toast.showToast({
-      title: t(titleKey),
-      description: t(descriptionKey),
+      title: t('push_notifications.initial_toast.enable.title'),
+      description: t('push_notifications.initial_toast.enable.description'),
       actionText: showActionButton
         ? t('push_notifications.request_permission')
         : undefined,
@@ -163,17 +127,12 @@ function FireBase() {
       onActionClick: showActionButton
         ? () => {
             setHideToast();
-            enableNotificationsInProfile();
-
-            Notification.requestPermission().then(permission => {
-              setDevicePermissionSet(permission !== 'default');
-              setDevicePermissionGranted(permission === 'granted');
-            });
+            requestPermission();
           }
         : undefined,
       onClick: () => {
         setHideToast();
-        navigate(getAppRoute(SETTINGS_ROUTE));
+        navigate(getAppRoute(NOTIFICATION_SETTINGS_ROUTE));
       },
       onClose: () => {
         setHideToast();
@@ -182,11 +141,9 @@ function FireBase() {
   }, [
     suppressNotificationToast,
     deviceSupported,
-    notificationsEnabled,
     devicePermissionSet,
     showNotificationPermissionToast,
-    setDevicePermissionGranted,
-    setDevicePermissionSet,
+    requestPermission,
     toast,
     t,
     navigate,

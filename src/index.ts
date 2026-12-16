@@ -19,4 +19,5 @@ export type {
   DomCommunicationMessageFn,
   DomCommunicationResponse,
   NotificationPayload,
+  PushPermission,
 } from './features/stores/receiveHandler';
