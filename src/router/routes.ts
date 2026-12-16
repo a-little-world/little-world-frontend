@@ -39,6 +39,8 @@ export const HELP_CONTACT_ROUTE = 'help/contact';
 export const HELP_FAQS_ROUTE = 'help/faqs';
 export const SETTINGS_ROUTE = 'settings';
 export const LOGIN_ROUTE = 'login';
+/** Optional second step for accounts with a TOTP second factor; only reached from Login. */
+export const TWO_FACTOR_LOGIN_ROUTE = 'login/2fa';
 export const SIGN_UP_ROUTE = 'sign-up';
 export const ADVENT_LANDING_ROUTE = 'advents-gespraeche';
 export const ADVENT_LANDING_PARTNER_ROUTE = 'advents-gespraeche/:partnerSlug';
@@ -88,6 +90,7 @@ export const SELF_ONBOARDING_ROUTE = 'onboarding/walkthrough';
 // them would bounce forever once `next` is always set on the login redirect.
 const PUBLIC_NEXT_ROOTS = [
   LOGIN_ROUTE,
+  TWO_FACTOR_LOGIN_ROUTE,
   SIGN_UP_ROUTE,
   FORGOT_PASSWORD_ROUTE,
   RESET_PASSWORD_ROUTE.split('/')[0],
