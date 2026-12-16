@@ -21,9 +21,10 @@ import {
 import useNotificationStore from '../../../features/stores/notification';
 import { formatDate, formatTime } from '../../../helpers/date';
 import ButtonsContainer from '../../atoms/ButtonsContainer';
+import Note from '../../atoms/Note';
 import ModalCard, { ModalTitle } from '../Cards/ModalCard';
 
-const CHANNELS: NotificationChannel[] = ['push', 'email', 'sms'];
+const CHANNELS: NotificationChannel[] = ['push', 'sms'];
 
 const Options = styled.div`
   border: 1px solid ${({ theme }) => theme.color.border.subtle};
@@ -113,6 +114,7 @@ function OnboardingReminderCard({
           </OptionRow>
         ))}
       </Options>
+      <Note center={false}>{t('onboarding_reminder.email_note')}</Note>
       {error && (
         <StatusMessage type={StatusTypes.Error} visible>
           {error}

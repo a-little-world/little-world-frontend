@@ -1439,6 +1439,7 @@
   "onboarding_reminder.description": "Dein Onboarding-Gespräch ist am {{date}}. Wähle, wie wir dir vorher Bescheid geben.",
   "onboarding_reminder.save": "Speichern",
   "onboarding_reminder.update": "Erinnerung ändern",
+  "onboarding_reminder.email_note": "Eine Erinnerung per E-Mail bekommst du in jedem Fall.",
   "nbt_account": "Konto",
   "nbt_notifications": "Benachrichtigungen"
 }

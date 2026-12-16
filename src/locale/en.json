@@ -1447,6 +1447,7 @@
   "onboarding_reminder.description": "Your onboarding call is on {{date}}. Pick how we let you know before it starts.",
   "onboarding_reminder.save": "Save",
   "onboarding_reminder.update": "Update reminder",
+  "onboarding_reminder.email_note": "You'll get an email reminder either way.",
   "nbt_account": "Account",
   "nbt_notifications": "Notifications"
 }
