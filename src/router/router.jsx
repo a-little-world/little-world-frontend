@@ -49,6 +49,7 @@ import Training from '../components/views/Resources/Trainings/Training';
 import Settings from '../components/views/Settings';
 import SignUp from '../components/views/SignUp';
 import SurveyPage from '../components/views/Survey/SurveyPage';
+import TwoFactorLogin from '../components/views/TwoFactorLogin';
 import VerifyEmail from '../components/views/VerifyEmail';
 import VideoCall from '../components/views/VideoCall';
 import { STORAGE_KEYS } from '../constants';
@@ -115,6 +116,7 @@ import {
   SURVEY_ROUTE,
   TRAINING_ROUTE,
   TRAININGS_ROUTE,
+  TWO_FACTOR_LOGIN_ROUTE,
   USER_FORM_ROUTE,
   USER_PROFILE_ROUTE,
   VERIFY_EMAIL_ROUTE,
@@ -253,6 +255,7 @@ export function getWebRouter() {
       errorElement: <RouterError Layout={FormLayout} />,
       children: [
         { path: LOGIN_ROUTE, element: <Login /> },
+        { path: TWO_FACTOR_LOGIN_ROUTE, element: <TwoFactorLogin /> },
         { path: SIGN_UP_ROUTE, element: <SignUp /> },
         { path: FORGOT_PASSWORD_ROUTE, element: <ForgotPassword /> },
         { path: RESET_PASSWORD_ROUTE, element: <ResetPassword /> },
@@ -394,6 +397,7 @@ export function getNativeRouter() {
       errorElement: <RouterError Layout={FormLayout} />,
       children: [
         { path: LOGIN_ROUTE, element: <Login /> },
+        { path: TWO_FACTOR_LOGIN_ROUTE, element: <TwoFactorLogin /> },
         { path: '', element: <Login /> },
         { path: '/', element: <Login /> },
         { path: SIGN_UP_ROUTE, element: <SignUp /> },
