@@ -1019,6 +1019,8 @@
   "random_calls.lobby_description": "We're looking for a great match for you.\nThis usually only takes 1–2 minutes.",
   "random_calls.lobby_description_waiting": "Everyone is currently in a call. Hang tight: as soon as someone becomes available, you'll get a suggestion.",
   "random_calls.lobby_description_waiting_partners": "All available partners are currently in a call. Hang tight: as soon as someone is free, you'll get a suggestion.",
+  "random_calls.lobby_learner_calls": "I'm also happy to talk to another learner.",
+  "random_calls.lobby_learner_calls_error": "We couldn't save your choice. Please try again.",
   "random_calls.lobby_enable_mic_or_video_to_join": "Enable your mic or video to join",
   "random_calls.lobby_cancel_search": "Cancel search",
   "random_calls.lobby_joining_in_x_seconds": "Joining in {{ seconds }} seconds",

@@ -16,6 +16,21 @@ export const getLobbyStatus = (url: string) =>
     method: 'GET',
   });
 
+/** Whether a waiting learner can opt in to calls with other learners, and whether they did. */
+export interface LearnerCallsState {
+  available: boolean;
+  accepted: boolean;
+}
+
+export const setLearnerCalls = (
+  lobbyUuid: string,
+  accepted: boolean,
+): Promise<LearnerCallsState> =>
+  apiFetch(`/api/random_calls/lobby/${lobbyUuid}/learner_calls`, {
+    method: 'POST',
+    body: { accepted },
+  });
+
 export const acceptMatch = (lobbyUuid: string, matchUuid: string) =>
   apiFetch(`/api/random_calls/lobby/${lobbyUuid}/match/${matchUuid}/accept`, {
     method: 'POST',

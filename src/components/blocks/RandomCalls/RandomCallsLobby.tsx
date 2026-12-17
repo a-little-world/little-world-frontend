@@ -7,6 +7,7 @@ import {
   CardContent,
   CardFooter,
   CardHeader,
+  Checkbox,
   ClockIcon,
   ExclamationIcon,
   Loading,
@@ -43,8 +44,10 @@ import {
   getLobbyStatus,
   joinLobby,
   rejectMatch,
+  setLearnerCalls,
+  type LearnerCallsState,
 } from '../../../api/randomCalls';
-import { COMMUNITY_EVENT_FREQUENCIES, USER_TYPES } from '../../../constants';
+import { COMMUNITY_EVENT_FREQUENCIES } from '../../../constants';
 import { environment } from '../../../environment';
 import {
   getDeviceOptions,
@@ -172,6 +175,17 @@ const RelativeCard = styled(ProposalCard)`
   position: relative;
 `;
 
+const LearnerCallsOption = styled.label`
+  display: flex;
+  align-items: flex-start;
+  gap: ${({ theme }) => theme.spacing.xsmall};
+  cursor: pointer;
+`;
+
+const LearnerCallsCheckbox: typeof Checkbox = styled(Checkbox)`
+  flex-shrink: 0;
+`;
+
 const RandomCallSetup = ({
   onCancel,
   onJoinComplete,
@@ -181,6 +195,8 @@ const RandomCallSetup = ({
   limitedPartners = false,
   onDeviceChoicesChange,
   onPermissionErrorsChange,
+  learnerCalls,
+  onLearnerCallsChange,
   error,
 }: {
   onCancel: () => void;
@@ -195,6 +211,9 @@ const RandomCallSetup = ({
     audio: boolean;
     video: boolean;
   }) => void;
+  /** From the lobby status; the server decides when a learner may opt in. */
+  learnerCalls?: LearnerCallsState;
+  onLearnerCallsChange: (accepted: boolean) => void;
   error?: string | null;
 }) => {
   const { t } = useTranslation();
@@ -211,7 +230,6 @@ const RandomCallSetup = ({
 
   const switchesEnabled = false;
   const sameGenderSwitchRef = useRef<HTMLButtonElement>(null);
-  const inclLearnersSwitchRef = useRef<HTMLButtonElement>(null);
 
   // Start countdown when permissions are granted
   useEffect(() => {
@@ -349,14 +367,18 @@ const RandomCallSetup = ({
             onCheckedChange={() => {}}
           />
         )}
-        {switchesEnabled && user?.profile?.user_type === USER_TYPES.learner && (
-          <Switch
-            inputRef={inclLearnersSwitchRef as RefObject<HTMLButtonElement>}
-            label={t('random_calls.lobby_switch_learners')}
-            labelTooltip={t('random_calls.lobby_switch_learners_tooltip')}
-            labelInline
-            onCheckedChange={() => {}}
-          />
+        {hasJoinedLobby && learnerCalls?.available && (
+          <LearnerCallsOption htmlFor="random-call-learner-calls">
+            <LearnerCallsCheckbox
+              id="random-call-learner-calls"
+              checked={learnerCalls.accepted}
+              required={false}
+              onCheckedChange={value => onLearnerCallsChange(value === true)}
+            />
+            <Text tag="span" type={TextTypes.Body5}>
+              {t('random_calls.lobby_learner_calls')}
+            </Text>
+          </LearnerCallsOption>
         )}
         {error && (
           <StatusMessage type={StatusTypes.Error} visible>
@@ -808,6 +830,29 @@ const RandomCallsLobby = ({
     }
   }, [lobbyUuid, mutateRCState, onCancel]);
 
+  const handleLearnerCallsChange = async (accepted: boolean) => {
+    setError(null);
+    try {
+      // Through the status cache, so a poll already in flight cannot flip the checkbox back. The
+      // refetch afterwards picks up a partner found by opting in.
+      await mutateRCState(
+        async (current: any) => ({
+          ...current,
+          learner_calls: await setLearnerCalls(lobbyUuid, accepted),
+        }),
+        {
+          optimisticData: (current: any) => ({
+            ...current,
+            learner_calls: { available: true, accepted },
+          }),
+          rollbackOnError: true,
+        },
+      );
+    } catch (_err: any) {
+      setError(t('random_calls.lobby_learner_calls_error'));
+    }
+  };
+
   const handleCancel = async () => {
     setError(null);
     isManualRejectPending.current = false;
@@ -989,6 +1034,8 @@ const RandomCallsLobby = ({
             limitedPartners={limitedPartners}
             onDeviceChoicesChange={setDeviceChoices}
             onPermissionErrorsChange={handlePermissionErrorsChange}
+            learnerCalls={statusData?.learner_calls}
+            onLearnerCallsChange={handleLearnerCallsChange}
             error={error}
           />
         );
@@ -1025,6 +1072,8 @@ const RandomCallsLobby = ({
           limitedPartners={limitedPartners}
           onDeviceChoicesChange={setDeviceChoices}
           onPermissionErrorsChange={handlePermissionErrorsChange}
+          learnerCalls={statusData?.learner_calls}
+          onLearnerCallsChange={handleLearnerCallsChange}
           error={error}
         />
       );
