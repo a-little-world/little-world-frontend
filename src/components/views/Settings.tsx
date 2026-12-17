@@ -6,6 +6,7 @@ import {
   ButtonSizes,
   ButtonVariations,
   Card,
+  InputError,
   Link,
   PencilIcon,
   Select,
@@ -126,7 +127,7 @@ const AccountSettings = styled.div`
   gap: ${({ theme }) => theme.spacing.medium};
 `;
 
-function ListItem({ section, label, value, setEditing }) {
+function ListItem({ section, label, value, error, setEditing }) {
   const { t } = useTranslation();
   const theme = useTheme();
 
@@ -146,6 +147,11 @@ function ListItem({ section, label, value, setEditing }) {
           {t('settings.edit_button')}
         </Button>
       </Field>
+      {error && (
+        <InputError visible textAlign="left">
+          {t(error)}
+        </InputError>
+      )}
     </SettingsItem>
   );
 }
@@ -403,6 +409,11 @@ function Settings() {
                     label === 'display_language'
                       ? t(`settings.display_language_${data[label]}`)
                       : data[label]
+                  }
+                  error={
+                    label === 'phone_mobile'
+                      ? profile.phone_mobile_error
+                      : undefined
                   }
                   setEditing={setEditing}
                 />
