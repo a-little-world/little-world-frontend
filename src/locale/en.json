@@ -1408,7 +1408,7 @@
   "notification_settings.push_not_allowed_native": "Enable push notifications to get notified about new messages and calls right away.",
   "notification_settings.push_blocked_native": "Push notifications are turned off. Turn them on in your device settings.",
   "notification_settings.open_device_settings": "Open settings",
-  "notification_settings.while_active": "While you're using Little World, messages, calls and matches only show up in the app.",
+  "notification_settings.while_active": "While you're using Little World, messages and calls only show up in the app. You'll still get emails about your matches.",
   "notification_settings.save_failed": "Couldn't save your change. Please try again.",
   "notification_settings.load_failed": "Couldn't load your notification settings.",
   "notification_settings.retry": "Try again",

@@ -1401,7 +1401,7 @@
   "notification_settings.push_not_allowed_native": "Aktiviere Push-Benachrichtigungen, um sofort von neuen Nachrichten und Anrufen zu erfahren.",
   "notification_settings.push_blocked_native": "Push-Benachrichtigungen sind ausgeschaltet. Schalte sie in den Geräteeinstellungen ein.",
   "notification_settings.open_device_settings": "Einstellungen öffnen",
-  "notification_settings.while_active": "Während du Little World nutzt, bekommst du Nachrichten, Anrufe und Matches nur in der App.",
+  "notification_settings.while_active": "Während du Little World nutzt, bekommst du Nachrichten und Anrufe nur in der App. E-Mails zu deinen Matches bekommst du trotzdem.",
   "notification_settings.save_failed": "Deine Änderung konnte nicht gespeichert werden. Bitte versuche es noch einmal.",
   "notification_settings.load_failed": "Deine Benachrichtigungseinstellungen konnten nicht geladen werden.",
   "notification_settings.retry": "Erneut versuchen",
