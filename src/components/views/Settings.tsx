@@ -150,8 +150,9 @@ function ListItem({ section, label, value, setEditing }) {
   );
 }
 
-function EditFieldCard({ label, valueIn, setEditing }) {
+function EditFieldCard({ label, valueIn, setEditing, canRemovePhone }) {
   const { t, i18n } = useTranslation();
+  const theme = useTheme();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const type = types[label];
@@ -192,6 +193,11 @@ function EditFieldCard({ label, valueIn, setEditing }) {
     } else {
       mutateUserData(data, onResponseSuccess, onError);
     }
+  };
+
+  const removePhoneNumber = () => {
+    setIsSubmitting(true);
+    mutateUserData({ phone_mobile: '' }, onResponseSuccess, onError);
   };
 
   useEffect(() => {
@@ -299,6 +305,16 @@ function EditFieldCard({ label, valueIn, setEditing }) {
             defaultValue={valueIn}
             type={types[label]}
           />
+        )}
+        {label === 'phone_mobile' && valueIn && canRemovePhone && (
+          <Button
+            variation={ButtonVariations.Inline}
+            color={theme.color.text.link}
+            disabled={isSubmitting}
+            onClick={removePhoneNumber}
+          >
+            {t('settings.personal_phone_mobile_remove')}
+          </Button>
         )}
         <StyledFormMessage
           visible={!!errors?.root?.serverError}
@@ -425,6 +441,7 @@ function Settings() {
           valueIn={data[editing]}
           repeat={repeaters.includes(editing)}
           setEditing={setEditing}
+          canRemovePhone={!user.forceMatchEligible}
         />
       </Modal>
       <Modal
