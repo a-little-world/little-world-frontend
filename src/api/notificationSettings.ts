@@ -10,7 +10,6 @@ export type NotificationCategory =
   | 'calls'
   | 'matching'
   | 'onboarding'
-  | 'random_call_reminder'
   | 'account'
   | 'journeys'
   | 'community'
