@@ -11,19 +11,19 @@ import {
 } from '@a-little-world/little-world-design-system';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { mutate } from 'swr';
 
 import { login } from '../../api';
 import { IS_AUTHENTICATED_ENDPOINT, USER_ENDPOINT } from '../../api/endpoints';
 import { onFormError, registerInput } from '../../helpers/form';
+import {
+  clearPendingTwoFactorCredentials,
+  getPendingTwoFactorCredentials,
+  type TwoFactorCredentials,
+} from '../../helpers/two_factor_credentials';
 import { LOGIN_ROUTE } from '../../router/routes';
 import { StyledCard, StyledCta, StyledForm, Title } from './SignUp.styles';
-
-interface TwoFactorCredentials {
-  email: string;
-  password: string;
-}
 
 const TwoFactorForm = ({ email, password }: TwoFactorCredentials) => {
   const { t } = useTranslation();
@@ -57,6 +57,7 @@ const TwoFactorForm = ({ email, password }: TwoFactorCredentials) => {
         setIsSubmitting(false);
         return;
       }
+      clearPendingTwoFactorCredentials();
       mutate(USER_ENDPOINT, loginData, false);
       mutate(IS_AUTHENTICATED_ENDPOINT, true, false);
     } catch (e: any) {
@@ -113,6 +114,7 @@ const TwoFactorForm = ({ email, password }: TwoFactorCredentials) => {
           to={`/${LOGIN_ROUTE}`}
           buttonAppearance={ButtonAppearance.Secondary}
           buttonSize={ButtonSizes.Stretch}
+          onClick={clearPendingTwoFactorCredentials}
         >
           {t('login.two_factor_back')}
         </Link>
@@ -122,8 +124,7 @@ const TwoFactorForm = ({ email, password }: TwoFactorCredentials) => {
 };
 
 const TwoFactorLogin = () => {
-  const location = useLocation();
-  const credentials = location.state as TwoFactorCredentials | null;
+  const credentials = getPendingTwoFactorCredentials();
 
   // Direct visits and refreshes lose the in-memory credentials; start the normal login again.
   if (!credentials?.email || !credentials?.password) {

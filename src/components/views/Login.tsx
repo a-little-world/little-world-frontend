@@ -17,6 +17,7 @@ import useSWR, { mutate } from 'swr';
 import { login } from '../../api';
 import { IS_AUTHENTICATED_ENDPOINT, USER_ENDPOINT } from '../../api/endpoints';
 import { onFormError, registerInput } from '../../helpers/form';
+import { setPendingTwoFactorCredentials } from '../../helpers/two_factor_credentials';
 import useQueryParam, { useRemoveQueryParam } from '../../hooks/useQueryParam';
 import {
   FORGOT_PASSWORD_ROUTE,
@@ -78,12 +79,16 @@ const Login = () => {
       .then(loginData => {
         setIsSubmitting(false);
         if (loginData?.two_factor_required) {
-          // The password was accepted, but no session exists yet. The code page keeps the
-          // credentials in router state (never in the URL) and resends them with the code.
-          navigate(
-            { pathname: `/${TWO_FACTOR_LOGIN_ROUTE}`, search: location.search },
-            { state: { email: data.email, password: data.password } },
-          );
+          // The password was accepted, but no session exists yet. Keep the credentials in
+          // memory only (never in router/history state) for the second step.
+          setPendingTwoFactorCredentials({
+            email: data.email,
+            password: data.password,
+          });
+          navigate({
+            pathname: `/${TWO_FACTOR_LOGIN_ROUTE}`,
+            search: location.search,
+          });
           return;
         }
         mutate(USER_ENDPOINT, loginData, false);
