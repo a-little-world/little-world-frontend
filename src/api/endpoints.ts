@@ -48,3 +48,4 @@ export const PARTNER_ACCESS_ENDPOINT = '/api/partner/access/';
 export const PARTNER_GUEST_NAME_ENDPOINT = '/api/partner/guest-name/';
 export const PARTNER_COMPLETE_ACCOUNT_ENDPOINT =
   '/api/partner/complete-account/';
+export const SNOOZE_UPDATE_PROMPTS_ENDPOINT = '/api/updates/snooze';

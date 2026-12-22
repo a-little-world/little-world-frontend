@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 import {
   Button,
   ButtonAppearance,
@@ -9,6 +11,8 @@ import {
 } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
 
+import { SNOOZE_UPDATE_PROMPTS_ENDPOINT } from '../../api/endpoints';
+import { apiFetch } from '../../api/helpers';
 import { useClientUpdateStore } from '../../features/stores/clientUpdate';
 import ButtonsContainer from '../atoms/ButtonsContainer';
 import Modal from '../atoms/Modal';
@@ -16,7 +20,25 @@ import Modal from '../atoms/Modal';
 function ClientUpdateDialog() {
   const { t } = useTranslation();
   const { update, dismissed, inCall, dismiss } = useClientUpdateStore();
+  // asked only once a prompt is due: 'later' on any of the user's devices
+  const [snoozed, setSnoozed] = useState<boolean | null>(null);
+  const optionalPromptDue = update === 'available' && !dismissed;
+
+  useEffect(() => {
+    if (!optionalPromptDue || snoozed !== null) return;
+    apiFetch<{ snoozed: boolean }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT)
+      .then(response => setSnoozed(response.snoozed))
+      .catch(() => setSnoozed(false));
+  }, [optionalPromptDue, snoozed]);
+
   if (!update || inCall) return null;
+
+  const later = () => {
+    dismiss();
+    apiFetch(SNOOZE_UPDATE_PROMPTS_ENDPOINT, { method: 'POST' }).catch(
+      () => null,
+    );
+  };
 
   const required = update === 'required';
   const title = t(
@@ -36,7 +58,7 @@ function ClientUpdateDialog() {
       </CardContent>
       <ButtonsContainer>
         {!required && (
-          <Button appearance={ButtonAppearance.Secondary} onClick={dismiss}>
+          <Button appearance={ButtonAppearance.Secondary} onClick={later}>
             {t('client_update.later')}
           </Button>
         )}
@@ -52,7 +74,11 @@ function ClientUpdateDialog() {
       {card}
     </Modal>
   ) : (
-    <Modal open={!dismissed} onClose={dismiss} label={title}>
+    <Modal
+      open={optionalPromptDue && snoozed === false}
+      onClose={later}
+      label={title}
+    >
       {card}
     </Modal>
   );
