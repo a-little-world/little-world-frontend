@@ -8,6 +8,7 @@ import { API_OPTIONS_ENDPOINT } from './api/endpoints';
 import App from './App';
 import MessageCard from './components/blocks/Cards/MessageCard';
 import FormLayout from './components/blocks/Layout/FormLayout';
+import { useClientUpdateStore } from './features/stores/clientUpdate';
 import { updateTranslationResources } from './i18n';
 import reportWebVitals from './reportWebVitals';
 import { Root } from './router/router';
@@ -15,7 +16,8 @@ import { Root } from './router/router';
 let root;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function renderApp({ user, apiTranslations, apiOptions }) {
+export function renderApp({ user, apiTranslations, apiOptions, buildId }) {
+  useClientUpdateStore.setState({ buildId });
   updateTranslationResources({ apiTranslations }); // Adds all form translations from the backend!
   // If not in development just render ...
   const container = document.getElementById('root');
