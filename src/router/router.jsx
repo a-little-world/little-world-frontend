@@ -15,6 +15,7 @@ import {
 import useSWR from 'swr';
 
 import { IS_AUTHENTICATED_ENDPOINT } from '../api/endpoints';
+import ClientUpdateDialog from '../components/blocks/ClientUpdateDialog';
 import RouterError from '../components/blocks/ErrorView/ErrorView';
 import Form from '../components/blocks/Form/Form';
 import FormLayout from '../components/blocks/Layout/FormLayout';
@@ -192,6 +193,7 @@ export const Root = ({
           </AuthGuard>
         )}
         {!standalone && !environment.isNative && <FireBase />}
+        {!standalone && !environment.isNative && <ClientUpdateDialog />}
         {restoreScroll && <ScrollRestoration />}
         {restoreScroll && <OutletScroll />}
         <GlobalStyles />

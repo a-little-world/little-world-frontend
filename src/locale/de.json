@@ -1417,5 +1417,11 @@
   "a11y.archive_note": "Notiz archivieren",
   "a11y.delete_note": "Notiz löschen",
   "a11y.dialog": "Dialog",
-  "a11y.close_dialog": "Schließen"
+  "a11y.close_dialog": "Schließen",
+  "client_update.available_title": "Update verfügbar",
+  "client_update.required_title": "Update erforderlich",
+  "client_update.available_text": "Eine neue Version von Little World ist verfügbar. Lade die Seite neu, um sie zu nutzen.",
+  "client_update.required_text": "Diese Version von Little World wird nicht mehr unterstützt. Bitte lade die Seite neu, um fortzufahren.",
+  "client_update.later": "Später",
+  "client_update.reload": "Neu laden"
 }

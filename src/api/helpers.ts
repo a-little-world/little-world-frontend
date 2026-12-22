@@ -8,6 +8,10 @@ import {
   useDebugStore,
   useNavigationStore,
 } from '../features/stores';
+import {
+  FRONTEND_API_LEVEL,
+  useClientUpdateStore,
+} from '../features/stores/clientUpdate';
 import useNativeStore from '../features/stores/nativeStore';
 import { LOGIN_ROUTE, sanitizeNext } from '../router/routes';
 import {
@@ -131,6 +135,7 @@ async function apiFetchWeb<T = any>(
     Accept: 'application/json',
     'Content-Type': 'application/json',
     'X-CSRFToken': Cookies.get('csrftoken') || '',
+    'X-Client-Platform': 'web',
   };
   if (environment.allowNgrokRequests) {
     defaultHeaders['ngrok-skip-browser-warning'] = '69420';
@@ -138,6 +143,11 @@ async function apiFetchWeb<T = any>(
 
   if (useTagsOnly) {
     defaultHeaders['X-UseTagsOnly'] = 'true';
+  }
+
+  const { buildId } = useClientUpdateStore.getState();
+  if (buildId) {
+    defaultHeaders['X-Client-Version'] = buildId;
   }
 
   const fetchOptions: RequestInit = {
@@ -161,6 +171,9 @@ async function apiFetchWeb<T = any>(
       `${getEffectiveBackendUrl()}${endpoint}`,
       fetchOptions,
     );
+    useClientUpdateStore
+      .getState()
+      .reportUpdate(response.headers.get('X-Client-Update'));
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -207,8 +220,15 @@ const serializeFormData = (formData: FormData) => {
 
 export async function apiFetch<T = any>(
   endpoint: string,
-  options: ApiFetchOptions = {},
+  apiOptions: ApiFetchOptions = {},
 ): Promise<T> {
+  const options = {
+    ...apiOptions,
+    headers: {
+      'X-Frontend-Api-Level': String(FRONTEND_API_LEVEL),
+      ...apiOptions.headers,
+    },
+  };
   if (!environment.isNative) return apiFetchWeb(endpoint, options);
 
   const { apiFetchNative } = useNativeStore.getState();

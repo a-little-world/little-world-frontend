@@ -1425,5 +1425,11 @@
   "a11y.archive_note": "Archive note",
   "a11y.delete_note": "Delete note",
   "a11y.dialog": "Dialog",
-  "a11y.close_dialog": "Close"
+  "a11y.close_dialog": "Close",
+  "client_update.available_title": "Update available",
+  "client_update.required_title": "Update required",
+  "client_update.available_text": "A new version of Little World is available. Reload the page to use it.",
+  "client_update.required_text": "This version of Little World is no longer supported. Please reload the page to continue.",
+  "client_update.later": "Later",
+  "client_update.reload": "Reload"
 }

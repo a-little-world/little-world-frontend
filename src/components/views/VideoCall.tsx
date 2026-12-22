@@ -63,6 +63,7 @@ import {
   useNavigationStore,
   useReceiveHandlerStore,
 } from '../../features/stores';
+import { useClientUpdateStore } from '../../features/stores/clientUpdate';
 import { createEncryptedRoom, isE2EEAvailable } from '../../helpers/e2ee';
 import useKeyboardShortcut from '../../hooks/useKeyboardShortcut';
 import useMediaQuery from '../../hooks/useMediaQuery';
@@ -669,6 +670,12 @@ function VideoCall() {
         if (!mountedRef.current) useCallTracksStore.getState().releaseTracks();
       });
     };
+  }, []);
+
+  useEffect(() => {
+    const { setInCall } = useClientUpdateStore.getState();
+    setInCall(true);
+    return () => setInCall(false);
   }, []);
 
   // Native hosts the call in a WebView and needs to know when to redirect the
