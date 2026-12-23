@@ -1,7 +1,7 @@
 import { apiFetch } from './helpers';
 
-export const areUpdatePromptsSnoozed = async (): Promise<boolean> => {
-  const { snoozed } = await apiFetch<{ snoozed: boolean }>(
+export const areUpdatePromptsSnoozed = async (): Promise<boolean | null> => {
+  const { snoozed } = await apiFetch<{ snoozed: boolean | null }>(
     '/api/updates/snooze',
   );
   return snoozed;

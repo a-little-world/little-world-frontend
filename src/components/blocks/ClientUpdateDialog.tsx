@@ -44,16 +44,17 @@ function ClientUpdateDialog() {
     hiddenAt.current = null;
 
     const reloadDue = hiddenFor >= RELOAD_AFTER_HIDDEN_MS;
-    if (update && !inCall && reloadDue && navigator.onLine)
+    if (update && reloadDue && navigator.onLine) {
       // let a clicked notification open its page first, the reload stays on it
       setTimeout(() => {
         if (!useClientUpdateStore.getState().inCall) window.location.reload();
       }, NOTIFICATION_NAVIGATION_MS);
-    // may have expired
-    else if (snoozed)
+    } else if (snoozed !== null) {
+      // may have changed in another tab or expired
       areUpdatePromptsSnoozed()
         .then(setSnoozed)
         .catch(() => null);
+    }
   });
 
   useEffect(() => {

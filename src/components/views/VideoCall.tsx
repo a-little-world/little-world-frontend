@@ -674,6 +674,7 @@ function VideoCall() {
 
   // Native hosts the call in a WebView and needs to know when to redirect the
   // hardware volume keys at the stream the call audio is actually on.
+  // The update dialog waits for the end of the call.
   useEffect(() => {
     const notify = (inCall: boolean) => {
       useClientUpdateStore.getState().setInCall(inCall);
