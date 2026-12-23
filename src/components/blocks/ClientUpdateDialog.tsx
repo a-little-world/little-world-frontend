@@ -40,10 +40,14 @@ function ClientUpdateDialog() {
     const hiddenFor = Date.now() - hiddenAt.current;
     hiddenAt.current = null;
 
-    if (update && !inCall && hiddenFor >= RELOAD_AFTER_HIDDEN_MS)
+    const reloadDue = hiddenFor >= RELOAD_AFTER_HIDDEN_MS;
+    if (update && !inCall && reloadDue && navigator.onLine)
       window.location.reload();
     // may have expired
-    else if (snoozed) setSnoozed(null);
+    else if (snoozed)
+      apiFetch<{ snoozed: boolean }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT)
+        .then(response => setSnoozed(response.snoozed))
+        .catch(() => null);
   });
 
   useEffect(() => {
