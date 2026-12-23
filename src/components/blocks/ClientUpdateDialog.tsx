@@ -18,6 +18,7 @@ import ButtonsContainer from '../atoms/ButtonsContainer';
 import Modal from '../atoms/Modal';
 
 const RELOAD_AFTER_HIDDEN_MS = 30 * 60 * 1000;
+const NOTIFICATION_NAVIGATION_MS = 1000;
 
 function ClientUpdateDialog() {
   const { t } = useTranslation();
@@ -42,7 +43,10 @@ function ClientUpdateDialog() {
 
     const reloadDue = hiddenFor >= RELOAD_AFTER_HIDDEN_MS;
     if (update && !inCall && reloadDue && navigator.onLine)
-      window.location.reload();
+      // let a clicked notification open its page first, the reload stays on it
+      setTimeout(() => {
+        if (!useClientUpdateStore.getState().inCall) window.location.reload();
+      }, NOTIFICATION_NAVIGATION_MS);
     // may have expired
     else if (snoozed)
       apiFetch<{ snoozed: boolean }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT)

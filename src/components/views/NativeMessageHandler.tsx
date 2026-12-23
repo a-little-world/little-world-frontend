@@ -194,6 +194,25 @@ function NativeMessageHandler() {
 
           return response;
         }
+        case 'GET_CURRENT_PATH': {
+          if (!requestId) {
+            throw new Error('Received native message without request id');
+          }
+
+          const response: DomCommunicationResponse = {
+            ok: true,
+            // the native router keeps the path in the hash
+            data: { path: window.location.hash.slice(1) },
+          };
+
+          sendMessageToReactNative!({
+            action: 'RESPONSE',
+            requestId,
+            payload: response,
+          });
+
+          return response;
+        }
         case 'GET_WINDOW_ORIGIN': {
           if (!requestId) {
             throw new Error('Received native message without request id');

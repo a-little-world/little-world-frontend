@@ -35,6 +35,11 @@ export type DomCommunicationMessage =
       payload: {};
     }
   | {
+      action: 'GET_CURRENT_PATH';
+      requestId?: string;
+      payload: {};
+    }
+  | {
       action: 'GET_WINDOW_ORIGIN';
       requestId?: string;
       payload: {};
