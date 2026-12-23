@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 import {
   Button,
@@ -17,6 +17,8 @@ import { useClientUpdateStore } from '../../features/stores/clientUpdate';
 import ButtonsContainer from '../atoms/ButtonsContainer';
 import Modal from '../atoms/Modal';
 
+const RELOAD_AFTER_HIDDEN_MS = 30 * 60 * 1000;
+
 function ClientUpdateDialog() {
   const { t } = useTranslation();
   const { update, snoozed, inCall, setSnoozed } = useClientUpdateStore();
@@ -27,6 +29,28 @@ function ClientUpdateDialog() {
       .then(response => setSnoozed(response.snoozed))
       .catch(() => setSnoozed(false));
   }, [update, snoozed, setSnoozed]);
+
+  const hiddenAt = useRef<number | null>(null);
+  const onVisibilityChange = useEffectEvent(() => {
+    if (document.hidden) {
+      hiddenAt.current = Date.now();
+      return;
+    }
+    if (hiddenAt.current === null) return;
+    const hiddenFor = Date.now() - hiddenAt.current;
+    hiddenAt.current = null;
+
+    if (update && !inCall && hiddenFor >= RELOAD_AFTER_HIDDEN_MS)
+      window.location.reload();
+    // may have expired
+    else if (snoozed) setSnoozed(null);
+  });
+
+  useEffect(() => {
+    const listener = () => onVisibilityChange();
+    document.addEventListener('visibilitychange', listener);
+    return () => document.removeEventListener('visibilitychange', listener);
+  }, []);
 
   if (!update || inCall) return null;
 

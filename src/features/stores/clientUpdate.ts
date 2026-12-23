@@ -12,7 +12,7 @@ interface ClientUpdateState {
   snoozed: boolean | null;
   inCall: boolean;
   reportUpdate: (update: string | null) => void;
-  setSnoozed: (snoozed: boolean) => void;
+  setSnoozed: (snoozed: boolean | null) => void;
   setInCall: (inCall: boolean) => void;
 }
 
