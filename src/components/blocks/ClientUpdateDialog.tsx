@@ -11,8 +11,10 @@ import {
 } from '@a-little-world/little-world-design-system';
 import { useTranslation } from 'react-i18next';
 
-import { SNOOZE_UPDATE_PROMPTS_ENDPOINT } from '../../api/endpoints';
-import { apiFetch } from '../../api/helpers';
+import {
+  areUpdatePromptsSnoozed,
+  snoozeUpdatePrompts,
+} from '../../api/clientUpdate';
 import { useClientUpdateStore } from '../../features/stores/clientUpdate';
 import ButtonsContainer from '../atoms/ButtonsContainer';
 import Modal from '../atoms/Modal';
@@ -26,8 +28,8 @@ function ClientUpdateDialog() {
 
   useEffect(() => {
     if (update !== 'available' || snoozed !== null) return;
-    apiFetch<{ snoozed: boolean }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT)
-      .then(response => setSnoozed(response.snoozed))
+    areUpdatePromptsSnoozed()
+      .then(setSnoozed)
       .catch(() => setSnoozed(false));
   }, [update, snoozed, setSnoozed]);
 
@@ -49,8 +51,8 @@ function ClientUpdateDialog() {
       }, NOTIFICATION_NAVIGATION_MS);
     // may have expired
     else if (snoozed)
-      apiFetch<{ snoozed: boolean }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT)
-        .then(response => setSnoozed(response.snoozed))
+      areUpdatePromptsSnoozed()
+        .then(setSnoozed)
         .catch(() => null);
   });
 
@@ -64,9 +66,7 @@ function ClientUpdateDialog() {
 
   const later = () => {
     setSnoozed(true);
-    apiFetch(SNOOZE_UPDATE_PROMPTS_ENDPOINT, { method: 'POST' }).catch(
-      () => null,
-    );
+    snoozeUpdatePrompts().catch(() => null);
   };
 
   const required = update === 'required';

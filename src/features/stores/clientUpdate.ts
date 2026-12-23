@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-// raise when adapting to a backend change that older frontends can't handle
+// raise to make older frontends update, see docs/data-and-state.md
 export const FRONTEND_API_LEVEL = 1;
 
 type ClientUpdate = 'available' | 'required';
