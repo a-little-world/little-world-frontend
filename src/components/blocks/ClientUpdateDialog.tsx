@@ -52,7 +52,11 @@ function ClientUpdateDialog() {
     } else if (snoozed !== null) {
       // may have changed in another tab or expired
       areUpdatePromptsSnoozed()
-        .then(setSnoozed)
+        .then(result => {
+          // "Later" may have been clicked meanwhile
+          if (useClientUpdateStore.getState().snoozed === snoozed)
+            setSnoozed(result);
+        })
         .catch(() => null);
     }
   });
