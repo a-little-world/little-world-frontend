@@ -80,6 +80,9 @@ Work on a branch off `main`, open a PR **against `main`**, and only open a PR
 
 Merging into `main` also notifies the native repo (`notify-native` workflow), so
 the mobile app can bump its submodule reference and open its own PR.
+The change reaches the apps with the next native release, as an OTA update
+without store review if no native code changed. See
+[Store release or OTA update](https://github.com/a-little-world/little-world-native/blob/main/README.md#store-release-or-ota-update).
 
 Version bumps use [Changesets](https://github.com/changesets/changesets):
 
