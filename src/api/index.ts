@@ -112,15 +112,21 @@ export const postUserProfileUpdate = (
 export async function login({
   email,
   password,
+  twoFactorCode,
 }: {
   email: string;
   password: string;
+  twoFactorCode?: string;
 }) {
   if (!environment.isNative) {
     const loginData = await apiFetch(`/api/user/login/`, {
       method: 'POST',
       useTagsOnly: true,
-      body: { email, password },
+      body: {
+        email,
+        password,
+        ...(twoFactorCode ? { two_factor_code: twoFactorCode } : {}),
+      },
     });
     return loginData;
   }

@@ -11,21 +11,26 @@ import {
 } from '@a-little-world/little-world-design-system';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
 import useSWR, { mutate } from 'swr';
 
 import { login } from '../../api';
 import { IS_AUTHENTICATED_ENDPOINT, USER_ENDPOINT } from '../../api/endpoints';
 import { onFormError, registerInput } from '../../helpers/form';
+import { setPendingTwoFactorCredentials } from '../../helpers/two_factor_credentials';
 import useQueryParam, { useRemoveQueryParam } from '../../hooks/useQueryParam';
 import {
   FORGOT_PASSWORD_ROUTE,
   passAuthenticationBoundary,
   SIGN_UP_ROUTE,
+  TWO_FACTOR_LOGIN_ROUTE,
 } from '../../router/routes';
 import { StyledCard, StyledCta, StyledForm, Title } from './SignUp.styles';
 
 const Login = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
   const sessionExpired = useQueryParam('sessionExpired') === 'true';
   const next = useQueryParam('next');
   const showRedirectNotice = Boolean(next) && !sessionExpired;
@@ -73,6 +78,19 @@ const Login = () => {
     login(data)
       .then(loginData => {
         setIsSubmitting(false);
+        if (loginData?.two_factor_required) {
+          // The password was accepted, but no session exists yet. Keep the credentials in
+          // memory only (never in router/history state) for the second step.
+          setPendingTwoFactorCredentials({
+            email: data.email,
+            password: data.password,
+          });
+          navigate({
+            pathname: `/${TWO_FACTOR_LOGIN_ROUTE}`,
+            search: location.search,
+          });
+          return;
+        }
         mutate(USER_ENDPOINT, loginData, false);
         mutate(IS_AUTHENTICATED_ENDPOINT, true, false);
       })
