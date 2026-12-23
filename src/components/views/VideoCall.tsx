@@ -672,21 +672,16 @@ function VideoCall() {
     };
   }, []);
 
-  useEffect(() => {
-    const { setInCall } = useClientUpdateStore.getState();
-    setInCall(true);
-    return () => setInCall(false);
-  }, []);
-
   // Native hosts the call in a WebView and needs to know when to redirect the
   // hardware volume keys at the stream the call audio is actually on.
   useEffect(() => {
-    if (!environment.isNative) return undefined;
-    const notify = (inCall: boolean) =>
+    const notify = (inCall: boolean) => {
+      useClientUpdateStore.getState().setInCall(inCall);
       useReceiveHandlerStore.getState().sendMessageToReactNative?.({
         action: 'CALL_STATE_CHANGED',
         payload: { inCall },
       });
+    };
     notify(true);
     return () => {
       notify(false);
