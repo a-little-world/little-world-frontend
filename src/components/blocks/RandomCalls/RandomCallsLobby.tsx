@@ -1,4 +1,4 @@
-import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   Button,
@@ -7,13 +7,13 @@ import {
   CardContent,
   CardFooter,
   CardHeader,
+  Checkbox,
   ClockIcon,
   ExclamationIcon,
   Loading,
   LoadingSizes,
   StatusMessage,
   StatusTypes,
-  Switch,
   Tags,
   Text,
   TextTypes,
@@ -43,8 +43,10 @@ import {
   getLobbyStatus,
   joinLobby,
   rejectMatch,
+  setLearnerCalls,
+  type LearnerCallsState,
 } from '../../../api/randomCalls';
-import { COMMUNITY_EVENT_FREQUENCIES, USER_TYPES } from '../../../constants';
+import { COMMUNITY_EVENT_FREQUENCIES } from '../../../constants';
 import { environment } from '../../../environment';
 import {
   getDeviceOptions,
@@ -172,6 +174,28 @@ const RelativeCard = styled(ProposalCard)`
   position: relative;
 `;
 
+const LearnerCallsOption = styled.label`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: ${({ theme }) => theme.spacing.xsmall};
+  cursor: pointer;
+  margin-bottom: ${({ theme }) => theme.spacing.xxsmall};
+`;
+
+const StackedDescriptions = styled.div`
+  display: grid;
+`;
+
+const StackedDescription = styled(Text)<{ $hidden: boolean }>`
+  grid-area: 1 / 1;
+  visibility: ${({ $hidden }) => ($hidden ? 'hidden' : 'visible')};
+`;
+
+const LearnerCallsCheckbox: typeof Checkbox = styled(Checkbox)`
+  flex-shrink: 0;
+`;
+
 const RandomCallSetup = ({
   onCancel,
   onJoinComplete,
@@ -181,6 +205,8 @@ const RandomCallSetup = ({
   limitedPartners = false,
   onDeviceChoicesChange,
   onPermissionErrorsChange,
+  learnerCalls,
+  onLearnerCallsChange,
   error,
 }: {
   onCancel: () => void;
@@ -195,6 +221,9 @@ const RandomCallSetup = ({
     audio: boolean;
     video: boolean;
   }) => void;
+  /** From the lobby status; the server decides when a learner may opt in. */
+  learnerCalls?: LearnerCallsState;
+  onLearnerCallsChange: (accepted: boolean) => void;
   error?: string | null;
 }) => {
   const { t } = useTranslation();
@@ -208,10 +237,6 @@ const RandomCallSetup = ({
   const [deviceChoices, setDeviceChoices] = useState<LocalUserChoices | null>(
     null,
   );
-
-  const switchesEnabled = false;
-  const sameGenderSwitchRef = useRef<HTMLButtonElement>(null);
-  const inclLearnersSwitchRef = useRef<HTMLButtonElement>(null);
 
   // Start countdown when permissions are granted
   useEffect(() => {
@@ -313,6 +338,8 @@ const RandomCallSetup = ({
   } else if (othersOnline) {
     descriptionKey = 'random_calls.lobby_description';
   }
+  // Offered after a long wait: the description explains the checkbox below it.
+  const showLearnerCalls = hasJoinedLobby && !!learnerCalls?.available;
 
   let cancelButtonLabel = t('random_calls.lobby_cancel_search');
   if (!permissionsGranted) {
@@ -330,7 +357,41 @@ const RandomCallSetup = ({
       <LobbyLoading size={LoadingSizes.Small} inline />
       <CardHeader>{t('random_calls.lobby_title')}</CardHeader>
       <CardContent>
-        <Text center>{t(descriptionKey)}</Text>
+        {showLearnerCalls && learnerCalls ? (
+          // Both texts take the same cell and only one is visible, so the card keeps the height
+          // of the longer one and does not jump when the checkbox is ticked.
+          <StackedDescriptions>
+            {[false, true].map(accepted => (
+              <StackedDescription
+                key={String(accepted)}
+                center
+                $hidden={learnerCalls.accepted !== accepted}
+                aria-hidden={learnerCalls.accepted !== accepted}
+              >
+                {t(
+                  accepted
+                    ? 'random_calls.lobby_description_learner_calls_accepted'
+                    : 'random_calls.lobby_description_learner_calls',
+                )}
+              </StackedDescription>
+            ))}
+          </StackedDescriptions>
+        ) : (
+          <Text center>{t(descriptionKey)}</Text>
+        )}
+        {showLearnerCalls && learnerCalls && (
+          <LearnerCallsOption htmlFor="random-call-learner-calls">
+            <LearnerCallsCheckbox
+              id="random-call-learner-calls"
+              checked={learnerCalls.accepted}
+              required={false}
+              onCheckedChange={value => onLearnerCallsChange(value === true)}
+            />
+            <Text tag="span" type={TextTypes.Body5}>
+              {t('random_calls.lobby_learner_calls')}
+            </Text>
+          </LearnerCallsOption>
+        )}
         <LiveSupportLink url={liveSupportUrl} center />
         <PreJoin
           camLabel={t('pcs_camera_label')}
@@ -341,23 +402,6 @@ const RandomCallSetup = ({
           defaults={{ username }}
           persistUserChoices={false}
         />
-        {switchesEnabled && (
-          <Switch
-            inputRef={sameGenderSwitchRef as RefObject<HTMLButtonElement>}
-            label={t('random_calls.lobby_switch_gender')}
-            labelInline
-            onCheckedChange={() => {}}
-          />
-        )}
-        {switchesEnabled && user?.profile?.user_type === USER_TYPES.learner && (
-          <Switch
-            inputRef={inclLearnersSwitchRef as RefObject<HTMLButtonElement>}
-            label={t('random_calls.lobby_switch_learners')}
-            labelTooltip={t('random_calls.lobby_switch_learners_tooltip')}
-            labelInline
-            onCheckedChange={() => {}}
-          />
-        )}
         {error && (
           <StatusMessage type={StatusTypes.Error} visible>
             {error}
@@ -808,6 +852,29 @@ const RandomCallsLobby = ({
     }
   }, [lobbyUuid, mutateRCState, onCancel]);
 
+  const handleLearnerCallsChange = async (accepted: boolean) => {
+    setError(null);
+    try {
+      // Through the status cache, so a poll already in flight cannot flip the checkbox back. The
+      // refetch afterwards picks up a partner found by opting in.
+      await mutateRCState(
+        async (current: any) => ({
+          ...current,
+          learner_calls: await setLearnerCalls(lobbyUuid, accepted),
+        }),
+        {
+          optimisticData: (current: any) => ({
+            ...current,
+            learner_calls: { available: true, accepted },
+          }),
+          rollbackOnError: true,
+        },
+      );
+    } catch (_err: any) {
+      setError(t('random_calls.lobby_learner_calls_error'));
+    }
+  };
+
   const handleCancel = async () => {
     setError(null);
     isManualRejectPending.current = false;
@@ -989,6 +1056,8 @@ const RandomCallsLobby = ({
             limitedPartners={limitedPartners}
             onDeviceChoicesChange={setDeviceChoices}
             onPermissionErrorsChange={handlePermissionErrorsChange}
+            learnerCalls={statusData?.learner_calls}
+            onLearnerCallsChange={handleLearnerCallsChange}
             error={error}
           />
         );
@@ -1025,6 +1094,8 @@ const RandomCallsLobby = ({
           limitedPartners={limitedPartners}
           onDeviceChoicesChange={setDeviceChoices}
           onPermissionErrorsChange={handlePermissionErrorsChange}
+          learnerCalls={statusData?.learner_calls}
+          onLearnerCallsChange={handleLearnerCallsChange}
           error={error}
         />
       );
