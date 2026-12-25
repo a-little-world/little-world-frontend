@@ -1,4 +1,4 @@
-import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   Button,
@@ -14,7 +14,6 @@ import {
   LoadingSizes,
   StatusMessage,
   StatusTypes,
-  Switch,
   Tags,
   Text,
   TextTypes,
@@ -177,9 +176,20 @@ const RelativeCard = styled(ProposalCard)`
 
 const LearnerCallsOption = styled.label`
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   gap: ${({ theme }) => theme.spacing.xsmall};
   cursor: pointer;
+  margin-bottom: ${({ theme }) => theme.spacing.xxsmall};
+`;
+
+const StackedDescriptions = styled.div`
+  display: grid;
+`;
+
+const StackedDescription = styled(Text)<{ $hidden: boolean }>`
+  grid-area: 1 / 1;
+  visibility: ${({ $hidden }) => ($hidden ? 'hidden' : 'visible')};
 `;
 
 const LearnerCallsCheckbox: typeof Checkbox = styled(Checkbox)`
@@ -227,9 +237,6 @@ const RandomCallSetup = ({
   const [deviceChoices, setDeviceChoices] = useState<LocalUserChoices | null>(
     null,
   );
-
-  const switchesEnabled = false;
-  const sameGenderSwitchRef = useRef<HTMLButtonElement>(null);
 
   // Start countdown when permissions are granted
   useEffect(() => {
@@ -331,6 +338,8 @@ const RandomCallSetup = ({
   } else if (othersOnline) {
     descriptionKey = 'random_calls.lobby_description';
   }
+  // Offered after a long wait: the description explains the checkbox below it.
+  const showLearnerCalls = hasJoinedLobby && !!learnerCalls?.available;
 
   let cancelButtonLabel = t('random_calls.lobby_cancel_search');
   if (!permissionsGranted) {
@@ -348,26 +357,29 @@ const RandomCallSetup = ({
       <LobbyLoading size={LoadingSizes.Small} inline />
       <CardHeader>{t('random_calls.lobby_title')}</CardHeader>
       <CardContent>
-        <Text center>{t(descriptionKey)}</Text>
-        <LiveSupportLink url={liveSupportUrl} center />
-        <PreJoin
-          camLabel={t('pcs_camera_label')}
-          micLabel={t('pcs_mic_label')}
-          joinLabel={t('pcs_btn_join_call')}
-          onValidate={handleValidate}
-          onError={handleError}
-          defaults={{ username }}
-          persistUserChoices={false}
-        />
-        {switchesEnabled && (
-          <Switch
-            inputRef={sameGenderSwitchRef as RefObject<HTMLButtonElement>}
-            label={t('random_calls.lobby_switch_gender')}
-            labelInline
-            onCheckedChange={() => {}}
-          />
+        {showLearnerCalls && learnerCalls ? (
+          // Both texts take the same cell and only one is visible, so the card keeps the height
+          // of the longer one and does not jump when the checkbox is ticked.
+          <StackedDescriptions>
+            {[false, true].map(accepted => (
+              <StackedDescription
+                key={String(accepted)}
+                center
+                $hidden={learnerCalls.accepted !== accepted}
+                aria-hidden={learnerCalls.accepted !== accepted}
+              >
+                {t(
+                  accepted
+                    ? 'random_calls.lobby_description_learner_calls_accepted'
+                    : 'random_calls.lobby_description_learner_calls',
+                )}
+              </StackedDescription>
+            ))}
+          </StackedDescriptions>
+        ) : (
+          <Text center>{t(descriptionKey)}</Text>
         )}
-        {hasJoinedLobby && learnerCalls?.available && (
+        {showLearnerCalls && learnerCalls && (
           <LearnerCallsOption htmlFor="random-call-learner-calls">
             <LearnerCallsCheckbox
               id="random-call-learner-calls"
@@ -380,6 +392,16 @@ const RandomCallSetup = ({
             </Text>
           </LearnerCallsOption>
         )}
+        <LiveSupportLink url={liveSupportUrl} center />
+        <PreJoin
+          camLabel={t('pcs_camera_label')}
+          micLabel={t('pcs_mic_label')}
+          joinLabel={t('pcs_btn_join_call')}
+          onValidate={handleValidate}
+          onError={handleError}
+          defaults={{ username }}
+          persistUserChoices={false}
+        />
         {error && (
           <StatusMessage type={StatusTypes.Error} visible>
             {error}
