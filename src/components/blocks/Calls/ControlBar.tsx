@@ -28,9 +28,11 @@ import styled, { css, useTheme } from 'styled-components';
 
 import { environment } from '../../../environment';
 import useIsBelowBreakpoint from '../../../hooks/useIsBelowBreakpoint';
+import useMediaQuery from '../../../hooks/useMediaQuery';
 import Timer from '../../atoms/Timer';
 import UnreadDot from '../../atoms/UnreadDot';
 import {
+  DESKTOP,
   MEDIA_DEVICE_MENU_CSS,
   SINGLE_CONTROL_BAR,
 } from '../../views/VideoCall.styles';
@@ -286,6 +288,7 @@ function ControlBar({
   const { buttonProps: disconnectProps } = useDisconnectButton({});
   const { microphoneTrack, cameraTrack } = useLocalParticipant();
   const isBelowBreakpoint = useIsBelowBreakpoint(theme.breakpoints.xlarge);
+  const isDesktop = useMediaQuery(DESKTOP);
 
   const [isScreenShareActive, setIsScreenShareActive] = useState(false);
 
@@ -409,8 +412,8 @@ function ControlBar({
           />
         )}
 
-        {/* WebView already fills the screen */}
-        {!environment.isNative && (
+        {/* native phone layout already fills the screen */}
+        {(!environment.isNative || isDesktop) && (
           <Tooltip
             text={t('call.fullscreen_toggle_tooltip')}
             trigger={
