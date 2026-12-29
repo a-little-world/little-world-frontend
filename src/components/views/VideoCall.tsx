@@ -746,14 +746,15 @@ function VideoCall() {
     if (!isDesktop) return undefined;
     useNavigationStore.setState({
       onBack: () => {
-        if (showChat) setShowChat(false);
+        if (isFullScreen) setIsFullScreen(false);
+        else if (showChat) setShowChat(false);
         else if (showTranslator) setShowTranslator(false);
         else return false;
         return true;
       },
     });
     return () => useNavigationStore.setState({ onBack: null });
-  }, [isDesktop, showChat, showTranslator]);
+  }, [isDesktop, isFullScreen, showChat, showTranslator]);
 
   const onFullScreenToggle = () => {
     setIsFullScreen(prevState => !prevState);
