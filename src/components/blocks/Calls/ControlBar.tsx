@@ -26,11 +26,12 @@ import { LocalAudioTrack, LocalVideoTrack, Track } from 'livekit-client';
 import { useTranslation } from 'react-i18next';
 import styled, { css, useTheme } from 'styled-components';
 
-import { environment } from '../../../environment';
 import useIsBelowBreakpoint from '../../../hooks/useIsBelowBreakpoint';
+import useMediaQuery from '../../../hooks/useMediaQuery';
 import Timer from '../../atoms/Timer';
 import UnreadDot from '../../atoms/UnreadDot';
 import {
+  DESKTOP,
   MEDIA_DEVICE_MENU_CSS,
   SINGLE_CONTROL_BAR,
 } from '../../views/VideoCall.styles';
@@ -143,11 +144,11 @@ const Toggle = styled(TrackToggle)<{
     `}
 `;
 
-const ToggleBtn = styled(Button)<{ $desktopOnly?: boolean }>`
+const ToggleBtn = styled(Button)<{ $singleBarOnly?: boolean }>`
   ${TOGGLE_CSS};
 
-  ${({ $desktopOnly }) => css`
-    display: ${$desktopOnly ? 'none' : 'flex'};
+  ${({ $singleBarOnly }) => css`
+    display: ${$singleBarOnly ? 'none' : 'flex'};
     @media ${SINGLE_CONTROL_BAR} {
       display: flex;
     }
@@ -169,9 +170,9 @@ const Section = styled.div`
   align-items: center;
 `;
 
-const StyledTimer = styled(Timer)<{ $desktopOnly?: boolean }>`
-  ${({ $desktopOnly }) => css`
-    display: ${$desktopOnly ? 'none' : 'flex'};
+const StyledTimer = styled(Timer)<{ $singleBarOnly?: boolean }>`
+  ${({ $singleBarOnly }) => css`
+    display: ${$singleBarOnly ? 'none' : 'flex'};
     @media ${SINGLE_CONTROL_BAR} {
       display: flex;
     }
@@ -286,6 +287,7 @@ function ControlBar({
   const { buttonProps: disconnectProps } = useDisconnectButton({});
   const { microphoneTrack, cameraTrack } = useLocalParticipant();
   const isBelowBreakpoint = useIsBelowBreakpoint(theme.breakpoints.xlarge);
+  const isDesktop = useMediaQuery(DESKTOP);
 
   const [isScreenShareActive, setIsScreenShareActive] = useState(false);
 
@@ -409,14 +411,14 @@ function ControlBar({
           />
         )}
 
-        {/* WebView already fills the screen */}
-        {!environment.isNative && (
+        {/* small layout already fills the screen */}
+        {isDesktop && (
           <Tooltip
             text={t('call.fullscreen_toggle_tooltip')}
             trigger={
               <div>
                 <ToggleBtn
-                  $desktopOnly
+                  $singleBarOnly
                   onClick={onFullScreenToggle}
                   variation={ButtonVariations.Circle}
                 >
@@ -439,7 +441,7 @@ function ControlBar({
           trigger={
             <div>
               <ToggleBtn
-                $desktopOnly
+                $singleBarOnly
                 onClick={onChatToggle}
                 variation={ButtonVariations.Circle}
               >
@@ -454,7 +456,7 @@ function ControlBar({
           trigger={
             <div>
               <ToggleBtn
-                $desktopOnly
+                $singleBarOnly
                 onClick={onTranslatorToggle}
                 variation={ButtonVariations.Circle}
               >
@@ -468,7 +470,7 @@ function ControlBar({
           trigger={
             <div>
               <ToggleBtn
-                $desktopOnly
+                $singleBarOnly
                 onClick={onQuestionCardsToggle}
                 variation={ButtonVariations.Circle}
               >
@@ -481,7 +483,7 @@ function ControlBar({
         />
       </Section>
       <Section>
-        <StyledTimer $desktopOnly />
+        <StyledTimer $singleBarOnly />
         {isBelowBreakpoint ? (
           <DisconnectBtn
             {...disconnectButtonProps}
