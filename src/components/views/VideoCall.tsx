@@ -63,6 +63,7 @@ import {
   useNavigationStore,
   useReceiveHandlerStore,
 } from '../../features/stores';
+import { useClientUpdateStore } from '../../features/stores/clientUpdate';
 import { createEncryptedRoom, isE2EEAvailable } from '../../helpers/e2ee';
 import useKeyboardShortcut from '../../hooks/useKeyboardShortcut';
 import useMediaQuery from '../../hooks/useMediaQuery';
@@ -673,13 +674,15 @@ function VideoCall() {
 
   // Native hosts the call in a WebView and needs to know when to redirect the
   // hardware volume keys at the stream the call audio is actually on.
+  // The update dialog waits for the end of the call.
   useEffect(() => {
-    if (!environment.isNative) return undefined;
-    const notify = (inCall: boolean) =>
+    const notify = (inCall: boolean) => {
+      useClientUpdateStore.getState().setInCall(inCall);
       useReceiveHandlerStore.getState().sendMessageToReactNative?.({
         action: 'CALL_STATE_CHANGED',
         payload: { inCall },
       });
+    };
     notify(true);
     return () => {
       notify(false);

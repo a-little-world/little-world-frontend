@@ -38,6 +38,22 @@ in the app. Also from `api/helpers.ts`:
 Errors that mean "session expired" are handled centrally — do not implement your
 own redirect-to-login per component.
 
+## Outdated clients
+
+`apiFetch` sends the web build id and `FRONTEND_API_LEVEL`
+(`src/features/stores/clientUpdate.ts`). If the backend answers with
+`X-Client-Update: available` or `required`, `ClientUpdateDialog` asks the user to
+reload. In the app, the native dialog does this instead.
+
+- **Later** hides optional prompts for 7 days on all the user's devices.
+- A tab that was hidden for at least 30 minutes reloads into the new build when the
+  user returns, except during a call or while offline.
+
+**Raise `FRONTEND_API_LEVEL`** when the frontend adapts to a backend change that
+older frontends can't handle, or when everyone must get an urgent fix. Then set the
+same minimum in the backend admin: see
+[Force an update](https://github.com/a-little-world/little-world-native/blob/main/docs/OTA_UPDATES.md#force-an-update).
+
 ## Endpoint modules
 
 ```ts
@@ -91,6 +107,7 @@ of opening a second websocket.
 | `developmentFeatures` | Dev-only feature toggles (`window.enableDevFeatures`).     |
 | `debugStore`          | Debug overlay state.                                       |
 | `receiveHandler`      | Messages coming from the native app.                       |
+| `clientUpdate`        | Whether a newer client is available or required.           |
 
 Conventions:
 
