@@ -2,6 +2,9 @@ export const BASE_ROUTE = '/';
 export const APP_ROUTE = 'app';
 export const RANDOM_CALLS_ROUTE = 'random-calls';
 export const COMMUNITY_EVENTS_ROUTE = 'events';
+export const FORUMS_ROUTE = 'forum';
+export const FORUM_ROOM_ROUTE = 'forum/:roomKey';
+export const FORUM_THREAD_ROUTE = 'forum/:roomKey/threads/:threadUuid';
 export const OUR_WORLD_ROUTE = 'our-world';
 export const SUPPORT_US_ROUTE = 'our-world/support';
 export const DONATE_ROUTE = 'our-world/donate';
@@ -171,6 +174,12 @@ export const getCallSetupRoute = (userId: string) =>
   `/${APP_ROUTE}/call-setup/${userId}`;
 export const getMatchOverviewRoute = (matchId: string) =>
   getAppRoute(`match/${matchId}`);
+export const getForumRoute = (roomKey: string) =>
+  getAppRoute(`${FORUMS_ROUTE}/${encodeURIComponent(roomKey)}`);
+export const getForumThreadRoute = (roomKey: string, threadUuid: string) =>
+  getAppRoute(
+    `${FORUMS_ROUTE}/${encodeURIComponent(roomKey)}/threads/${threadUuid}`,
+  );
 
 export const USER_FORM_ROUTES = {
   USER_TYPE: getUserFormRoute(USER_FORM_USER_TYPE),

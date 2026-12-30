@@ -27,6 +27,9 @@ import EmailPreferences from '../components/views/EmailPreferences';
 import GuestCompleteAccount from '../components/views/ExternalRandomCalls/GuestCompleteAccount';
 import GuestSessionEnded from '../components/views/ExternalRandomCalls/GuestSessionEnded';
 import ForgotPassword from '../components/views/ForgotPassword';
+import ForumRoom from '../components/views/Forum/ForumRoom';
+import ForumRooms from '../components/views/Forum/ForumRooms';
+import ForumThread from '../components/views/Forum/ForumThread';
 import Help from '../components/views/Help';
 import Main from '../components/views/Home';
 import Login from '../components/views/Login';
@@ -90,6 +93,9 @@ import {
   EDIT_FORM_ROUTE,
   EMAIL_PREFERENCES_ROUTE,
   FORGOT_PASSWORD_ROUTE,
+  FORUM_ROOM_ROUTE,
+  FORUM_THREAD_ROUTE,
+  FORUMS_ROUTE,
   getAppRoute,
   HELP_CONTACT_ROUTE,
   HELP_FAQS_ROUTE,
@@ -316,6 +322,9 @@ export function getWebRouter() {
       errorElement: <RouterError />,
       children: [
         { path: APP_ROUTE, element: <Main /> },
+        { path: getAppRoute(FORUMS_ROUTE), element: <ForumRooms /> },
+        { path: getAppRoute(FORUM_ROOM_ROUTE), element: <ForumRoom /> },
+        { path: getAppRoute(FORUM_THREAD_ROUTE), element: <ForumThread /> },
         { path: `${APP_ROUTE}/:id`, element: <RouterError /> },
         {
           path: getAppRoute(EDIT_FORM_ROUTE),
@@ -453,6 +462,9 @@ export function getNativeRouter() {
       errorElement: <RouterError />,
       children: [
         { path: APP_ROUTE, element: <Main /> },
+        { path: getAppRoute(FORUMS_ROUTE), element: <ForumRooms /> },
+        { path: getAppRoute(FORUM_ROOM_ROUTE), element: <ForumRoom /> },
+        { path: getAppRoute(FORUM_THREAD_ROUTE), element: <ForumThread /> },
         {
           path: getAppRoute(EDIT_FORM_ROUTE),
           children: [{ path: ':slug', element: <EditView /> }],
