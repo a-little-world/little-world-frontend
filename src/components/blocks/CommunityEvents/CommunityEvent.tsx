@@ -21,6 +21,11 @@ import {
   UPCOMING_LOBBIES_ENDPOINT,
   USER_ENDPOINT,
 } from '../../../api/endpoints';
+import {
+  fetchForumRooms,
+  FORUM_ROOMS_ENDPOINT,
+  type ForumRoom,
+} from '../../../api/forum';
 import { toBackendUrl } from '../../../api/helpers';
 import { COMMUNITY_EVENT_FREQUENCIES } from '../../../constants/index';
 import CustomPagination from '../../../CustomPagination';
@@ -38,6 +43,7 @@ import randomCallsImage from '../../../images/random-calls-image.png';
 import {
   getAppAbsoluteRoute,
   getAppRoute,
+  getForumRoute,
   RANDOM_CALLS_ROUTE,
 } from '../../../router/routes';
 import AddToCalendarButton from '../../atoms/AddToCalendarButton';
@@ -91,6 +97,7 @@ interface GroupedEvent extends Omit<Event, 'frequency'> {
 
 interface CommunityEventProps extends GroupedEvent {
   _key: string;
+  forumRoom?: ForumRoom;
 }
 
 function collateEvents(events: Event[]): GroupedEvent[] {
@@ -232,6 +239,7 @@ const EventCtas = ({
   calendarLink,
   sessionFrequency,
   sessionRecurrence,
+  forumRoom,
 }: {
   title: string;
   description: string;
@@ -247,6 +255,7 @@ const EventCtas = ({
   calendarLink?: string;
   sessionFrequency?: string;
   sessionRecurrence?: SeriesRecurrence;
+  forumRoom?: ForumRoom;
 }) => {
   const theme = useTheme();
   const navigate = useNavigate();
@@ -281,6 +290,17 @@ const EventCtas = ({
     window.open(sessionLink, '_blank');
   };
 
+  const forumButton = forumRoom ? (
+    <Button
+      appearance={ButtonAppearance.Secondary}
+      onClick={() => navigate(getForumRoute(forumRoom.key))}
+    >
+      {forumRoom.new_count > 0
+        ? t('forum.open_room_new', { count: forumRoom.new_count })
+        : t('forum.open_room')}
+    </Button>
+  ) : null;
+
   if (sessions) {
     const hasMore = sessions.length > SESSIONS_COLLAPSED_COUNT;
     const visibleSessions = sessionsExpanded
@@ -294,80 +314,85 @@ const EventCtas = ({
     const stackDateTime = withFrequency && isSmallScreen;
 
     return (
-      <Sessions
-        $wideDate={showWideSessionDate}
-        $withFrequency={withFrequency}
-        $stacked={stackDateTime}
-      >
-        {visibleSessions.map(session => (
-          <Session key={session.id || session.link}>
-            <SessionDateTime $stacked={stackDateTime}>
-              <Text type={TextTypes.Body5} bold tag="span">
-                {formatDate(session.startDate, sessionDateFormat, language)}
-              </Text>
-              <Text
-                type={TextTypes.Body5}
-                bold
-                color={theme.color.text.heading}
-              >
-                {formatEventTime(session.startDate, session.endDate)}
-              </Text>
-            </SessionDateTime>
-            <SessionFlex>
-              {withFrequency && <FrequencyTag frequency={session.frequency} />}
-              <SessionActions>
-                <Button
-                  onClick={() => onJoin(session.link)}
-                  variation={ButtonVariations.Circle}
-                  size={ButtonSizes.Small}
+      <>
+        <Sessions
+          $wideDate={showWideSessionDate}
+          $withFrequency={withFrequency}
+          $stacked={stackDateTime}
+        >
+          {visibleSessions.map(session => (
+            <Session key={session.id || session.link}>
+              <SessionDateTime $stacked={stackDateTime}>
+                <Text type={TextTypes.Body5} bold tag="span">
+                  {formatDate(session.startDate, sessionDateFormat, language)}
+                </Text>
+                <Text
+                  type={TextTypes.Body5}
+                  bold
+                  color={theme.color.text.heading}
                 >
-                  <PhoneIcon
-                    label={t('a11y.join_call')}
-                    color={theme.color.surface.primary}
-                    width={14}
-                    height={14}
+                  {formatEventTime(session.startDate, session.endDate)}
+                </Text>
+              </SessionDateTime>
+              <SessionFlex>
+                {withFrequency && (
+                  <FrequencyTag frequency={session.frequency} />
+                )}
+                <SessionActions>
+                  <Button
+                    onClick={() => onJoin(session.link)}
+                    variation={ButtonVariations.Circle}
+                    size={ButtonSizes.Small}
+                  >
+                    <PhoneIcon
+                      label={t('a11y.join_call')}
+                      color={theme.color.surface.primary}
+                      width={14}
+                      height={14}
+                    />
+                  </Button>
+                  <Tooltip
+                    text={t('add_to_calendar')}
+                    trigger={
+                      <div>
+                        <AddToCalendarButton
+                          calendarEvent={{
+                            title,
+                            description,
+                            frequency: calendarFrequency(
+                              session.frequency,
+                              session.recurrence,
+                              frequency,
+                            ),
+                            recurrence: session.recurrence,
+                            startDate: session.startDate,
+                            endDate: session.endDate,
+                            durationInMinutes: 60,
+                            link: eventCalendarLink,
+                          }}
+                          size={ButtonSizes.Small}
+                        />
+                      </div>
+                    }
                   />
-                </Button>
-                <Tooltip
-                  text={t('add_to_calendar')}
-                  trigger={
-                    <div>
-                      <AddToCalendarButton
-                        calendarEvent={{
-                          title,
-                          description,
-                          frequency: calendarFrequency(
-                            session.frequency,
-                            session.recurrence,
-                            frequency,
-                          ),
-                          recurrence: session.recurrence,
-                          startDate: session.startDate,
-                          endDate: session.endDate,
-                          durationInMinutes: 60,
-                          link: eventCalendarLink,
-                        }}
-                        size={ButtonSizes.Small}
-                      />
-                    </div>
-                  }
-                />
-              </SessionActions>
-            </SessionFlex>
-          </Session>
-        ))}
-        {hasMore && (
-          <ShowMoreButton
-            appearance={ButtonAppearance.Secondary}
-            size={ButtonSizes.Small}
-            onClick={() => setSessionsExpanded(prev => !prev)}
-          >
-            {sessionsExpanded
-              ? t('community_events.show_less')
-              : t('community_events.show_all')}
-          </ShowMoreButton>
-        )}
-      </Sessions>
+                </SessionActions>
+              </SessionFlex>
+            </Session>
+          ))}
+          {hasMore && (
+            <ShowMoreButton
+              appearance={ButtonAppearance.Secondary}
+              size={ButtonSizes.Small}
+              onClick={() => setSessionsExpanded(prev => !prev)}
+            >
+              {sessionsExpanded
+                ? t('community_events.show_less')
+                : t('community_events.show_all')}
+            </ShowMoreButton>
+          )}
+        </Sessions>
+        {forumButton && <Buttons>{forumButton}</Buttons>}
+      </>
     );
   }
 
@@ -395,6 +420,7 @@ const EventCtas = ({
           )}
           {joinLabel}
         </Button>
+        {forumButton}
         <Tooltip
           text={t('add_to_calendar')}
           trigger={
@@ -441,6 +467,7 @@ function CommunityEvent({
   calendarLink,
   sessionFrequency,
   sessionRecurrence,
+  forumRoom,
 }: CommunityEventProps) {
   const { t } = useTranslation();
 
@@ -475,6 +502,7 @@ function CommunityEvent({
           calendarLink={calendarLink}
           sessionFrequency={sessionFrequency}
           sessionRecurrence={sessionRecurrence}
+          forumRoom={forumRoom}
         />
       </Main>
     </EventContainer>
@@ -538,6 +566,17 @@ function CommunityEvents() {
   const { data: upcomingLobbies } = useSWR<UpcomingLobbyItem[]>(
     hasRandomCallsAccess ? UPCOMING_LOBBIES_ENDPOINT : null,
   );
+  const { data: forumRooms } = useSWR<ForumRoom[]>(
+    FORUM_ROOMS_ENDPOINT,
+    fetchForumRooms,
+  );
+  const forumRoomsByGroup = useMemo(() => {
+    const map = new Map<string, ForumRoom>();
+    (forumRooms ?? []).forEach(room => {
+      if (room.event_group_id) map.set(room.event_group_id, room);
+    });
+    return map;
+  }, [forumRooms]);
   const groupedEvents = collateEvents(events?.results || []);
   // Rebuilt only when the lobbies or the language change: each row works out its
   // series' calendar recurrence, which is too much to repeat on every render.
@@ -577,6 +616,11 @@ function CommunityEvents() {
             _key={eventData.id}
             {...eventData}
             image={toBackendUrl(eventData.image)}
+            forumRoom={
+              eventData.group_id
+                ? forumRoomsByGroup.get(eventData.group_id)
+                : undefined
+            }
           />
         ))}
       </Events>

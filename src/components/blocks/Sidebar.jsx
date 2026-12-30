@@ -28,6 +28,7 @@ import {
 import { unregisterFirebaseDeviceToken } from '../../firebase-util';
 import {
   COMMUNITY_EVENTS_ROUTE,
+  FORUMS_ROUTE,
   getAppRoute,
   HELP_CONTACT_ROUTE,
   HELP_ROUTE,
@@ -161,6 +162,11 @@ function Sidebar({ isVH, sidebarMobile }) {
       {
         label: 'messages',
         path: getAppRoute(MESSAGES_ROUTE),
+        Icon: MessageIcon,
+      },
+      {
+        label: 'forum',
+        path: getAppRoute(FORUMS_ROUTE),
         Icon: MessageIcon,
       },
       {
