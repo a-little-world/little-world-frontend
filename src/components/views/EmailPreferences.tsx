@@ -27,11 +27,13 @@ import {
   unsubscribeFromAllEmails,
   updateEmailPreference,
 } from '../../api/notificationSettings';
+import { ApiError } from '../../api/types';
 import { getAppLinkProps } from '../../helpers/links';
 import { withChannelEnabled } from '../../helpers/notificationSettings';
 import { getAppRoute, NOTIFICATION_SETTINGS_ROUTE } from '../../router/routes';
 import Note from '../atoms/Note';
 import ChannelSwitch from '../blocks/NotificationSettings/ChannelSwitch';
+import LoadFailedNote from '../blocks/NotificationSettings/LoadFailedNote';
 import {
   GROUPS,
   GroupTitle,
@@ -65,7 +67,7 @@ const EmailPreferences = () => {
     data: settings,
     error,
     mutate,
-  } = useSWR<NotificationSettings>(
+  } = useSWR<NotificationSettings, ApiError>(
     getEmailPreferencesEndpoint(emailSettingsHash),
   );
 
@@ -104,10 +106,13 @@ const EmailPreferences = () => {
   return (
     <Card width={CardSizes.Medium}>
       <CardHeader>{t('email_preferences.title')}</CardHeader>
-      {error && (
+      {!settings && error?.status === 404 && (
         <StatusMessage type={StatusTypes.Error} visible>
           {t('email_preferences.not_found')}
         </StatusMessage>
+      )}
+      {!settings && error && error.status !== 404 && (
+        <LoadFailedNote onRetry={() => mutate()} />
       )}
       {!settings && !error && <Loading size={LoadingSizes.Medium} />}
       {settings && (
