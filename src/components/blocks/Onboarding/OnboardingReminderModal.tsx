@@ -8,6 +8,7 @@ import {
   NOTIFICATION_SETTINGS_ENDPOINT,
   NotificationSettings,
 } from '../../../api/notificationSettings';
+import useSystemModalBlocker from '../../../hooks/useSystemModalBlocker';
 import Modal from '../../atoms/Modal';
 import OnboardingReminderCard from './OnboardingReminderCard';
 
@@ -60,6 +61,7 @@ function OnboardingReminderModal({
   }, [user, isDue]);
   const open =
     isDue && hasOnboardingSettings && (requested || Boolean(showAfterBooking));
+  useSystemModalBlocker(open, 'onboarding-reminder');
 
   const close = () => {
     setShowAfterBooking(false);
