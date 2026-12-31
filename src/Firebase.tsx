@@ -96,6 +96,8 @@ function FireBase() {
   // permission yet
   useEffect(() => {
     if (
+      !isAuthenticated ||
+      !userData ||
       suppressNotificationToast ||
       !deviceSupported ||
       devicePermissionSet ||
@@ -139,6 +141,8 @@ function FireBase() {
       },
     });
   }, [
+    isAuthenticated,
+    userData,
     suppressNotificationToast,
     deviceSupported,
     devicePermissionSet,
