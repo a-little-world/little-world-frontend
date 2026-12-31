@@ -10,6 +10,8 @@ import {
 } from '../../../api/notificationSettings';
 import useSystemModalBlocker from '../../../hooks/useSystemModalBlocker';
 import Modal from '../../atoms/Modal';
+import ModalCard, { ModalTitle } from '../Cards/ModalCard';
+import LoadFailedNote from '../NotificationSettings/LoadFailedNote';
 import OnboardingReminderCard from './OnboardingReminderCard';
 
 export const isOnboardingReminderDue = (user?: {
@@ -36,9 +38,14 @@ function OnboardingReminderModal({
   const appointmentStart: string | undefined =
     user?.preMatchingAppointment?.start_time;
   const isDue = isOnboardingReminderDue(user);
-  const { data: settings } = useSWR<NotificationSettings>(
+  const {
+    data: settings,
+    error,
+    mutate,
+  } = useSWR<NotificationSettings>(
     isDue ? NOTIFICATION_SETTINGS_ENDPOINT : null,
   );
+  const loadFailed = !settings && Boolean(error);
   const hasOnboardingSettings = Boolean(
     settings?.categories.some(entry => entry.category === 'onboarding'),
   );
@@ -60,7 +67,9 @@ function OnboardingReminderModal({
     hadAppointment.current = hasAppointment;
   }, [user, isDue]);
   const open =
-    isDue && hasOnboardingSettings && (requested || Boolean(showAfterBooking));
+    isDue &&
+    ((requested && loadFailed) ||
+      (hasOnboardingSettings && (requested || Boolean(showAfterBooking))));
   useSystemModalBlocker(open, 'onboarding-reminder');
 
   const close = () => {
@@ -70,12 +79,18 @@ function OnboardingReminderModal({
 
   return (
     <Modal open={open} onClose={close} label={t('onboarding_reminder.title')}>
-      {open && (
-        <OnboardingReminderCard
-          appointmentStart={appointmentStart as string}
-          onSaved={close}
-        />
-      )}
+      {open &&
+        (loadFailed ? (
+          <ModalCard>
+            <ModalTitle>{t('onboarding_reminder.title')}</ModalTitle>
+            <LoadFailedNote onRetry={() => mutate()} />
+          </ModalCard>
+        ) : (
+          <OnboardingReminderCard
+            appointmentStart={appointmentStart as string}
+            onSaved={close}
+          />
+        ))}
     </Modal>
   );
 }

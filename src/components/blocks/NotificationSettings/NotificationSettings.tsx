@@ -28,6 +28,7 @@ import useNotificationStore from '../../../features/stores/notification';
 import { withChannelEnabled } from '../../../helpers/notificationSettings';
 import Note from '../../atoms/Note';
 import ChannelSwitch from './ChannelSwitch';
+import LoadFailedNote from './LoadFailedNote';
 
 type IconProps = { label: string; width?: string; height?: string };
 
@@ -286,7 +287,6 @@ function PushPermissionNotice() {
 
 function NotificationSettings() {
   const { t } = useTranslation();
-  const theme = useTheme();
   const [saveFailed, setSaveFailed] = useState(false);
   const {
     data: settings,
@@ -294,19 +294,7 @@ function NotificationSettings() {
     mutate,
   } = useSWR<Settings>(NOTIFICATION_SETTINGS_ENDPOINT);
 
-  if (!settings && error)
-    return (
-      <Note center={false}>
-        {t('notification_settings.load_failed')}{' '}
-        <Button
-          color={theme.color.text.link}
-          variation={ButtonVariations.Inline}
-          onClick={() => mutate()}
-        >
-          {t('notification_settings.retry')}
-        </Button>
-      </Note>
-    );
+  if (!settings && error) return <LoadFailedNote onRetry={() => mutate()} />;
   if (!settings) return <Loading size={LoadingSizes.Medium} />;
 
   const channelsByCategory: ChannelsByCategory = Object.fromEntries(
