@@ -134,7 +134,7 @@ const nbtTopics: Record<string, string[]> = {
     'events',
     'random_calls',
   ],
-  help: ['contact', 'faqs'],
+  help: ['contact', 'faqs', 'feedback'],
   resources: ['trainings', 'german', 'beginners', 'story', 'partners'],
 };
 
