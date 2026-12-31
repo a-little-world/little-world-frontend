@@ -119,17 +119,3 @@ export async function disableFirebase() {
 
   await unregisterFirebaseDeviceToken();
 }
-
-export async function sendFirebaseTestNotification(
-  delay?: number,
-): Promise<void> {
-  const promise = new Promise<void>(resolve => {
-    setTimeout(async () => {
-      await apiFetch('/api/push_notifications/send_test', {
-        method: 'POST',
-      }).finally(() => resolve());
-    }, delay ?? 0);
-  });
-
-  return promise;
-}
