@@ -1437,7 +1437,6 @@
   "notification_settings.category.newsletter.description": "Monthly news from Little World",
   "notification_settings.category.account.title": "Account & security",
   "notification_settings.category.account.description": "Email verification, password resets",
-  "notification_settings.account_reason": "We always need to reach you about your account.",
   "email_preferences.title": "Email preferences",
   "email_preferences.intro": "Choose which emails we send you. Changes save right away.",
   "email_preferences.not_found": "We couldn't find these email preferences. Please use the link from your latest email.",
