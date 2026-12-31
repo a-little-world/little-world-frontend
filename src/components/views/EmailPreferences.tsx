@@ -78,7 +78,10 @@ const EmailPreferences = () => {
       optimisticData: optimistic,
       rollbackOnError: true,
       revalidate: false,
-    }).catch(() => setSaveFailed(true));
+    }).catch(() => {
+      setSaveFailed(true);
+      mutate();
+    });
   };
 
   const onChange = (

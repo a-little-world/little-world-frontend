@@ -323,11 +323,14 @@ function NotificationSettings() {
   const onChange: ChangeHandler = (category, channel, enabled) => {
     setSaveFailed(false);
     mutate(updateNotificationSetting(category, channel, enabled), {
-      optimisticData: current =>
-        withChannelEnabled(current ?? settings, category, channel, enabled),
+      optimisticData: (_committed, displayed) =>
+        withChannelEnabled(displayed ?? settings, category, channel, enabled),
       rollbackOnError: true,
       revalidate: false,
-    }).catch(() => setSaveFailed(true));
+    }).catch(() => {
+      setSaveFailed(true);
+      mutate();
+    });
   };
 
   return (
