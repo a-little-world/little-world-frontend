@@ -42,6 +42,9 @@ const useNotificationStore = create<NotificationState>((set, get) => ({
       await sendToNative('REGISTER_DEVICE_PUSH_TOKEN');
       return;
     }
+    if (!get().deviceSupported) {
+      return;
+    }
     get().setBrowserPermission(await Notification.requestPermission());
   },
   openNotificationSettings: async () => {
